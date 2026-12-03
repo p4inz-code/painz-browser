@@ -42,6 +42,18 @@ Still open (decide in review):
 - Not tested with a real screen reader (NVDA / Narrator). This is required before "passed".
 - Tab close buttons are not in the tab order (Delete key closes a tab instead).
 
+## Design language (2026-12-04, "Fracture")
+- **Logo:** a shattered violet disc with a hub and hole, redrawn as vector from the brand image (`prototype/assets/logo.svg`). The original image file is not in the repo yet; drop it in `design/brand/` and the SVG can be re-traced from it.
+- **Shape:** no rounded corners anywhere. Corners are cut at an angle (the "Cut size" setting, 0 to 16 px). Hairline edges, not shadows.
+- **Icons:** one angular set with mitred joins, drawn for this project.
+- **Fonts:** Bahnschrift (condensed display and headings), Segoe UI Variable (reading text), Cascadia Mono (labels and addresses). All ship with Windows, so nothing is downloaded. macOS and Linux fall back to system fonts. Before beta we bundle an open-licence font set so every platform looks the same (an M1 task).
+- **No native controls:** switches, dropdowns, sliders, colour picker, checkboxes, radios, dialogs, tooltips and scrollbars are all custom. The only native elements left are plain text fields, which are styled, because replacing them would break accessibility and the system IME.
+- **Motion:** a crack draws under the toolbar when a page loads, new tabs cut in from the side, pages reveal on a diagonal, and Burn shatters the logo into eight shards. Everything stops with "Reduce motion" or the system setting.
+- **Tor identity:** cyan (the brand colour is violet), so a Tor window is unmistakable.
+
+## Status
+Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flow checks pass, no console errors. Not yet done: a screen-reader pass, a contrast pass on the new palette in all themes, and a visual pass on every settings page. Pick up there.
+
 ## Review gate: "prototype passed"
 Tick all of these before any building starts:
 

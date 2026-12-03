@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painz Browser: interactive UI prototype</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,21 +13,23 @@
 
 <div id="app">
   <header id="titlebar"></header>
-  <div id="toolbar" role="toolbar" aria-label="Browser toolbar"></div>
+  <div id="toolwrap" style="position:relative">
+    <div id="toolbar" role="toolbar" aria-label="Browser toolbar"></div>
+    <svg id="crack" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 4L90 4 110 1 130 7 160 4 330 4 350 1.5 372 6.5 400 4 610 4 632 .8 655 7 690 4 820 4 842 2 860 6 890 4 1000 4"/></svg>
+  </div>
   <div id="body">
     <aside id="sidebar" aria-label="Tabs and workspaces"></aside>
     <main id="viewport" tabindex="-1" aria-label="Page content"></main>
   </div>
-  <div id="protobar">Prototype: a design mock, not a real browser. Pages and results are fake. <button class="link" data-action="help">Keyboard shortcuts</button></div>
+  <div id="protobar">Prototype · a design mock, not a real browser · pages and results are fake · <button class="link" data-action="help">Keyboard shortcuts</button></div>
 </div>
 
 <div id="popup" hidden></div>
 <div id="toast" role="status" hidden></div>
+<div id="tip" role="presentation" hidden></div>
+<div id="veil" hidden><div id="modal" class="edge" role="dialog" aria-modal="true" aria-label="Dialog"></div></div>
 
-<dialog id="dlg-burn" aria-labelledby="burn-title"></dialog>
-<dialog id="dlg-help" aria-labelledby="help-title"></dialog>
-<dialog id="dlg-palette" aria-label="Command palette"></dialog>
-
+<script src="widgets.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
