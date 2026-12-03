@@ -1,0 +1,10 @@
+# Shell scripts and patches must keep LF line endings, even when checked out on Windows,
+# or they break (bash "\r: command not found", patches that no longer apply).
+* text=auto
+*.sh text eol=lf
+*.patch text eol=lf
+patches/series text eol=lf
+mozconfig/* text eol=lf
+upstream/* text eol=lf
+*.json text eol=lf
+*.cfg text eol=lf

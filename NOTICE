@@ -1,0 +1,23 @@
+Painz Browser
+Copyright 2026 Atharva Patil | P4inz | P4inz Interactive Labs
+
+Painz Browser was created by Atharva Patil at P4inz Interactive Labs.
+https://github.com/p4inz-code/painz-browser
+
+The code in this repository (patches, configuration, scripts, branding and
+UI code written for Painz Browser) is licensed under the GNU General Public
+License, version 3 (see LICENSE).
+
+Painz Browser is built from the source code of Mozilla Firefox, which this
+repository does not contain. The Firefox source code is available under the
+Mozilla Public License 2.0, and parts of it under other licenses (see the
+license headers in the Firefox source and
+https://www.mozilla.org/MPL/2.0/). Files that come from Mozilla keep their
+original licenses and copyright notices. Our patches to those files are made
+available under the same license as the file they change.
+
+Firefox and the Firefox logo are trademarks of the Mozilla Foundation.
+Painz Browser is not made, endorsed or supported by Mozilla.
+See TRADEMARK.md.
+
+Copies and changed copies of Painz Browser must keep this notice.

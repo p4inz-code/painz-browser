@@ -1,0 +1,15 @@
+# Downloaded and built things never go in the repo
+/work/
+/.cache/
+/dist/
+*.tar.xz
+*.mar
+*.7z
+obj-*/
+firefox-*/
+
+# Local
+.DS_Store
+Thumbs.db
+*.log
+.env

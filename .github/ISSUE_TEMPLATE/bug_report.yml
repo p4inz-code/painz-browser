@@ -1,0 +1,44 @@
+name: Bug report
+description: Something doesn't work. For security problems use the private report link instead.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Painz Browser version
+      description: Menu > About. Or the file name you downloaded.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it show up?
+      options:
+        - A website doesn't work
+        - Privacy or tracking (a leak, a request that shouldn't happen)
+        - Accessibility (screen reader, keyboard, contrast)
+        - Tor window
+        - Interface or tabs
+        - Install or update
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: The website address if one is involved, and whether it also happens in Firefox ESR.

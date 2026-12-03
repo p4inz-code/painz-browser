@@ -1,0 +1,143 @@
+name: build
+
+# M0 pipeline. Nothing here has run on GitHub yet, so expect to fix a few things on the first runs.
+#
+#  check  : every push and pull request. Downloads the pinned Firefox ESR source, verifies its SHA-256,
+#           applies patches/series, validates the config. Cheap (a few minutes). A hard gate.
+#  linux  : the real build. Runs only when you start it by hand (Actions > build > Run workflow, tick
+#           "build_linux") or push a tag like v0.1.0. Slow: expect several hours when cold.
+#  release: tag pushes only. Needs linux. Publishes the archive and its SHA-256 as a GitHub Release.
+#
+# Windows and macOS jobs come next, once Linux is green. See PLAN.md, M0.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_linux:
+        description: 'Run the full Linux build (hours)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # The tarball is ~800 MB. Cached by its pinned checksum, so it is only downloaded when upstream changes.
+      - name: Cache Firefox source tarball
+        uses: actions/cache@v4
+        with:
+          path: work/dl
+          key: firefox-src-${{ hashFiles('upstream/SHA256') }}
+
+      - name: Fetch and verify Firefox source
+        run: scripts/fetch-source.sh
+
+      - name: Apply patch series
+        run: scripts/apply-patches.sh
+
+      - name: Validate config files
+        run: |
+          python3 -m json.tool config/distribution/policies.json > /dev/null
+          head -n 1 config/painz.cfg | grep -q '^//' || { echo "config/painz.cfg must start with a // comment"; exit 1; }
+          bash -n scripts/fetch-source.sh scripts/apply-patches.sh scripts/overlay-config.sh
+
+  linux:
+    needs: check
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_linux || startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350      # GitHub's hard limit is 360
+    env:
+      PAINZ_WORK: /mnt/painz-work
+      SCCACHE_GHA_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v7
+
+      # Firefox needs far more disk than a runner offers by default. Drop what we never use and build on /mnt.
+      - name: Free disk space
+        run: |
+          df -h / /mnt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo mkdir -p "$PAINZ_WORK" && sudo chown "$USER" "$PAINZ_WORK"
+          df -h / /mnt
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Cache Firefox source tarball
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PAINZ_WORK }}/dl
+          key: firefox-src-${{ hashFiles('upstream/SHA256') }}
+
+      - name: Fetch and verify Firefox source
+        run: scripts/fetch-source.sh
+
+      - name: Apply patch series
+        run: scripts/apply-patches.sh
+
+      - name: Configure
+        run: cp mozconfig/linux-x86_64.mozconfig "$PAINZ_WORK/src/mozconfig"
+
+      - name: Bootstrap (toolchains and system packages)
+        working-directory: ${{ env.PAINZ_WORK }}/src
+        run: ./mach --no-interactive bootstrap --application-choice=browser
+
+      - name: Build
+        working-directory: ${{ env.PAINZ_WORK }}/src
+        run: ./mach build
+
+      - name: Package
+        working-directory: ${{ env.PAINZ_WORK }}/src
+        run: ./mach package
+
+      # Add our privacy layer to the packaged folder, then make the archive ourselves.
+      - name: Overlay config and archive
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < upstream/VERSION)"
+          PKG="$(ls "$PAINZ_WORK"/src/obj/dist/*.tar.* | head -n 1)"
+          mkdir -p "$PAINZ_WORK/out/unpack"
+          tar -xf "$PKG" -C "$PAINZ_WORK/out/unpack"
+          APP="$(find "$PAINZ_WORK/out/unpack" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          scripts/overlay-config.sh "$APP"
+          mkdir -p dist
+          OUT="painz-browser-${VERSION}-linux-x86_64.tar.xz"
+          tar -C "$PAINZ_WORK/out/unpack" -cJf "dist/$OUT" "$(basename "$APP")"
+          (cd dist && sha256sum "$OUT" > "$OUT.sha256")
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: painz-browser-linux-x86_64
+          path: dist/*
+          retention-days: 14
+
+  release:
+    needs: linux
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: painz-browser-linux-x86_64
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          prerelease: true

@@ -1,0 +1,23 @@
+# Painz Browser: Linux x86_64 build (M0)
+# CI copies this to <source>/mozconfig. Keep it small; every extra flag is something to re-check on each ESR update.
+
+ac_add_options --enable-application=browser
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj
+
+# Release build, no debug code, no test harness.
+ac_add_options --enable-release
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+
+# Firefox's own marks must not ship. "unofficial" is Mozilla's branding for modified builds.
+# M1 replaces this with browser/branding/painz.
+ac_add_options --with-branding=browser/branding/unofficial
+
+# Crash reports are manual and opt-in (decision Q8, open item O5). Off until M1 decides how.
+ac_add_options --disable-crashreporter
+
+# Let mach download the pinned compilers and tools it needs.
+ac_add_options --enable-bootstrap
+
+# Compiler cache. CI sets up sccache; locally this line can be removed.
+ac_add_options --with-ccache=sccache

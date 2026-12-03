@@ -1,0 +1,5 @@
+# Patches applied to the Firefox source, one filename per line, in order.
+# Lines starting with # and blank lines are ignored.
+# Name patches NNNN-short-description.patch. Keep each one small and single-purpose.
+#
+# (empty for now: M0 only proves the pipeline. The first patches arrive with M1.)
