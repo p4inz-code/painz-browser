@@ -1,0 +1,582 @@
+'use strict';
+/* Painz Browser: interactive UI prototype. No build, no network, no real browsing. */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- icons ---------- */
+const P = {
+  back: 'M15 18l-6-6 6-6', fwd: 'M9 18l6-6-6-6', reload: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  shield: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', split: 'M4 5h16v14H4zM12 5v14',
+  flame: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z', menu: 'M4 7h16M4 12h16M4 17h16',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  onion: 'M12 3c0 3-6 5-6 11a6 6 0 0 0 12 0c0-6-6-8-6-11zM12 8c-2 2-2 8 0 11M12 8c2 2 2 8 0 11',
+  box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', side: 'M4 5h16v14H4zM9 5v14',
+  home: 'M4 11l8-7 8 7M6 10v10h12V10', chev: 'M6 9l6 6 6-6', check: 'M5 12l5 5 9-10', pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
+  kbd: 'M3 7h18v10H3zM8 11h.01M12 11h.01M16 11h.01M8 14h8', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  lay: 'M3 5h18v14H3zM3 10h18', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 4-6 8-6s8 2 8 6',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01', dl: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  net: 'M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0M12 19h.01', text: 'M5 6h14M12 6v13M9 19h6', pal: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.5-1 0-2 1.5-2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z',
+  sync: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5'
+};
+const ico = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- colour maths (WCAG) ---------- */
+const hex2rgb = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb2hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const lum = h => { const [r, g, b] = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const mix = (a, b, t) => rgb2hex(hex2rgb(a).map((v, i) => v + (hex2rgb(b)[i] - v) * t));
+function ensure(fg, bg, min) { // nudge fg toward black/white until it meets the ratio on bg
+  const target = lum(bg) > .5 ? '#000000' : '#ffffff'; let c = fg;
+  for (let i = 0; i < 20 && contrast(c, bg) < min; i++) c = mix(c, target, .1);
+  return c;
+}
+const inkFor = h => contrast(h, '#0a0a0a') >= contrast(h, '#ffffff') ? '#0a0a0a' : '#ffffff';
+
+/* ---------- settings ---------- */
+const DEF = {
+  theme: 'dark', preset: 'painz', accent: '#3ddcc4', density: 'comfortable', radius: 10, fs: 14, reduce: false, dys: false,
+  layout: 'vertical', collapsed: false, onion: false, engine: 'DuckDuckGo', fp: 'standard', https: true, gpc: true, safe: true,
+  doh: true, dohProv: 'Quad9', webrtc: true, netMode: 'direct', bridge: 'none', burnHist: true, burnCook: true, burnCache: true, burnTabs: true,
+  caret: false, strongFocus: true, announce: 'normal', zoom: 100
+};
+let S = Object.assign({}, DEF, { reduce: matchMedia('(prefers-reduced-motion: reduce)').matches });
+try { Object.assign(S, JSON.parse(localStorage.getItem('painz-proto') || '{}')); } catch (e) { /* storage blocked: fine */ }
+const save = () => { try { localStorage.setItem('painz-proto', JSON.stringify(S)); } catch (e) { /* ignore */ } };
+
+const PRESETS = {
+  painz: { name: 'Painz', theme: 'dark', accent: '#3ddcc4', radius: 10, p1: '#151820', p2: '#3ddcc4' },
+  paper: { name: 'Paper', theme: 'light', accent: '#2b6cb0', radius: 12, p1: '#ffffff', p2: '#2b6cb0' },
+  midnight: { name: 'Midnight', theme: 'dark', accent: '#7aa2ff', radius: 14, p1: '#0f1220', p2: '#7aa2ff' },
+  terminal: { name: 'Terminal', theme: 'dark', accent: '#7dff6a', radius: 2, p1: '#050805', p2: '#7dff6a' },
+  contrast: { name: 'High contrast', theme: 'hc', accent: '#ffe600', radius: 6, p1: '#000000', p2: '#ffe600' }
+};
+const SWATCHES = ['#3ddcc4', '#7aa2ff', '#f472b6', '#fbbf24', '#7dff6a', '#fb7185', '#2b6cb0', '#a78bfa'];
+const ENG = ['DuckDuckGo', 'Google', 'Bing', 'Brave Search', 'Startpage', 'Ecosia', 'Qwant', 'Wikipedia', 'SearXNG (your instance)'];
+const ONIONENG = ['DuckDuckGo Onion', 'Ahmia', 'Torch'];
+
+function resolvedTheme() { return S.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : S.theme; }
+function apply() {
+  const th = resolvedTheme(), r = document.documentElement;
+  r.dataset.theme = th; r.dataset.density = S.density; r.dataset.font = S.dys ? 'dys' : '';
+  r.style.setProperty('--radius', S.radius + 'px'); r.style.setProperty('--fs', S.fs + 'px');
+  r.classList.toggle('reduce', S.reduce);
+  if (th === 'hc') ['--accent', '--accent-ink', '--accent-text'].forEach(v => r.style.removeProperty(v));
+  else {
+    const surf = th === 'light' ? '#ffffff' : '#151820';
+    r.style.setProperty('--accent', S.accent); r.style.setProperty('--accent-ink', inkFor(S.accent));
+    r.style.setProperty('--accent-text', ensure(S.accent, surf, 4.5));
+  }
+  const app = $('#app');
+  if (app) { app.classList.toggle('layout-horizontal', S.layout === 'horizontal'); app.classList.toggle('sb-collapsed', S.collapsed && S.layout === 'vertical'); app.classList.toggle('tor', W().kind === 'tor'); app.classList.toggle('split', !!W().split); }
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => S.theme === 'auto' && apply());
+
+/* ---------- sites (all fictional) ---------- */
+const SITES = {
+  'daily-planet.example': { title: 'Daily Planet', kind: 'news', color: '#c0392b', trackers: [['ads.adnet.example', 'Advertising', 14], ['pixel.metricly.example', 'Analytics', 9], ['share.sociallink.example', 'Social', 6], ['fp.fingerprint-demo.example', 'Fingerprinting', 3]] },
+  'wiki.example': { title: 'Open Wiki: Bicycle', kind: 'wiki', color: '#2b6cb0', trackers: [] },
+  'shop.example': { title: 'Corner Shop', kind: 'shop', color: '#d97706', trackers: [['ads.adnet.example', 'Advertising', 22], ['track.retarget.example', 'Retargeting', 17], ['pixel.metricly.example', 'Analytics', 8], ['fp.fingerprint-demo.example', 'Fingerprinting', 4]] },
+  'bank.example': { title: 'Northstar Bank (demo)', kind: 'bank', color: '#0f766e', fragile: true, trackers: [['analytics.bank.example', 'Analytics', 2]] },
+  'demolibrary3q9x.onion': { title: 'Demo Library (onion)', kind: 'onion', color: '#8b5cf6', trackers: [] }
+};
+const COUNTRIES = ['Germany', 'Netherlands', 'Sweden', 'Switzerland', 'Iceland', 'Canada', 'Romania', 'Finland'];
+
+/* ---------- state ---------- */
+let tid = 1;
+let WSL = [{ id: 'personal', name: 'Personal', color: '#3ddcc4', proxy: 'direct' }, { id: 'work', name: 'Work', color: '#60a5fa', proxy: 'direct' }, { id: 'shop', name: 'Shopping', color: '#fbbf24', proxy: 'direct' }];
+const TORWS = [{ id: 'tor', name: 'Tor window', color: '#a78bfa', proxy: 'tor' }];
+const over = {};           // per-site overrides: host -> {tier, off}
+let hist = [{ url: 'https://daily-planet.example/', title: 'Daily Planet' }, { url: 'https://wiki.example/', title: 'Open Wiki: Bicycle' }];
+let stats = { blocked: 1284, sites: 57 };
+let wins = {}; let cur = 'normal'; let circuitN = 0; let proxies = [{ name: 'Home VPN', type: 'SOCKS5', addr: '10.8.0.1:1080' }];
+const W = () => wins[cur];
+const wsList = w => w.kind === 'tor' ? TORWS : WSL;
+const curWs = w => wsList(w).find(x => x.id === w.ws) || wsList(w)[0];
+const tabById = (w, id) => w.tabs.find(t => t.id === id);
+const paneTab = (w, p) => tabById(w, p === 'R' && w.split ? w.split : w.active);
+const ft = () => paneTab(W(), W().pane);
+const wsTabs = w => w.tabs.filter(t => t.ws === w.ws);
+
+function info(url) {
+  let m = /^painz:\/\/([^\/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/.exec(url);
+  if (m) return { internal: true, host: m[1], path: m[2], q: new URLSearchParams(m[3] || '').get('q') || '', hash: (m[4] || '').slice(1) };
+  try { const u = new URL(url); return { internal: false, host: u.hostname, path: u.pathname, q: '', hash: '' }; } catch (e) { return { internal: false, host: url, path: '', q: '', hash: '' }; }
+}
+function normalize(input) {
+  input = input.trim(); if (!input) return 'painz://start';
+  if (/^(painz|https?):\/\//.test(input)) return input;
+  if (/^[^\s\/]+\.(onion|example|com|org|net|io)(\/\S*)?$/i.test(input)) return (/\.onion(\/|$)/i.test(input) ? 'http://' : 'https://') + input;
+  return 'painz://search?q=' + encodeURIComponent(input);
+}
+function titleFor(url) {
+  const i = info(url);
+  if (i.internal) return { start: 'New tab', settings: 'Settings', search: (i.q || 'Search') + ' – Search' }[i.host] || 'Painz';
+  return (SITES[i.host] || {}).title || 'Page not found';
+}
+const tierFor = (w, host) => w.kind === 'tor' ? 'torlevel' : ((over[host] && over[host].tier) || S.fp);
+const protOn = (w, host) => w.kind === 'tor' || !(over[host] && over[host].off);
+function blockedFor(w, t) {
+  const i = info(t.url), s = SITES[i.host];
+  if (i.internal || !s || !protOn(w, i.host)) return 0;
+  return s.trackers.reduce((a, x) => a + x[2], 0);
+}
+function go(w, t, url, push = true) {
+  t.url = url; t.title = titleFor(url);
+  if (push) { t.hist = t.hist.slice(0, t.hi + 1); t.hist.push(url); t.hi = t.hist.length - 1; }
+  t.blocked = blockedFor(w, t);
+  if (!info(url).internal && w.kind === 'normal' && SITES[info(url).host]) {
+    stats.blocked += t.blocked; stats.sites++;
+    if (!hist.find(h => h.url === url)) hist.unshift({ url, title: t.title });
+  }
+}
+function mkTab(w, url, ws) { const t = { id: tid++, ws: ws || w.ws, url: '', title: '', hist: [], hi: -1, pinned: false, blocked: 0 }; w.tabs.push(t); go(w, t, url); return t; }
+function mkWin(kind) { const w = { kind, tabs: [], active: null, split: null, pane: 'L', ws: kind === 'tor' ? 'tor' : 'personal', pct: 50 }; w.active = mkTab(w, 'painz://start').id; return w; }
+wins.normal = mkWin('normal');
+{ const w = wins.normal; w.tabs[0].pinned = false; mkTab(w, 'https://daily-planet.example/'); mkTab(w, 'https://wiki.example/'); const p = mkTab(w, 'painz://settings#privacy'); p.pinned = true; mkTab(w, 'https://shop.example/', 'shop'); mkTab(w, 'https://wiki.example/', 'work'); }
+
+/* ---------- helpers ---------- */
+const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+function favHTML(t) {
+  const i = info(t.url);
+  if (i.internal) return `<span class="fav" style="--fc:var(--accent);color:var(--accent-ink)" aria-hidden="true">${i.host === 'settings' ? '⚙' : 'P'}</span>`;
+  const s = SITES[i.host];
+  return `<span class="fav" style="--fc:${s ? s.color : '#667'}" aria-hidden="true">${esc((s ? s.title : '?')[0])}</span>`;
+}
+function say(m, force) { if (S.announce === 'quiet' && !force) return; $('#live').textContent = ''; setTimeout(() => $('#live').textContent = m, 30); }
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; say(m); clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2800); }
+const dispURL = t => info(t.url).internal ? (info(t.url).host === 'start' ? '' : t.url) : t.url.replace(/^https?:\/\//, '');
+
+/* ---------- chrome rendering ---------- */
+function tabHTML(t, w, opts = {}) {
+  const ws = wsList(w).find(x => x.id === t.ws) || wsList(w)[0];
+  const sel = (w.active === t.id && !(w.split && w.pane === 'R')) || (w.split === t.id && w.pane === 'R');
+  const insplit = w.split && (w.split === t.id || w.active === t.id);
+  return `<div class="tab ${t.pinned ? 'pinned' : ''} ${insplit ? 'insplit' : ''}" role="tab" data-id="${t.id}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" style="--c:${ws.color}" title="${esc(t.title)}${t.pinned ? ' (pinned)' : ''}" aria-label="${esc(t.title)}${t.pinned ? ', pinned' : ''}">
+    ${favHTML(t)}${t.pinned && !opts.h ? '' : `<span class="t">${esc(t.title)}</span><button class="x" tabindex="-1" data-action="closetab" data-id="${t.id}" aria-label="Close tab ${esc(t.title)}">${ico('x', 'sm')}</button>`}</div>`;
+}
+function renderTitlebar() {
+  const w = W(), hz = S.layout === 'horizontal', ws = curWs(w);
+  const tabs = wsTabs(w).sort((a, b) => b.pinned - a.pinned);
+  $('#titlebar').innerHTML = `
+    <div class="brand"><span class="logo" aria-hidden="true">P</span><span>Painz</span></div>
+    ${hz ? `<button class="ws-btn" data-pop="ws" data-action="ws-pop" aria-haspopup="menu" aria-label="Workspace: ${esc(ws.name)}"><span class="dot" style="--c:${ws.color}"></span><span class="nm">${esc(ws.name)}</span>${ico('chev', 'sm')}</button>
+    <div class="htabs" role="tablist" aria-label="Tabs" aria-orientation="horizontal">${tabs.map(t => tabHTML(t, w, { h: true }).replace('class="tab ', t.pinned ? 'class="tab pinned ' : 'class="tab ')).join('')}<button class="newtab-h" data-action="newtab" aria-label="New tab">${ico('plus')}</button></div>` : '<div class="spacer"></div>'}
+    ${wins.tor ? `<div class="winpills" role="group" aria-label="Windows"><button data-action="win" data-k="normal" aria-pressed="${cur === 'normal'}">${ico('globe', 'sm')}<span>Normal</span></button><button data-action="win" data-k="tor" aria-pressed="${cur === 'tor'}">${ico('onion', 'sm')}<span>Tor</span></button></div>` : ''}
+    <div class="wc"><button data-action="proto" aria-label="Minimize (prototype)">&#8211;</button><button data-action="proto" aria-label="Maximize (prototype)">&#9633;</button><button class="x" data-action="proto" aria-label="Close (prototype)">${ico('x', 'sm')}</button></div>`;
+}
+function renderToolbar() {
+  const w = W(), t = ft(), i = info(t.url), mode = w.kind === 'tor' ? 'tor' : (curWs(w).proxy !== 'direct' || S.netMode === 'proxy' ? 'proxy' : 'direct');
+  const secure = i.internal ? ['painz', 'Painz page'] : (/^http:/.test(t.url) && !/\.onion/.test(i.host) ? ['warn', 'Not secure'] : ['ok', i.host.endsWith('.onion') ? 'Onion service' : 'Secure']);
+  const on = protOn(w, i.host);
+  $('#toolbar').innerHTML = `
+    <button class="tb" data-action="back" aria-label="Back" ${t.hi > 0 ? '' : 'disabled'}>${ico('back')}</button>
+    <button class="tb" data-action="fwd" aria-label="Forward" ${t.hi < t.hist.length - 1 ? '' : 'disabled'}>${ico('fwd')}</button>
+    <button class="tb" data-action="reload" aria-label="Reload">${ico('reload')}</button>
+    <button class="tb" data-action="home" aria-label="Home">${ico('home')}</button>
+    <div id="omni">
+      <button class="chip ${mode === 'tor' ? 'torchip' : ''}" data-pop="conn" data-action="conn-pop" aria-haspopup="dialog" aria-label="Connection: ${{ tor: 'through Tor', proxy: 'through a proxy', direct: 'direct' }[mode]}">${ico(mode === 'tor' ? 'onion' : mode === 'proxy' ? 'net' : 'globe', 'sm')}<span class="lbl">${{ tor: 'Tor', proxy: 'Proxy', direct: 'Direct' }[mode]}</span></button>
+      <button class="chip ${secure[0] === 'warn' ? 'warn' : ''}" data-pop="site" data-action="shield-pop" aria-haspopup="dialog" aria-label="Site information: ${secure[1]}">${ico(secure[0] === 'painz' ? 'info' : 'lock', 'sm')}<span class="lbl">${secure[1]}</span></button>
+      <input id="omnibox" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and search bar" placeholder="Search with ${esc(S.engine)} or enter address" value="${esc(dispURL(t))}">
+      <div id="sug" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+    <button class="tb" data-pop="shield" data-action="shield-pop" aria-haspopup="dialog" aria-label="Protection panel, ${t.blocked} trackers blocked on this page" style="color:${on ? 'var(--accent-text)' : 'var(--warn)'}">${ico('shield')}${t.blocked ? `<span class="badge" aria-hidden="true">${t.blocked}</span>` : ''}</button>
+    <button class="tb" data-action="split" aria-pressed="${!!w.split}" aria-label="Split view" title="Split view (Alt+S)">${ico('split')}</button>
+    <button class="tb" data-pop="ext" data-action="ext-pop" aria-haspopup="menu" aria-label="Extensions">${ico('box')}</button>
+    <button class="tb burn" data-action="burn" aria-label="Burn: erase everything" title="Burn (Alt+B)">${ico('flame')}</button>
+    <button class="tb" data-pop="menu" data-action="menu" aria-haspopup="menu" aria-label="Main menu">${ico('menu')}</button>`;
+  bindOmni();
+}
+function renderSidebar() {
+  const w = W(), ws = curWs(w), tabs = wsTabs(w);
+  const pins = tabs.filter(t => t.pinned), rest = tabs.filter(t => !t.pinned);
+  $('#sidebar').innerHTML = `
+    <div class="ws-head">
+      <button class="ws-btn" ${w.kind === 'tor' ? 'disabled' : 'data-pop="ws" data-action="ws-pop" aria-haspopup="menu"'} aria-label="Workspace: ${esc(ws.name)}"><span class="dot" style="--c:${ws.color}"></span><span class="nm">${esc(ws.name)}</span>${w.kind === 'tor' ? '' : ico('chev', 'sm')}</button>
+    </div>
+    <button class="newtab" data-action="newtab" aria-label="New tab">${ico('plus')}<span>New tab</span></button>
+    <div class="tablist" role="tablist" aria-label="Tabs in ${esc(ws.name)}" aria-orientation="vertical">
+      ${pins.length ? `<div class="pins" role="presentation">${pins.map(t => tabHTML(t, w)).join('')}</div>` : ''}
+      ${rest.map(t => tabHTML(t, w)).join('')}
+    </div>
+    <div class="sb-foot">
+      ${w.kind === 'tor' ? '' : WSL.map(x => `<button class="tb" data-action="setws" data-id="${x.id}" aria-label="Switch to workspace ${esc(x.name)}" aria-pressed="${x.id === w.ws}" style="width:28px;height:28px"><span class="dot" style="--c:${x.color}"></span></button>`).join('')}
+      <span class="spacer"></span>
+      <button class="tb" data-action="collapse" aria-label="${S.collapsed ? 'Expand' : 'Collapse'} sidebar" title="Collapse sidebar">${ico('side')}</button>
+      <button class="tb" data-action="settings" aria-label="Settings">${ico('gear')}</button>
+    </div>`;
+}
+function renderTabs() {
+  const a = document.activeElement, id = a && a.classList && a.classList.contains('tab') ? a.dataset.id : null;
+  renderTitlebar(); renderSidebar();
+  if (id) { const n = $(`.tab[data-id="${id}"]`); if (n) n.focus(); }
+}
+function renderAll() { apply(); renderTabs(); renderToolbar(); renderViewport(); }
+
+/* ---------- pages ---------- */
+function pageHTML(w, t) {
+  const i = info(t.url);
+  if (i.internal) {
+    if (i.host === 'start') return startPage(w);
+    if (i.host === 'settings') return settingsPage(i.hash || 'privacy');
+    if (i.host === 'search') return searchPage(w, i.q);
+    return errorPage('That Painz page does not exist.');
+  }
+  if (i.host.endsWith('.onion') && w.kind !== 'tor') return onionBlocked();
+  const s = SITES[i.host];
+  if (!s) return errorPage(`We can't find ${esc(i.host)}`, true);
+  if (s.fragile && tierFor(w, i.host) === 'torlevel') return `<div class="site"><div class="broken"><div class="e">&#9888;</div><h1>We couldn't verify your browser</h1><p>This bank checks your screen size, time zone and fonts. Your protection level hides them, so the site thinks something is wrong.</p><p><small>Error 4031, ${esc(i.host)} (demo of a site broken by strong fingerprint protection)</small></p></div></div>`;
+  return siteHTML(s, i.host);
+}
+const nav = (u, txt) => `<a href="#" data-nav="${u}">${txt}</a>`;
+function siteHTML(s, host) {
+  const bar = `<div class="nav" style="--sc:${s.color}"><b>${esc(s.title.replace(/ \(.*/, ''))}</b>${nav('https://daily-planet.example/', 'News')}${nav('https://wiki.example/', 'Wiki')}${nav('https://shop.example/', 'Shop')}${nav('https://bank.example/', 'Bank')}</div>`;
+  const wrap = h => `<div class="site ${s.kind === 'onion' ? 'dark' : ''}" style="--sc:${s.color}">${bar}<div class="wrap">${h}</div></div>`;
+  if (s.kind === 'news') return wrap(`<small>CITY DESK · 8 MIN READ</small><h1>Council approves 40 km of protected bike lanes</h1><div class="hero"></div><p>The vote passed 7 to 2 after a long hearing. Supporters said the plan would cut traffic injuries; critics worried about parking. Construction starts in spring.</p><p>Elsewhere: ${nav('https://wiki.example/', 'a short history of the bicycle')}, and ${nav('https://shop.example/', 'where to buy a good lock')}.</p><div class="grid"><div><b>Markets</b><p>Quiet week.</p></div><div><b>Weather</b><p>Cold, then clear.</p></div><div><b>Sport</b><p>Late goal wins derby.</p></div></div></div><div class="cookie"><span>We and our 142 partners store data on your device. </span><button class="btn sm" data-action="dismiss">Accept all</button>`);
+  if (s.kind === 'wiki') return wrap(`<h1>Bicycle</h1><p><i>From Open Wiki, the free encyclopedia</i></p><p>A <b>bicycle</b> is a human-powered, pedal-driven vehicle with two wheels attached to a frame. The first practical versions appeared in the 19th century. Today more than a billion are in use.</p><h2>History</h2><p>Early designs had no pedals. Chain drive and pneumatic tyres arrived later and made the machine fast and comfortable.</p><h2>See also</h2><p>${nav('https://daily-planet.example/', 'Bike lanes in the news')}</p>`);
+  if (s.kind === 'shop') return wrap(`<h1>Bike locks and lights</h1><div class="grid">${[['Heavy U-lock', 39], ['Rear light', 14], ['Front light', 18], ['Folding lock', 54], ['Bell', 6], ['Mudguards', 22]].map(p => `<div><div class="hero" style="height:70px;margin:0 0 8px"></div><b>${p[0]}</b><p>$${p[1]}</p></div>`).join('')}</div><p><small>Prices are fake. Nothing here can be bought.</small></p>`);
+  if (s.kind === 'bank') return wrap(`<h1>Sign in to Northstar</h1><p>This is a demo page. Nothing you type is stored or sent.</p><p><label>Customer number<br><input style="padding:8px;width:260px"></label></p><p><label>Password<br><input type="password" style="padding:8px;width:260px"></label></p><button class="btn primary">Sign in</button>`);
+  return wrap(`<h1>Demo Library</h1><p>An onion service. You reached it without any exit node, and this site cannot see your IP address.</p><p>Collection: ${nav('https://wiki.example/', 'public domain books')} (links back to the normal web).</p>`);
+}
+function errorPage(msg, sites) {
+  return `<div class="err"><div class="big">&#128269;</div><h1>${msg}</h1><p class="muted">This prototype only knows a few demo sites.</p>${sites ? `<p>${Object.keys(SITES).filter(h => !h.endsWith('.onion')).map(h => nav('https://' + h + '/', h)).join(' · ')}</p>` : ''}</div>`;
+}
+function onionBlocked() {
+  return `<div class="err"><div class="big">${ico('onion')}</div><h1>This is an onion address</h1><p class="muted">Onion sites only open in a Tor window. Your normal window sends nothing to the Tor network.</p>${S.onion ? '<button class="btn primary" data-action="newtor">Open a Tor window</button>' : '<p>Onion and Tor features are switched off.</p><button class="btn primary" data-nav="painz://settings#network">Turn them on in Settings</button>'}</div>`;
+}
+function startPage(w) {
+  const tor = w.kind === 'tor', engs = ENG.concat(S.onion ? ONIONENG : []);
+  const tiles = [['daily-planet.example', 'Daily Planet', 'D', '#c0392b'], ['wiki.example', 'Open Wiki', 'W', '#2b6cb0'], ['shop.example', 'Corner Shop', 'C', '#d97706'], ['bank.example', 'Northstar', 'N', '#0f766e']];
+  if (tor && S.onion) tiles.push(['demolibrary3q9x.onion', 'Demo Library', 'L', '#8b5cf6']);
+  return `<div class="start"><h1>${tor ? 'Tor window' : 'Painz'}</h1><p class="sub">${tor ? 'Nothing here is saved. Your traffic goes through three Tor relays.' : 'Private by default. Nothing on this page comes from the internet.'}</p>
+    <form class="sbox" data-form="search" role="search">${ico('search')}<input name="q" aria-label="Search the web" placeholder="Search with ${esc(S.engine)}" autocomplete="off"><select name="e" aria-label="Search engine">${engs.map(e => `<option ${e === S.engine ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select><button class="btn primary" type="submit">Search</button></form>
+    <div class="tiles">${tiles.map(x => `<a class="tile" href="#" data-nav="${x[0].endsWith('.onion') ? 'http://' : 'https://'}${x[0]}/"><span class="fav" style="--fc:${x[3]}">${x[2]}</span><span>${x[1]}</span></a>`).join('')}<a class="tile" href="#" data-nav="painz://settings"><span class="fav" style="--fc:var(--accent);color:var(--accent-ink)">&#9881;</span><span>Settings</span></a></div>
+    ${tor ? '' : `<div class="stats" aria-label="Privacy summary"><div class="stat"><b>${stats.blocked.toLocaleString()}</b><span>trackers blocked this week</span></div><div class="stat"><b>${stats.sites}</b><span>sites protected</span></div><div class="stat"><b>0</b><span>telemetry requests, ever</span></div></div>`}</div>`;
+}
+function searchPage(w, q) {
+  const onionOK = w.kind === 'tor' && S.onion, items = [['daily-planet.example', 'Council approves 40 km of bike lanes', 'Daily Planet'], ['wiki.example', 'Bicycle: Open Wiki', 'Open Wiki'], ['shop.example', 'Bike locks and lights', 'Corner Shop'], ['bank.example', 'Northstar Bank: sign in', 'Northstar']];
+  if (onionOK) items.splice(1, 0, ['demolibrary3q9x.onion', 'Demo Library: free books (onion service)', 'onion']);
+  return `<div class="res"><p class="muted">Results for <b>${esc(q)}</b> from ${esc(S.engine)}. <small>(Fake results. Suggestions and results never leave this prototype.)</small></p>${items.map(x => `<article><a href="#" data-nav="${x[0].endsWith('.onion') ? 'http' : 'https'}://${x[0]}/">${esc(x[1])}</a><cite>${x[0]}</cite><div class="muted">A short snippet about ${esc(q || 'this topic')} would go here.</div></article>`).join('')}</div>`;
+}
+
+/* ---------- viewport ---------- */
+function bannerFor(w, t, pane) {
+  const i = info(t.url); if (i.internal) return '';
+  const s = SITES[i.host];
+  if (s && s.fragile && tierFor(w, i.host) === 'torlevel') return `<div class="banner" role="alert">${ico('info')}<span><b>This site may be broken by your protection level.</b> Try a lower level for ${esc(i.host)} only.</span><span class="sp"></span>${w.kind === 'tor' ? '<button class="btn sm" data-action="newnormal" data-id="' + t.id + '">Open in normal window</button>' : `<button class="btn sm primary" data-action="lower" data-host="${esc(i.host)}">Use Standard here</button>`}</div>`;
+  if (w.kind === 'normal' && over[i.host] && over[i.host].off) return `<div class="banner">${ico('shield')}<span>Protections are <b>off</b> for ${esc(i.host)}.</span><span class="sp"></span><button class="btn sm" data-action="protect" data-host="${esc(i.host)}">Turn back on</button></div>`;
+  if (w.kind === 'tor' && !i.host.endsWith('.onion')) return `<div class="banner tor">${ico('onion')}<span>Loaded through Tor. Pages can be slower, and some sites show CAPTCHAs.</span></div>`;
+  return '';
+}
+function renderViewport() {
+  const w = W(), L = tabById(w, w.active), R = w.split ? tabById(w, w.split) : null;
+  const one = (t, p) => `<section class="pane ${w.pane === p ? 'focus' : ''}" data-pane="${p}" ${p === 'L' && R ? `style="flex:0 0 ${w.pct}%"` : ''} aria-label="${p === 'L' ? 'Left' : 'Right'} pane">
+    ${R ? `<div class="pane-bar">${favHTML(t)}<span class="t">${esc(t.title)}</span>${p === 'R' ? `<button class="tb" style="width:24px;height:24px" data-action="split" aria-label="Close split view">${ico('x', 'sm')}</button>` : ''}</div>` : ''}
+    ${bannerFor(w, t, p)}<div class="scroll">${pageHTML(w, t)}</div></section>`;
+  $('#viewport').innerHTML = one(L, 'L') + (R ? '<div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize split" tabindex="0"></div>' + one(R, 'R') : '');
+}
+
+/* ---------- settings page ---------- */
+const SECS = [['privacy', 'shield', 'Privacy & security'], ['network', 'net', 'Network & Tor'], ['appearance', 'pal', 'Appearance'], ['access', 'eye', 'Accessibility'], ['search', 'search', 'Search'], ['workspaces', 'lay', 'Workspaces'], ['ext', 'box', 'Extensions'], ['sync', 'sync', 'Sync & data'], ['about', 'info', 'About']];
+const swRow = (k, l, d, dis) => `<div class="setrow"><div class="l"><b>${l}</b><span>${d}</span></div><input type="checkbox" class="sw" role="switch" data-set="${k}" aria-label="${esc(l)}" ${S[k] ? 'checked' : ''} ${dis ? 'disabled' : ''}></div>`;
+const selRow = (k, l, d, opts) => `<div class="setrow"><div class="l"><b>${l}</b><span>${d}</span></div><select class="sel" data-set="${k}" aria-label="${esc(l)}">${opts.map(o => { const v = Array.isArray(o) ? o[0] : o, n = Array.isArray(o) ? o[1] : o; return `<option value="${esc(v)}" ${String(S[k]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`; }).join('')}</select></div>`;
+const rngRow = (k, l, d, min, max, step, unit) => `<div class="setrow"><div class="l"><b>${l}</b><span>${d}</span></div><span style="display:flex;gap:10px;align-items:center"><input type="range" data-set="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}" aria-label="${esc(l)}"><output id="o-${k}">${S[k]}${unit}</output></span></div>`;
+
+function ratiosHTML() {
+  const th = resolvedTheme(); if (th === 'hc') return '<span class="ratio ok">High contrast: colours are fixed to meet AAA</span>';
+  const surf = th === 'light' ? '#ffffff' : '#151820', ink = inkFor(S.accent), a = contrast(S.accent, ink), b = contrast(ensure(S.accent, surf, 4.5), surf), c = contrast(S.accent, surf);
+  const r = (n, v, min) => `<span class="ratio ${v >= min ? 'ok' : 'bad'}">${v >= min ? '&#10003;' : '&#9888;'} ${n} ${v.toFixed(1)}:1</span>`;
+  return `${r('Button text', a, 4.5)} ${r('Accent text (auto-adjusted)', b, 4.5)} ${r('Accent shape vs background', c, 3)}`;
+}
+function themeJSON() { return JSON.stringify({ name: 'My theme', base: S.theme, accent: S.accent, radius: S.radius, density: S.density, fontSize: S.fs }, null, 2); }
+
+function settingsPage(sec) {
+  const nav2 = `<nav class="snav" aria-label="Settings sections"><h2 class="sr-only">Settings</h2>${SECS.map(s => `<a href="#" data-nav="painz://settings#${s[0]}" ${s[0] === sec ? 'aria-current="page"' : ''}>${ico(s[1])}<span class="lbl">${s[2]}</span></a>`).join('')}</nav>`;
+  let b = '';
+  if (sec === 'privacy') b = `<h1>Privacy & security</h1><p class="muted">Order of priority when things conflict: security, privacy, compatibility, looks.</p>
+    <div class="card"><h3>Fingerprint protection</h3><p>How much your browser hides about your device. Higher levels break more sites, and you can lower them per site.</p>
+      <div class="tiers" role="radiogroup" aria-label="Fingerprint protection level">${[['standard', 'Standard', 'Blocks known fingerprinting scripts. Sites work normally.', 'Recommended'], ['strict', 'Strict', 'Also hides canvas, fonts and hardware details. Some sites ask you to verify.', 'May break a few sites'], ['torlevel', 'Tor-level', 'Every user looks the same: fixed window size, UTC time, no WebGL.', 'Breaks many sites']].map(t => `<label class="tier"><input type="radio" name="fp" data-set="fp" value="${t[0]}" ${S.fp === t[0] ? 'checked' : ''}><b>${t[1]}</b><span>${t[2]}</span><em>${t[3]}</em></label>`).join('')}</div></div>
+    <div class="card"><h3>Blocking</h3>${swRow('https', 'HTTPS-only mode', 'Warn before opening sites without encryption.')}${swRow('gpc', 'Send Global Privacy Control', 'Tells sites not to sell or share your data.')}
+      <div class="setrow"><div class="l"><b>Trackers and ads</b><span>uBlock Origin (bundled) and strict tracking protection. Cookies are split per site.</span></div><span class="pill-lock">${ico('check', 'sm')} On</span></div>
+      ${swRow('safe', 'Malicious-site protection (local lists)', 'Checked on your device. No address you visit is sent anywhere.')}</div>
+    <div class="card"><h3>Data collection</h3><div class="setrow"><div class="l"><b>Telemetry</b><span>Painz never collects usage data. This cannot be switched on.</span></div><span class="pill-lock">${ico('lock', 'sm')} Off, locked</span></div>
+      ${selRow('crash', 'Crash reports', 'Never sent automatically. You choose each time.', [['ask', 'Ask me each time'], ['never', 'Never ask']])}</div>
+    <div class="card"><h3>Burn</h3><p>The flame button erases what you choose in one step. Choose its defaults.</p>${swRow('burnHist', 'History', '')}${swRow('burnCook', 'Cookies and site data', '')}${swRow('burnCache', 'Cache', '')}${swRow('burnTabs', 'Open tabs and Tor window', '')}</div>`;
+  if (sec === 'network') b = `<h1>Network & Tor</h1><p class="muted">Three ways to connect: direct, through your own proxy or VPN, or through Tor.</p>
+    <div class="card"><h3>Onion and Tor features</h3><p>Off by default. When on: the New Tor window command, onion addresses, and onion search engines appear.</p>${swRow('onion', 'Enable Onion & Tor features', 'Adds a Tor window and the hidden search engines.')}
+      ${S.onion ? `<div class="setrow"><div class="l"><b>Open a Tor window now</b><span>Private, leaves no trace, goes through three relays.</span></div><button class="btn primary" data-action="newtor">${ico('onion', 'sm')} New Tor window</button></div>${selRow('bridge', 'Bridges', 'Use if Tor is blocked where you are.', [['none', 'None (direct to Tor)'], ['obfs4', 'obfs4'], ['snowflake', 'Snowflake']])}` : ''}</div>
+    <div class="card"><h3>Normal windows</h3>${selRow('netMode', 'Default connection', 'Used by every workspace unless it has its own.', [['direct', 'Direct'], ['proxy', 'Custom proxy / VPN']])}
+      ${proxies.map(p => `<div class="srow"><span class="grow"><b>${esc(p.name)}</b> <span class="muted">${esc(p.type)} · ${esc(p.addr)}</span></span><button class="btn sm" data-action="delproxy" data-name="${esc(p.name)}">Remove</button></div>`).join('') || '<p class="muted">No proxy profiles yet.</p>'}
+      <form class="srow" data-form="proxy"><input class="txt" name="name" placeholder="Name" aria-label="Proxy name" required><select class="sel" name="type" aria-label="Type"><option>SOCKS5</option><option>HTTP</option></select><input class="txt grow" name="addr" placeholder="host:port" aria-label="Address" required><button class="btn sm primary" type="submit">Add</button></form></div>
+    <div class="card"><h3>DNS and leaks</h3>${swRow('doh', 'Encrypted DNS (DNS over HTTPS)', 'Hides which sites you look up from your network.')}${selRow('dohProv', 'DNS provider', '', ['Quad9', 'Cloudflare', 'Mullvad', 'NextDNS'])}${swRow('webrtc', 'Block WebRTC local address leaks', 'Stops sites from learning your local network address.')}</div>`;
+  if (sec === 'appearance') b = `<h1>Appearance</h1><p class="muted">Changes apply live. Every colour you pick is checked against WCAG 2.2 AA.</p>
+    <div class="card"><h3>Themes</h3><div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset" data-action="preset" data-id="${k}" aria-pressed="${S.preset === k}" style="--p1:${p.p1};--p2:${p.p2}"><i></i><b>${p.name}</b></button>`).join('')}</div></div>
+    <div class="card"><h3>Customize</h3>${selRow('theme', 'Colour mode', 'Auto follows your system.', [['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light'], ['hc', 'High contrast']])}
+      <div class="setrow"><div class="l"><b>Accent colour</b><span>Pick one, or choose your own.</span></div><div class="swatches" role="group" aria-label="Accent colour">${SWATCHES.map(c => `<button class="swatch" style="--c:${c}" data-action="accent" data-c="${c}" aria-label="Accent ${c}" aria-pressed="${S.accent.toLowerCase() === c}"></button>`).join('')}<input type="color" data-set="accent" value="${S.accent}" aria-label="Custom accent colour"></div></div>
+      <div class="setrow"><div class="l"><b>Contrast check</b><span>Text is auto-adjusted if your accent is too light or dark.</span></div><div id="ratios" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${ratiosHTML()}</div></div>
+      ${rngRow('radius', 'Corner roundness', '', 0, 20, 1, ' px')}${rngRow('fs', 'Interface text size', '', 12, 20, 1, ' px')}${selRow('density', 'Density', '', [['comfortable', 'Comfortable'], ['compact', 'Compact']])}</div>
+    <div class="card"><h3>Tabs and layout</h3>${selRow('layout', 'Tab layout', 'Vertical tabs use a sidebar. Horizontal is the classic strip. (Alt+Shift+V)', [['vertical', 'Vertical sidebar'], ['horizontal', 'Horizontal strip']])}${swRow('collapsed', 'Collapse sidebar to icons', 'Vertical layout only.')}</div>
+    <div class="card"><h3>Share your theme</h3><p>Themes are a small file. Copy it, send it, paste one in later.</p><textarea readonly rows="6" style="width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);font-family:monospace" aria-label="Theme file" id="themejson">${esc(themeJSON())}</textarea><p><button class="btn sm" data-action="copytheme">Copy theme</button></p></div>`;
+  if (sec === 'access') b = `<h1>Accessibility</h1><p class="muted">Painz keeps everything Firefox does for screen readers, keyboard use and zoom. These add to it.</p>
+    <div class="card"><h3>Vision</h3>${swRow('reduce', 'Reduce motion', 'Turns off animations and transitions.')}${swRow('dys', 'Dyslexia-friendly interface font', 'Uses a more distinct font in browser menus and tabs.')}${rngRow('zoom', 'Default page zoom', '', 50, 300, 10, '%')}${selRow('theme', 'High contrast', 'Pick "High contrast" for maximum contrast (AAA).', [['auto', 'Off (Auto)'], ['dark', 'Off (Dark)'], ['light', 'Off (Light)'], ['hc', 'High contrast']])}</div>
+    <div class="card"><h3>Keyboard and screen readers</h3>${swRow('strongFocus', 'Always show strong focus rings', 'On. Cannot be switched off for browser controls.', true)}${swRow('caret', 'Caret browsing', 'Move through pages with the keyboard cursor (F7).')}${selRow('announce', 'Screen reader announcements', 'How much Painz says about tab and page changes.', [['quiet', 'Quiet'], ['normal', 'Normal'], ['verbose', 'Verbose']])}
+      <div class="setrow"><div class="l"><b>Keyboard shortcuts</b><span>Every action is reachable by keyboard and from the command palette (Ctrl+K).</span></div><button class="btn" data-action="help">${ico('kbd', 'sm')} Show shortcuts</button></div></div>
+    <div class="card"><h3>Standard</h3><p>The browser's own interface is built to WCAG 2.2 AA, checked with automated tests and with NVDA and Narrator before each release. Web pages are only as accessible as their authors made them.</p></div>`;
+  if (sec === 'search') b = `<h1>Search</h1><p class="muted">Suggestions come from your own history only. Nothing you type is sent while you type.</p>
+    <div class="card"><h3>Default search engine</h3><div role="radiogroup" aria-label="Default search engine">${ENG.map(e => `<label class="srow"><input type="radio" name="eng" data-set="engine" value="${esc(e)}" ${S.engine === e ? 'checked' : ''}><span class="grow">${esc(e)}</span></label>`).join('')}</div></div>
+    ${S.onion ? `<div class="card"><h3>Onion search engines <span class="tagonion">ONION</span></h3><p>Shown only because Onion & Tor features are on. They work in Tor windows.</p><div role="radiogroup" aria-label="Onion search engines">${ONIONENG.map(e => `<label class="srow"><input type="radio" name="eng" data-set="engine" value="${esc(e)}" ${S.engine === e ? 'checked' : ''}><span class="grow">${esc(e)}</span></label>`).join('')}</div></div>` : `<div class="card"><h3>More engines</h3><p class="muted">Some engines are hidden. Turn on Onion & Tor features in <a href="#" data-nav="painz://settings#network">Network & Tor</a> to see them.</p></div>`}`;
+  if (sec === 'workspaces') b = `<h1>Workspaces</h1><p class="muted">Each workspace has its own cookies and logins, so work and personal never mix.</p><div class="card">${WSL.map(x => `<div class="srow"><span class="dot" style="--c:${x.color}"></span><input class="txt grow" data-wsname="${x.id}" value="${esc(x.name)}" aria-label="Name of workspace ${esc(x.name)}"><select class="sel" data-wsproxy="${x.id}" aria-label="Connection for ${esc(x.name)}"><option value="direct" ${x.proxy === 'direct' ? 'selected' : ''}>Direct</option>${proxies.map(p => `<option value="${esc(p.name)}" ${x.proxy === p.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><button class="btn sm" data-action="delws" data-id="${x.id}" ${WSL.length < 2 ? 'disabled' : ''}>Delete</button></div>`).join('')}<p><button class="btn" data-action="newws">${ico('plus', 'sm')} New workspace</button></p></div>`;
+  if (sec === 'ext') b = `<h1>Extensions</h1><div class="card"><div class="srow"><span class="fav" style="--fc:#800000">u</span><span class="grow"><b>uBlock Origin</b> <span class="muted">bundled · verified</span><br><small class="muted">Blocks ads and trackers. Cannot be removed, can be paused per site.</small></span><span class="pill-lock">${ico('check', 'sm')} On</span></div><div class="srow"><span class="fav" style="--fc:#175ddc">B</span><span class="grow"><b>Bitwarden</b> <span class="muted">from addons.mozilla.org</span></span><button class="btn sm">Remove</button></div></div><p><button class="btn">${ico('plus', 'sm')} Find add-ons (addons.mozilla.org)</button></p>`;
+  if (sec === 'sync') b = `<h1>Sync & data</h1><div class="card"><h3>Sync across devices</h3><p>Coming later. When it arrives it will be end-to-end encrypted and self-hostable. Nothing syncs today.</p><button class="btn" disabled>Not available yet</button></div><div class="card"><h3>Passwords</h3><p>Stored on this device, encrypted. Set a master password to lock them. Bitwarden also works.</p><button class="btn">Manage passwords</button></div><div class="card"><h3>Import</h3><p>Bring bookmarks and logins from Chrome, Firefox or Brave.</p><button class="btn">${ico('dl', 'sm')} Import…</button></div>`;
+  if (sec === 'about') b = `<h1>About Painz</h1><div class="card"><p><b>Painz Browser</b> prototype · not a real browser</p><p class="muted">Planned base: Firefox ESR 153.8.0. Free software under GPLv3. Created by Atharva Patil, P4inz Interactive Labs.</p><p class="muted">Not affiliated with or endorsed by Mozilla.</p></div>`;
+  return `<div class="settings">${nav2}<div class="sbody">${b}</div></div>`;
+}
+
+/* ---------- popups ---------- */
+const pop = $('#popup'); let popFn = null, popAnchor = null;
+function openPop(anchor, fn, at) {
+  popFn = fn; popAnchor = anchor; pop.innerHTML = fn(); pop.hidden = false; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', (anchor.getAttribute('aria-label') || 'Menu').replace(/^(Connection|Protection panel).*/, '$1'));
+  const r = at || anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, at ? at.left : r.right - pw)) + 'px';
+  pop.style.top = Math.max(8, Math.min(innerHeight - ph - 8, (at ? at.top : r.bottom) + 8)) + 'px';
+  const f = $('button:not(:disabled),input,select', pop); if (f && !at) f.focus(); else if (at) pop.setAttribute('tabindex', '-1');
+}
+function refreshPop() { if (!pop.hidden && popFn) { const y = pop.scrollTop; pop.innerHTML = popFn(); pop.scrollTop = y; const b = $('[data-keep]', pop); if (b) b.focus(); } }
+function closePop(ret = true) { if (pop.hidden) return; pop.hidden = true; popFn = null; if (ret && popAnchor && document.contains(popAnchor)) popAnchor.focus(); }
+const mi = (action, label, kb, extra = '', icon = '') => `<button class="menu-item" role="menuitem" data-action="${action}" ${extra}>${icon ? ico(icon, 'sm') : ''}<span>${label}</span>${kb ? `<span class="kb">${kb}</span>` : ''}</button>`;
+
+function shieldPopHTML() {
+  const w = W(), t = ft(), i = info(t.url);
+  if (i.internal) return `<h3>Painz page</h3><p class="muted">This page is part of the browser. It makes no network requests and nothing on it is tracked.</p>`;
+  const s = SITES[i.host], on = protOn(w, i.host), tier = tierFor(w, i.host), lock = w.kind === 'tor';
+  const trk = s && on ? s.trackers : [];
+  return `<h3>${esc(i.host)}</h3>
+    <div class="row"><span class="big">${t.blocked}</span><span class="muted">trackers and ads blocked on this page</span></div>
+    ${trk.length ? trk.map(x => `<div class="trk"><span>${esc(x[0])} <span class="muted">· ${x[1]}</span></span><b>${x[2]}</b></div>`).join('') : `<p class="muted">${on ? 'No trackers found on this page.' : 'Protections are off for this site.'}</p>`}
+    <div class="sep"></div>
+    <div class="row" style="justify-content:space-between"><b id="fpl">Fingerprint protection</b>${lock ? `<span class="pill-lock">${ico('lock', 'sm')} Locked</span>` : ''}</div>
+    <div class="seg" role="radiogroup" aria-labelledby="fpl">${[['standard', 'Standard'], ['strict', 'Strict'], ['torlevel', 'Tor-level']].map(x => `<button role="radio" aria-checked="${tier === x[0]}" data-action="tier" data-host="${esc(i.host)}" data-v="${x[0]}" ${lock ? 'disabled' : ''} ${tier === x[0] ? 'data-keep' : ''}>${x[1]}</button>`).join('')}</div>
+    <p class="muted" style="font-size:.85em;margin:6px 0 0">${lock ? 'Tor windows always use the highest level.' : i.host && over[i.host] && over[i.host].tier ? 'Set for this site only.' : 'Using your default. Changing it here affects only this site.'}</p>
+    <div class="sep"></div>
+    ${lock ? '' : `<label class="check"><input type="checkbox" data-action="siteprot" data-host="${esc(i.host)}" ${on ? 'checked' : ''}><span><b>Protections on for this site</b><br><span class="muted">Turn off only if the site does not work.</span></span></label>`}
+    <div class="row muted" style="font-size:.85em">${ico('lock', 'sm')} Cookies are kept separate for each site.</div>`;
+}
+function circuit() {
+  const t = ft(), host = info(t.url).host, base = hue(host + circuitN);
+  const c = n => COUNTRIES[(base + n * 3) % COUNTRIES.length];
+  return [['This browser', 'You'], [c(0), 'Entry relay'], [c(1), 'Middle relay'], [host.endsWith('.onion') ? 'Rendezvous point' : c(2), host.endsWith('.onion') ? 'Meets the onion service' : 'Exit relay'], [host || 'New tab', host.endsWith('.onion') ? 'Onion service' : 'Website']];
+}
+function connPopHTML() {
+  const w = W();
+  if (w.kind === 'tor') return `<h3>${ico('onion', 'sm')} Connected through Tor</h3><p class="muted">Sites see the exit relay, not your address.</p><div class="circuit">${circuit().map(n => `<div class="node"><span class="pin"></span><span><b>${esc(n[0])}</b><br><span class="muted">${n[1]}</span></span></div>`).join('')}</div>
+    <button class="menu-item" data-action="newcircuit" data-keep>${ico('reload', 'sm')} New circuit for this site</button><button class="menu-item" data-action="newidentity">${ico('flame', 'sm')} New identity (closes all Tor tabs)</button>`;
+  const ws = curWs(w), eff = ws.proxy !== 'direct' ? ws.proxy : (S.netMode === 'proxy' ? (proxies[0] || {}).name : 'direct');
+  return `<h3>Connection</h3><p class="muted">Workspace <b>${esc(ws.name)}</b> connects ${eff === 'direct' ? '<b>directly</b>. Websites see your real address.' : `through <b>${esc(eff)}</b>.`}</p>
+    <p class="muted" style="font-size:.88em">Change this per workspace in <a href="#" data-nav="painz://settings#workspaces">Settings</a>.</p><div class="sep"></div>
+    ${S.onion ? mi('newtor', 'Open a Tor window', '', 'data-keep', 'onion') : `<p class="muted">Tor is off. <a href="#" data-nav="painz://settings#network">Turn on Onion & Tor features</a>.</p>`}`;
+}
+function wsPopHTML() {
+  const w = W();
+  return `<h3>Workspaces</h3><div role="menu">${WSL.map(x => `<button class="menu-item" role="menuitemradio" aria-checked="${x.id === w.ws}" data-action="setws" data-id="${x.id}"><span class="dot" style="--c:${x.color}"></span><span>${esc(x.name)}</span><span class="kb">${w.tabs.filter(t => t.ws === x.id).length} tabs ${x.id === w.ws ? '✓' : ''}</span></button>`).join('')}</div><div class="sep"></div>${mi('newws', 'New workspace', '', '', 'plus')}${mi('settings-ws', 'Manage workspaces', '', '', 'gear')}`;
+}
+function menuPopHTML() {
+  const o = S.onion;
+  return `<div role="menu" aria-label="Main menu">${mi('newtab', 'New tab', 'Alt+T', '', 'plus')}${mi('newnormal', 'New window', '', '', 'globe')}${o ? mi('newtor', 'New Tor window', '', '', 'onion') : `<button class="menu-item" disabled>${ico('onion', 'sm')}<span>New Tor window</span><span class="kb">off in settings</span></button>`}<div class="sep"></div>${mi('burn', 'Burn everything…', 'Alt+B', '', 'flame')}${mi('split', 'Split view', 'Alt+S', '', 'split')}${mi('layout', 'Switch tab layout', 'Alt+Shift+V', '', 'lay')}<div class="sep"></div>${mi('settings', 'Settings', '', '', 'gear')}${mi('palette', 'Command palette', 'Ctrl+K', '', 'search')}${mi('help', 'Keyboard shortcuts', '?', '', 'kbd')}</div>`;
+}
+function extPopHTML() {
+  const t = ft();
+  return `<h3>Extensions</h3><div class="srow"><span class="fav" style="--fc:#800000">u</span><span class="grow"><b>uBlock Origin</b><br><span class="muted">${t.blocked} blocked here</span></span><span class="pill-lock">On</span></div><div class="srow"><span class="fav" style="--fc:#175ddc">B</span><span class="grow"><b>Bitwarden</b></span></div><div class="sep"></div>${mi('settings-ext', 'Manage extensions', '', '', 'gear')}`;
+}
+function tabMenuHTML(id) {
+  const w = W(), t = tabById(w, id); if (!t) return '';
+  return `<div role="menu" aria-label="Tab menu">${mi('pin', t.pinned ? 'Unpin tab' : 'Pin tab', '', `data-id="${id}"`, 'pin')}${mi('dup', 'Duplicate', '', `data-id="${id}"`)}${mi('opensplit', 'Open in split view', '', `data-id="${id}"`, 'split')}
+  ${w.kind === 'tor' ? '' : '<div class="sep"></div><div class="muted" style="padding:2px 10px;font-size:.85em">Move to workspace</div>' + WSL.filter(x => x.id !== t.ws).map(x => `<button class="menu-item" role="menuitem" data-action="movews" data-id="${id}" data-ws="${x.id}"><span class="dot" style="--c:${x.color}"></span>${esc(x.name)}</button>`).join('')}
+  <div class="sep"></div>${mi('closeothers', 'Close other tabs', '', `data-id="${id}"`)}${mi('closetab', 'Close tab', '', `data-id="${id}"`, 'x')}</div>`;
+}
+
+/* ---------- omnibox ---------- */
+let sugIdx = -1, sugItems = [];
+function bindOmni() {
+  const box = $('#omnibox'), sug = $('#sug'); if (!box) return;
+  const hide = () => { sug.hidden = true; box.setAttribute('aria-expanded', 'false'); sugIdx = -1; };
+  const draw = () => {
+    const q = box.value.trim().toLowerCase(), w = W();
+    sugItems = [];
+    if (q) sugItems.push({ label: `Search ${S.engine} for “${box.value.trim()}”`, sub: 'search', url: normalize(/\s/.test(box.value.trim()) ? box.value.trim() : 'painz://search?q=' + encodeURIComponent(box.value.trim())) });
+    const pool = (w.kind === 'tor' ? [] : hist).concat(w.tabs.map(t => ({ url: t.url, title: t.title })));
+    const seen = new Set(); pool.forEach(h => { if (!info(h.url).internal && (h.title + h.url).toLowerCase().includes(q) && !seen.has(h.url) && sugItems.length < 6) { seen.add(h.url); sugItems.push({ label: h.title, sub: h.url.replace(/^https?:\/\//, ''), url: h.url }); } });
+    sug.innerHTML = sugItems.map((s, i) => `<div role="option" id="so${i}" data-i="${i}" aria-selected="${i === sugIdx}"><span>${esc(s.label)}</span><small>${esc(s.sub)}</small></div>`).join('') + `<div class="note">${w.kind === 'tor' ? 'Nothing is remembered in a Tor window.' : 'Suggestions come from your history on this device. Nothing is sent while you type.'}</div>`;
+    sug.hidden = !sugItems.length; box.setAttribute('aria-expanded', String(!sug.hidden));
+  };
+  const commit = url => { hide(); navigate(url); $('#viewport').focus(); };
+  box.addEventListener('focus', () => box.select());
+  box.addEventListener('input', () => { sugIdx = -1; draw(); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (sug.hidden) draw(); sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length; $$('[role=option]', sug).forEach((o, i) => o.setAttribute('aria-selected', i === sugIdx)); box.setAttribute('aria-activedescendant', 'so' + sugIdx); }
+    else if (e.key === 'Enter') { e.preventDefault(); commit(sugIdx >= 0 ? sugItems[sugIdx].url : normalize(box.value)); }
+    else if (e.key === 'Escape') { hide(); box.value = dispURL(ft()); }
+  });
+  sug.addEventListener('mousedown', e => { const o = e.target.closest('[role=option]'); if (o) { e.preventDefault(); commit(sugItems[+o.dataset.i].url); } });
+  box.addEventListener('blur', () => setTimeout(hide, 120));
+}
+function navigate(url, tab) {
+  const w = W(), t = tab || ft(); go(w, t, url); renderAll();
+  say(`${t.title} loaded` + (t.blocked ? `, ${t.blocked} trackers blocked` : ''));
+}
+
+/* ---------- tab ops ---------- */
+function newTab(url = 'painz://start') { const w = W(), t = mkTab(w, url); if (w.split && w.pane === 'R') w.split = t.id; else w.active = t.id; renderAll(); if (url === 'painz://start') setTimeout(() => ($('.sbox input') || $('#omnibox')).focus(), 0); say('New tab'); return t; }
+function closeTab(id) {
+  const w = W(), t = tabById(w, id); if (!t) return;
+  const sib = wsTabs(w), idx = sib.indexOf(t);
+  w.tabs.splice(w.tabs.indexOf(t), 1);
+  const left = wsTabs(w);
+  if (!left.length) { if (w.kind === 'tor' || w.tabs.length === 0 || true) mkTab(w, 'painz://start'); }
+  const next = wsTabs(w)[Math.min(idx, wsTabs(w).length - 1)];
+  if (w.active === id) w.active = next.id;
+  if (w.split === id) { w.split = null; w.pane = 'L'; }
+  renderAll(); say(`Closed ${t.title}`);
+}
+function selectTab(id) { const w = W(); if (w.split && w.pane === 'R') w.split = id; else w.active = id; renderAll(); say(`${tabById(w, id).title}, tab selected`); }
+function setWs(id) { const w = W(); if (w.kind === 'tor') return; w.ws = id; if (!wsTabs(w).length) mkTab(w, 'painz://start'); if (!wsTabs(w).includes(tabById(w, w.active))) w.active = wsTabs(w)[0].id; w.split = null; w.pane = 'L'; closePop(false); renderAll(); say('Workspace ' + curWs(w).name); }
+function toggleSplit() { const w = W(); if (w.split) { w.split = null; w.pane = 'L'; toast('Split view closed'); } else { const o = wsTabs(w).find(t => t.id !== w.active) || mkTab(w, 'painz://start'); w.split = o.id; w.pane = 'R'; toast('Split view: click a tab to load it in the focused side'); } renderAll(); }
+function newTor() {
+  if (!S.onion) return toast('Turn on Onion & Tor features in Settings first');
+  if (!wins.tor) wins.tor = mkWin('tor'); cur = 'tor'; closePop(false); renderAll(); toast('Tor window opened. Nothing here is saved.');
+}
+function newNormalFrom(id) { const w = W(), t = id && tabById(w, +id); cur = 'normal'; closePop(false); if (t) mkTab(wins.normal, t.url), wins.normal.active = wins.normal.tabs[wins.normal.tabs.length - 1].id; renderAll(); }
+
+/* ---------- burn ---------- */
+function burnDialog() {
+  const d = $('#dlg-burn'), n = Object.values(wins).reduce((a, w) => a + w.tabs.length, 0);
+  d.innerHTML = `<h2 id="burn-title">${ico('flame')} Burn everything?</h2><p class="muted">This closes your tabs and erases what you tick. It cannot be undone.</p>
+  ${[['burnTabs', `Open tabs (${n}) and the Tor window`], ['burnHist', 'History'], ['burnCook', 'Cookies and site data'], ['burnCache', 'Cache']].map(x => `<label class="check"><input type="checkbox" data-burn="${x[0]}" ${S[x[0]] ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}
+  <p class="muted" style="font-size:.88em">Passwords, bookmarks and settings are kept.</p><div class="actions"><button class="btn" data-action="closedlg" autofocus>Cancel</button><button class="btn danger" data-action="doburn">${ico('flame', 'sm')} Burn</button></div>`;
+  d.showModal();
+}
+function doBurn() {
+  const d = $('#dlg-burn'), o = { tabs: $('[data-burn=burnTabs]').checked, hist: $('[data-burn=burnHist]').checked, cook: $('[data-burn=burnCook]').checked, cache: $('[data-burn=burnCache]').checked };
+  const n = Object.values(wins).reduce((a, w) => a + w.tabs.length, 0); d.close();
+  const run = () => {
+    if (o.tabs) { wins = { normal: mkWin('normal') }; cur = 'normal'; }
+    if (o.hist) hist = [];
+    toast(`Burned: ${[o.tabs && n + ' tabs', o.hist && 'history', o.cook && 'cookies', o.cache && 'cache'].filter(Boolean).join(', ') || 'nothing selected'}`);
+    renderAll();
+  };
+  if (S.reduce) run(); else { const f = document.createElement('div'); f.className = 'burnfx'; f.innerHTML = `${ico('flame')} Burning…`; document.body.appendChild(f); setTimeout(run, 450); setTimeout(() => f.remove(), 950); }
+}
+
+/* ---------- command palette & help ---------- */
+function actions() {
+  const A = [['New tab', 'Alt+T', () => newTab()], ['Close tab', 'Alt+W', () => closeTab(ft().id)], ['Toggle split view', 'Alt+S', toggleSplit], ['Burn everything…', 'Alt+B', burnDialog],
+    ['Switch tab layout (vertical / horizontal)', 'Alt+Shift+V', () => { S.layout = S.layout === 'vertical' ? 'horizontal' : 'vertical'; save(); renderAll(); }],
+    ['Collapse or expand sidebar', '', () => { S.collapsed = !S.collapsed; save(); renderAll(); }], ['Theme: Dark', '', () => setTheme('dark')], ['Theme: Light', '', () => setTheme('light')], ['Theme: High contrast', '', () => setTheme('hc')], ['Theme: Auto', '', () => setTheme('auto')],
+    ['Show keyboard shortcuts', '?', helpDialog]];
+  SECS.forEach(s => A.push(['Settings: ' + s[2], '', () => newTabAt('painz://settings#' + s[0])]));
+  WSL.forEach(x => A.push(['Workspace: ' + x.name, '', () => setWs(x.id)]));
+  if (S.onion) A.push(['New Tor window', '', newTor]);
+  return A;
+}
+const newTabAt = u => { const t = ft(); if (info(t.url).host === 'settings' || info(t.url).host === 'start') navigate(u); else newTab(u); };
+function setTheme(t) { S.theme = t; S.preset = t === 'hc' ? 'contrast' : S.preset; save(); renderAll(); }
+function paletteDialog() {
+  const d = $('#dlg-palette'); let idx = 0, list = actions();
+  d.innerHTML = `<div class="palette"><h2 class="sr-only">Command palette</h2><input role="combobox" aria-expanded="true" aria-controls="pl" placeholder="Type a command…" aria-label="Command"><ul id="pl" role="listbox"></ul></div>`;
+  const inp = $('input', d), ul = $('#pl', d);
+  const draw = () => { const q = inp.value.toLowerCase(), f = list.filter(a => a[0].toLowerCase().includes(q)); idx = Math.min(idx, Math.max(0, f.length - 1)); ul.innerHTML = f.map((a, i) => `<li role="option" data-i="${list.indexOf(a)}" aria-selected="${i === idx}"><span>${esc(a[0])}</span><span>${esc(a[1])}</span></li>`).join('') || '<li>No matching command</li>'; ul._f = f; };
+  inp.addEventListener('input', () => { idx = 0; draw(); });
+  inp.addEventListener('keydown', e => { const f = ul._f; if (e.key === 'ArrowDown') { e.preventDefault(); idx = (idx + 1) % f.length; draw(); } else if (e.key === 'ArrowUp') { e.preventDefault(); idx = (idx - 1 + f.length) % f.length; draw(); } else if (e.key === 'Enter' && f[idx]) { d.close(); f[idx][2](); } });
+  ul.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) { d.close(); list[+li.dataset.i][2](); } });
+  draw(); d.showModal(); inp.focus();
+}
+function helpDialog() {
+  const rows = [['Alt+T', 'New tab'], ['Alt+W', 'Close tab'], ['Ctrl+L or Alt+L', 'Focus address bar'], ['Ctrl+K', 'Command palette'], ['Alt+S', 'Split view'], ['Alt+B', 'Burn everything'], ['Alt+Shift+V', 'Switch tab layout'], ['↑ ↓ / ← →', 'Move between tabs (when a tab has focus)'], ['Delete', 'Close the focused tab'], ['Esc', 'Close a menu or dialog'], ['?', 'This list']];
+  const d = $('#dlg-help'); d.innerHTML = `<h2 id="help-title">Keyboard shortcuts</h2><p class="muted">Your real browser may grab Ctrl+T and Ctrl+W, so this prototype also uses Alt.</p>${rows.map(r => `<div class="row" style="justify-content:space-between"><span>${r[1]}</span><kbd>${r[0]}</kbd></div>`).join('')}<div class="actions"><button class="btn primary" data-action="closedlg" autofocus>Close</button></div>`; d.showModal();
+}
+
+/* ---------- events ---------- */
+const A = {
+  newtab: () => newTab(), closetab: el => closeTab(+el.dataset.id), back: () => { const t = ft(); if (t.hi > 0) { t.hi--; go(W(), t, t.hist[t.hi], false); renderAll(); } },
+  fwd: () => { const t = ft(); if (t.hi < t.hist.length - 1) { t.hi++; go(W(), t, t.hist[t.hi], false); renderAll(); } }, reload: () => { const t = ft(); go(W(), t, t.url, false); renderAll(); toast('Reloaded'); },
+  home: () => navigate('painz://start'), layout: () => { S.layout = S.layout === 'vertical' ? 'horizontal' : 'vertical'; save(); closePop(false); renderAll(); toast('Layout: ' + S.layout + ' tabs'); },
+  collapse: () => { S.collapsed = !S.collapsed; save(); renderAll(); }, settings: () => { closePop(false); newTabAt('painz://settings'); }, 'settings-ws': () => { closePop(false); newTabAt('painz://settings#workspaces'); }, 'settings-ext': () => { closePop(false); newTabAt('painz://settings#ext'); },
+  split: () => { closePop(false); toggleSplit(); }, burn: () => { closePop(false); burnDialog(); }, doburn: doBurn, closedlg: el => el.closest('dialog').close(), help: () => { closePop(false); helpDialog(); }, palette: () => { closePop(false); paletteDialog(); },
+  newtor: newTor, win: el => { cur = el.dataset.k; renderAll(); say(cur === 'tor' ? 'Tor window' : 'Normal window'); }, newnormal: el => newNormalFrom(el.dataset.id), setws: el => setWs(el.dataset.id),
+  proto: () => toast('Window buttons do nothing in the prototype'), dismiss: el => el.closest('.cookie').remove(),
+  'ws-pop': el => openPop(el, wsPopHTML), 'shield-pop': el => openPop(el, shieldPopHTML), 'conn-pop': el => openPop(el, connPopHTML), 'ext-pop': el => openPop(el, extPopHTML), menu: el => openPop(el, menuPopHTML),
+  tier: el => { const h = el.dataset.host; over[h] = Object.assign(over[h] || {}, { tier: el.dataset.v }); const t = ft(); go(W(), t, t.url, false); renderAll(); refreshPop(); toast(`${h}: ${el.textContent} protection`); },
+  lower: el => { const h = el.dataset.host; over[h] = Object.assign(over[h] || {}, { tier: 'standard' }); const t = ft(); go(W(), t, t.url, false); renderAll(); toast(`${h} now uses Standard protection`); },
+  protect: el => { delete (over[el.dataset.host] || {}).off; const t = ft(); go(W(), t, t.url, false); renderAll(); },
+  newcircuit: () => { circuitN++; refreshPop(); toast('New circuit built for this site'); }, newidentity: () => { delete wins.tor; cur = 'normal'; closePop(false); renderAll(); toast('New identity: the Tor window was closed and everything in it erased'); },
+  pin: el => { const t = tabById(W(), +el.dataset.id); t.pinned = !t.pinned; closePop(false); renderAll(); }, dup: el => { const t = tabById(W(), +el.dataset.id); closePop(false); newTab(t.url); },
+  opensplit: el => { const w = W(); w.split = +el.dataset.id; w.pane = 'R'; closePop(false); renderAll(); }, movews: el => { const t = tabById(W(), +el.dataset.id); t.ws = el.dataset.ws; const w = W(); if (w.active === t.id) w.active = (wsTabs(w)[0] || mkTab(w, 'painz://start')).id; closePop(false); renderAll(); toast('Moved to ' + WSL.find(x => x.id === el.dataset.ws).name); },
+  closeothers: el => { const w = W(), keep = +el.dataset.id; w.tabs = w.tabs.filter(t => t.id === keep || t.ws !== w.ws || t.pinned); w.active = keep; w.split = null; closePop(false); renderAll(); },
+  newws: () => { const cols = ['#f472b6', '#7dff6a', '#fb7185', '#a78bfa']; const n = WSL.length + 1; WSL.push({ id: 'w' + Date.now(), name: 'Workspace ' + n, color: cols[n % cols.length], proxy: 'direct' }); closePop(false); renderAll(); toast('Workspace added'); },
+  delws: el => { const id = el.dataset.id; WSL = WSL.filter(x => x.id !== id); wins.normal.tabs = wins.normal.tabs.filter(t => t.ws !== id); if (wins.normal.ws === id) setWs(WSL[0].id); renderAll(); },
+  delproxy: el => { proxies = proxies.filter(p => p.name !== el.dataset.name); renderAll(); },
+  preset: el => { const p = PRESETS[el.dataset.id]; Object.assign(S, { preset: el.dataset.id, theme: p.theme, accent: p.accent, radius: p.radius }); save(); renderAll(); },
+  accent: el => { S.accent = el.dataset.c; S.preset = ''; if (S.theme === 'hc') S.theme = 'dark'; save(); renderAll(); },
+  copytheme: () => { const t = $('#themejson'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { /* fine */ } toast('Theme copied'); }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]');
+  if (a && a.tagName !== 'INPUT') { e.preventDefault(); if (A[a.dataset.action]) { if (!['tier', 'newcircuit'].includes(a.dataset.action) && !a.dataset.pop && !a.closest('#popup')) closePop(false); A[a.dataset.action](a, e); } return; }
+  const n = e.target.closest('[data-nav]'); if (n) { e.preventDefault(); closePop(false); const pane = n.closest('[data-pane]'); if (pane) W().pane = pane.dataset.pane; navigate(n.dataset.nav); return; }
+  const tab = e.target.closest('.tab'); if (tab) { selectTab(+tab.dataset.id); return; }
+  const pane = e.target.closest('[data-pane]'); if (pane && W().split && W().pane !== pane.dataset.pane) { W().pane = pane.dataset.pane; renderAll(); }
+});
+document.addEventListener('mousedown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-pop]')) closePop(false); });
+document.addEventListener('contextmenu', e => { const tab = e.target.closest('.tab'); if (tab) { e.preventDefault(); openPop(tab, () => tabMenuHTML(+tab.dataset.id), { left: e.clientX, top: e.clientY }); const f = $('button', pop); if (f) f.focus(); } });
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const d = new FormData(f);
+  if (f.dataset.form === 'search') { if (d.get('e')) S.engine = d.get('e'); save(); navigate('painz://search?q=' + encodeURIComponent(d.get('q') || '')); }
+  if (f.dataset.form === 'proxy') { proxies.push({ name: d.get('name'), type: d.get('type'), addr: d.get('addr') }); renderAll(); toast('Proxy profile added'); }
+});
+function onSet(e, final) {
+  const el = e.target; if (el.dataset.wsname) { WSL.find(x => x.id === el.dataset.wsname).name = el.value || 'Workspace'; renderTabs(); return; }
+  if (el.dataset.wsproxy) { WSL.find(x => x.id === el.dataset.wsproxy).proxy = el.value; renderToolbar(); return; }
+  const k = el.dataset.set; if (!k) return;
+  let v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; if (k === 'zoom') v = +v;
+  S[k] = v; if (['theme', 'accent', 'radius', 'fs'].includes(k)) S.preset = ''; save(); apply();
+  const o = $('#o-' + k); if (o) o.textContent = v + (k === 'zoom' ? '%' : ' px'); const r = $('#ratios'); if (r) r.innerHTML = ratiosHTML(); const tj = $('#themejson'); if (tj) tj.value = themeJSON();
+  if (final || el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'radio') {
+    if (k === 'onion') { if (!v && wins.tor) { delete wins.tor; cur = 'normal'; } toast(v ? 'Onion & Tor features on' : 'Onion & Tor features off'); }
+    const keep = k + '|' + (el.type === 'radio' ? el.value : ''); renderAll(); const n = $$('[data-set]').find(x => x.dataset.set + '|' + (x.type === 'radio' ? x.value : '') === keep); if (n) n.focus();
+  }
+}
+document.addEventListener('input', e => { if (e.target.dataset.set && (e.target.type === 'range' || e.target.type === 'color')) onSet(e, false); else if (e.target.dataset.wsname) onSet(e, false); });
+document.addEventListener('change', e => onSet(e, true));
+document.addEventListener('change', e => { const c = e.target.closest('[data-action=siteprot]'); if (c) { const h = c.dataset.host; over[h] = Object.assign(over[h] || {}, { off: !c.checked }); const t = ft(); go(W(), t, t.url, false); renderAll(); refreshPop(); toast(c.checked ? 'Protections on' : 'Protections off for ' + h); } });
+
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName), k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); closePop(); return; }
+  if (!pop.hidden && pop.contains(e.target) && (k === 'arrowdown' || k === 'arrowup')) { const it = $$('button:not(:disabled)', pop), i = it.indexOf(document.activeElement); if (it.length) { e.preventDefault(); it[(i + (k === 'arrowdown' ? 1 : -1) + it.length) % it.length].focus(); } return; }
+  if (e.target.classList && e.target.classList.contains('tab')) {
+    const tabs = $$('.tab', e.target.closest('[role=tablist]')), i = tabs.indexOf(e.target), h = e.target.closest('.htabs');
+    const nxt = { [h ? 'arrowright' : 'arrowdown']: 1, [h ? 'arrowleft' : 'arrowup']: -1 }[k];
+    if (nxt) { e.preventDefault(); tabs[(i + nxt + tabs.length) % tabs.length].focus(); } else if (k === 'home') { e.preventDefault(); tabs[0].focus(); } else if (k === 'end') { e.preventDefault(); tabs[tabs.length - 1].focus(); }
+    else if (k === 'delete') { e.preventDefault(); closeTab(+e.target.dataset.id); } else if (k === 'enter' || k === ' ') { e.preventDefault(); selectTab(+e.target.dataset.id); }
+    else if (k === 'f10' && e.shiftKey) { e.preventDefault(); const r = e.target.getBoundingClientRect(); openPop(e.target, () => tabMenuHTML(+e.target.dataset.id), { left: r.left + 20, top: r.bottom }); $('button', pop).focus(); }
+  }
+  if (e.target.classList && e.target.classList.contains('divider') && (k === 'arrowleft' || k === 'arrowright')) { W().pct = Math.max(20, Math.min(80, W().pct + (k === 'arrowleft' ? -3 : 3))); $('[data-pane=L]').style.flexBasis = W().pct + '%'; }
+  if (mod && k === 'k') { e.preventDefault(); paletteDialog(); }
+  else if ((mod || e.altKey) && k === 'l') { e.preventDefault(); $('#omnibox').focus(); }
+  else if (e.altKey && e.shiftKey && k === 'v') { e.preventDefault(); A.layout(); }
+  else if (e.altKey && !e.shiftKey && !mod && !typing) { if (k === 't') { e.preventDefault(); newTab(); } else if (k === 'w') { e.preventDefault(); closeTab(ft().id); } else if (k === 's') { e.preventDefault(); toggleSplit(); } else if (k === 'b') { e.preventDefault(); burnDialog(); } }
+  else if (mod && e.shiftKey && k === 'delete') { e.preventDefault(); burnDialog(); }
+  else if (e.key === '?' && !typing && !$('dialog[open]')) { e.preventDefault(); helpDialog(); }
+});
+/* split divider drag */
+document.addEventListener('mousedown', e => {
+  const d = e.target.closest('.divider'); if (!d) return; e.preventDefault(); d.classList.add('drag'); const v = $('#viewport').getBoundingClientRect();
+  const mv = ev => { W().pct = Math.max(20, Math.min(80, (ev.clientX - v.left) / v.width * 100)); $('[data-pane=L]').style.flexBasis = W().pct + '%'; };
+  const up = () => { d.classList.remove('drag'); removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
+  addEventListener('mousemove', mv); addEventListener('mouseup', up);
+});
+
+renderAll();

@@ -13,3 +13,6 @@ firefox-*/
 Thumbs.db
 *.log
 .env
+
+# Local tool config
+/.claude/

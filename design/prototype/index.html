@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painz Browser: interactive UI prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#viewport">Skip to page content</a>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<div id="app">
+  <header id="titlebar"></header>
+  <div id="toolbar" role="toolbar" aria-label="Browser toolbar"></div>
+  <div id="body">
+    <aside id="sidebar" aria-label="Tabs and workspaces"></aside>
+    <main id="viewport" tabindex="-1" aria-label="Page content"></main>
+  </div>
+  <div id="protobar">Prototype: a design mock, not a real browser. Pages and results are fake. <button class="link" data-action="help">Keyboard shortcuts</button></div>
+</div>
+
+<div id="popup" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dlg-burn" aria-labelledby="burn-title"></dialog>
+<dialog id="dlg-help" aria-labelledby="help-title"></dialog>
+<dialog id="dlg-palette" aria-label="Command palette"></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
