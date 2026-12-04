@@ -5,6 +5,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Release notes from facts. `scripts/make-release-notes.py` builds a pre-release's notes from the smoke and lifecycle reports, and says plainly when a report is missing, so notes never claim a result nobody measured.
 - A Linux AppImage (milestone 4.4). `scripts/make-appimage.sh` wraps a finished Linux build with a pinned appimagetool (`upstream/APPIMAGETOOL`), and `package-linux.yml` builds it and checks that it starts. Unsigned, and not run yet.
 - The eight palettes as built-in browser themes (milestone 2.8). `scripts/make-themes.py` writes a theme manifest for each palette in the design (Fracture, Bone, Mocha, Gruvbox, Nord, Tokyo, Terminal, High contrast), `patches/0003-painz-builtin-themes.patch` adds them to Firefox's built-in theme map, and Fracture is the default. Not yet seen in a running build.
 - The one-file Windows setup (milestone 4.3). `installer/painz.iss` is a thin Inno Setup wrapper that shows no Inno window: it unpacks the build to a temp folder and starts the browser's own setup, with `/silent`, `/dir`, `/uninstall` and `/data` switches and the exit codes from `docs/ERROR_SYSTEM.md`. `package-windows.yml` builds it from a finished Windows build and writes its SHA-256, and `installer-test.yml` runs a full install, Doctor and uninstall on a Windows runner and scans for leftovers. None of it has run yet.
