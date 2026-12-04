@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painz Browser: brand sheet</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css?v=13">
+<style>
+html,body{height:auto;overflow:auto}
+.bs{max-width:1080px;margin:0 auto;padding:56px 32px 120px}
+.bs section{margin-top:76px}
+.bs h2{font:600 28px/1.2 var(--ui);letter-spacing:-.015em;margin:0 0 6px}
+.bs .lead{color:var(--dim);max-width:62ch;margin:0 0 26px;font-size:15px;line-height:1.6}
+.k{font:600 12px/1 var(--ui);color:var(--accent-text);margin-bottom:10px;display:block}
+.hero{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;margin-top:20px}
+.hero h1{font:600 56px/1.04 var(--ui);letter-spacing:-.03em;margin:0 0 16px}
+.hero p{color:var(--dim);font-size:17px;line-height:1.6;margin:0;max-width:44ch}
+.hero .mark{width:340px;height:340px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.panel{--cut:14px;--fill:var(--surface);--edge:var(--line);padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:220px;text-align:center}
+.panel.light{--fill:#f4f1fa;color:#150f26}.panel.light .cap{color:#55496f}
+.panel.onecol .logo-svg{filter:grayscale(1) contrast(1.15)}
+.cap{font-size:12.5px;color:var(--dim);line-height:1.5}
+.sizes{display:flex;gap:26px;align-items:flex-end}
+.clear{position:relative;padding:44px;border:1px dashed var(--bstrong)}.clear::before{content:"x";position:absolute;left:12px;top:10px;color:var(--accent-text);font:600 12px var(--ui)}
+.dont .logo-svg{opacity:.95}
+.dont .x{position:relative}.dont .x::after{content:"";position:absolute;inset:-6px;background:linear-gradient(135deg,transparent calc(50% - 1px),var(--danger-text) calc(50% - 1px),var(--danger-text) calc(50% + 1px),transparent calc(50% + 1px))}
+.sw3{--cut:12px;--fill:var(--surface);--edge:var(--line);overflow:hidden;display:flex;flex-direction:column}
+.sw3 i{height:92px;display:block;background:var(--c)}.sw3 div{padding:12px 14px}.sw3 b{display:block;font-size:13.5px}.sw3 span{font:11.5px/1.6 var(--mono);color:var(--dim)}
+.type .d{font:600 44px/1.1 var(--ui);letter-spacing:-.025em}.type .h{font:600 24px/1.2 var(--ui)}.type .b{font:400 13px/1.6 var(--ui)}.type .m{font:12.5px/1.6 var(--mono)}
+.specrow{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}.specrow:first-child{border-top:0}
+.specrow small{color:var(--dim);font:11.5px var(--mono)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ic{--cut:8px;--fill:var(--surface);--edge:var(--line);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px}.ic svg{width:26px;height:26px}.ic span{font:11px var(--mono);color:var(--dim)}
+.shapes{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.shape{--cut:var(--c);--fill:var(--surface3);--edge:var(--bstrong);width:112px;height:72px;display:grid;place-items:center;font:12px var(--mono)}
+.motion{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mo{--cut:14px;--fill:var(--surface);--edge:var(--line);padding:22px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.mo p{margin:0;color:var(--dim);font-size:13px;line-height:1.55}
+.crackdemo{position:relative;height:10px;width:100%;overflow:visible}
+.crackdemo svg{width:100%;height:10px;display:block}
+.frame{--cut:18px;--fill:var(--bg);--edge:var(--bstrong);padding:10px;height:640px}
+.frame iframe{width:100%;height:100%;border:0;display:block;background:#06040d}
+.voice{display:grid;grid-template-columns:1fr 1fr;gap:16px}.voice ul{margin:8px 0 0;padding-left:18px;color:var(--dim);line-height:1.8;font-size:13.5px}
+.good{color:var(--ok-text)}.bad{color:var(--danger-text)}
+footer.bs-f{border-top:1px solid var(--line);margin-top:90px;padding-top:24px;color:var(--dim);font-size:12.5px;line-height:1.7}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.g4,.g3,.motion{grid-template-columns:1fr 1fr}.voice,.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="bs">
+  <div class="hero">
+    <div><span class="k">Brand sheet · v1.0 · design preview</span><h1>Painz Browser</h1><p>Private by default. Accessible to everyone. Built on Firefox so it lasts. This sheet is the single source for how Painz looks, sounds and moves.</p></div>
+    <div class="mark" id="heroLogo"></div>
+  </div>
+
+  <section><span class="k">01 · Logo</span><h2>The shattered disc</h2><p class="lead">The mark is the p4inz disc: a record broken open and still glowing. It stands for the idea of the product, a browser that lets you break from tracking. Use the original artwork, never a redraw.</p>
+    <div class="g3">
+      <div class="panel edge"><div style="width:150px;height:150px" data-logo></div><span class="cap"><b>Primary</b><br>On the dark brand surface.</span></div>
+      <div class="panel edge light"><div style="width:150px;height:150px" data-logo></div><span class="cap"><b>On light</b><br>Keep the disc, never invert it.</span></div>
+      <div class="panel edge onecol"><div style="width:150px;height:150px" data-logo></div><span class="cap"><b>One colour</b><br>Only when the medium forces it.</span></div>
+    </div>
+    <div class="g2" style="margin-top:16px">
+      <div class="panel edge"><div class="clear"><div style="width:120px;height:120px" data-logo></div></div><span class="cap"><b>Clear space</b><br>Keep a margin of at least 1/4 of the mark's width on every side.</span></div>
+      <div class="panel edge"><div class="sizes"><div style="width:96px;height:96px" data-logo></div><div style="width:48px;height:48px" data-logo></div><div style="width:32px;height:32px" data-logo></div><div style="width:24px;height:24px" data-logo></div><div style="width:16px;height:16px" data-logo></div></div><span class="cap"><b>Minimum size</b><br>16 px on screen, 6 mm in print. Below 24 px use the simplified mark (no scratches).</span></div>
+    </div>
+    <div class="g4 dont" style="margin-top:16px">
+      <div class="panel edge"><div class="x" style="width:90px;height:90px;transform:scaleX(1.5)" data-logo></div><span class="cap">Don't stretch</span></div>
+      <div class="panel edge"><div class="x" style="width:90px;height:90px;filter:hue-rotate(120deg)" data-logo></div><span class="cap">Don't recolour</span></div>
+      <div class="panel edge"><div class="x" style="width:90px;height:90px;transform:rotate(35deg)" data-logo></div><span class="cap">Don't rotate</span></div>
+      <div class="panel edge"><div class="x" style="width:90px;height:90px;filter:drop-shadow(0 0 14px #f0f) blur(1px)" data-logo></div><span class="cap">Don't add effects</span></div>
+    </div>
+  </section>
+
+  <section><span class="k">02 · Colour</span><h2>Ultraviolet on near-black</h2><p class="lead">One accent carries the brand. Status colours are used only for status. Every text pair on this page passes WCAG 2.2 AA (4.5:1); control borders pass 3:1. Tor windows switch the accent to cyan so they are never confused with a normal window.</p>
+    <div class="g4" id="colors"></div></section>
+
+  <section><span class="k">03 · Type</span><h2>The system font. On purpose.</h2><p class="lead">Painz uses the operating system's own interface font, so it looks native on Windows, macOS and Linux and costs nothing to load. Monospace appears only where text is code, a path or a key.</p>
+    <div class="g2"><div class="panel edge type" style="align-items:flex-start;text-align:left"><div class="d">Nothing to hide.</div><div class="h">Private by default</div><div class="b">Painz blocks trackers, never sells data and sends no telemetry. Body text is 13 px in the system font with a 1.5 line height.</div><div class="m">painz://settings#privacy · Alt+B</div></div>
+    <div class="panel edge" style="align-items:stretch;text-align:left"><div class="specrow"><span>Display</span><small>system-ui 600 · 28–56 px · −0.02em</small></div><div class="specrow"><span>Heading</span><small>system-ui 600 · 15–24 px</small></div><div class="specrow"><span>Interface</span><small>system-ui 400/500 · 13 px / 12 px</small></div><div class="specrow"><span>Code, keys</span><small>Cascadia Mono / SF Mono · 12.5 px</small></div><div class="specrow"><span>Case</span><small>Sentence case. No all-caps, no tracking.</small></div></div></div></section>
+
+  <section><span class="k">04 · Shape</span><h2>Cut corners, never rounded</h2><p class="lead">Corners are cut at 45 degrees, not rounded. The cut grows with the size of the surface: 5 px on controls, 14 px on panels, 18 px on windows. Edges are 1 px hairlines. This is the one decision that makes Painz recognisable at a glance.</p>
+    <div class="shapes"><div class="shape edge" style="--c:5px">5 px · control</div><div class="shape edge" style="--c:10px">10 px · card</div><div class="shape edge" style="--c:14px">14 px · panel</div><div class="shape edge" style="--c:18px">18 px · window</div></div></section>
+
+  <section><span class="k">05 · Icons</span><h2>One angular set</h2><p class="lead">Drawn on a 24 px grid with a 1.6 px stroke, mitred joins and square ends. No rounded caps, no filled glyphs except the bookmark star when active.</p><div class="icons" id="icons"></div></section>
+
+  <section><span class="k">06 · Motion</span><h2>Cracks, not bounces</h2><p class="lead">Motion borrows from the logo: things cut, crack and shatter. It is quick (under 350 ms), never decorative on its own, and fully off when Reduce motion is on or the system asks for it.</p>
+    <div class="motion">
+      <div class="mo edge"><b>Page loads</b><div class="crackdemo"><svg viewBox="0 0 1000 8" preserveAspectRatio="none"><path id="cd" pathLength="1" d="M0 4L90 4 110 1 130 7 160 4 330 4 350 1.5 372 6.5 400 4 610 4 632 .8 655 7 690 4 820 4 842 2 860 6 890 4 1000 4" fill="none" stroke="var(--accent-text)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="1" stroke-dashoffset="1"/></svg></div><p>A crack draws under the toolbar instead of a spinner.</p><button class="btn sm" id="mCrack">Play</button></div>
+      <div class="mo edge"><b>New tab</b><div class="tab fresh" id="mTab" style="width:170px;background:var(--surface3)"><span class="fav" style="--fc:var(--accent)">P</span><span class="t">New tab</span></div><p>The tab cuts in from the side.</p><button class="btn sm" id="mTabB">Play</button></div>
+      <div class="mo edge"><b>Burn</b><p>The logo breaks into eight shards and the data goes with it. This is the one dramatic moment in the product, so it is saved for the one destructive, final action.</p><button class="btn sm danger" id="mBurn">Play</button></div>
+    </div></section>
+
+  <section><span class="k">07 · Voice</span><h2>Plain, calm, honest</h2><p class="lead">Painz talks like a careful friend who knows security. Short sentences, no hype, no fear. It never claims more than it can prove.</p>
+    <div class="voice"><div class="panel edge" style="align-items:flex-start;text-align:left"><b class="good">Say</b><ul><li>“Burn erases your tabs, history and cookies.”</li><li>“This site doesn't support HTTPS.”</li><li>“Resists fingerprinting.”</li><li>“Nothing is sent unless you choose to send it.”</li></ul></div>
+    <div class="panel edge" style="align-items:flex-start;text-align:left"><b class="bad">Don't say</b><ul><li>“Military-grade protection.”</li><li>“100% anonymous.” (It isn't. Tor Browser's crowd is what makes anonymity.)</li><li>“Hackers can't touch you.”</li><li>“Unbreakable.”</li></ul></div></div></section>
+
+  <section><span class="k">08 · In use</span><h2>The browser, live</h2><p class="lead">The interactive prototype, running inside this page.</p><div class="frame edge"><iframe src="index.html?v=13" aria-label="Painz Browser prototype"></iframe></div></section>
+
+  <footer class="bs-f">Painz Browser is free software under GPLv3. The p4inz logo is the personal brand of Atharva Patil and is not covered by that licence. Firefox is a trademark of the Mozilla Foundation; Painz is not affiliated with or endorsed by Mozilla. Design preview: no release exists yet.</footer>
+</main>
+<div id="veil" hidden></div><div id="tip" hidden></div>
+<script src="shim.js?v=13"></script><script src="widgets.js?v=13"></script>
+<script>
+const put=()=>{ $$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(parseInt(e.style.width)>30)); const h=$('#heroLogo'); h.innerHTML=logoSVG(true); };
+put(); const _o=window.renderAll; window.renderAll=put; // widgets.js re-calls renderAll when the photo logo is detected
+const cs=getComputedStyle(document.documentElement), C=[['Ultraviolet','--accent','Accent, links, focus','#9b72ff'],['Void','--bg','Window background'],['Surface','--surface','Panels'],['Surface 2','--surface3','Raised'],['Tor cyan','--tor','Tor windows only'],['Danger','--danger','Destructive actions'],['Warning','--warn','Cautions'],['Success','--ok','Protected, on']];
+$('#colors').innerHTML=C.map(c=>{const v=cs.getPropertyValue(c[1]).trim();return `<div class="sw3 edge"><i style="--c:${v}"></i><div><b>${c[0]}</b><span>${v} · ${c[2]}</span></div></div>`}).join('');
+$('#icons').innerHTML=Object.keys(P).map(k=>`<div class="ic edge">${ico(k)}<span>${k}</span></div>`).join('');
+const play=(el,cls)=>{el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls)};
+$('#mCrack').onclick=()=>{const p=$('#cd'); p.style.animation='none'; void p.getBoundingClientRect(); p.style.opacity=1; p.style.animation='crackdemo .8s cubic-bezier(.6,0,.2,1) forwards'};
+$('#mTabB').onclick=()=>play($('#mTab'),'fresh'); $('#mBurn').onclick=()=>burnFx();
+const st=document.createElement('style'); st.textContent='@keyframes crackdemo{0%{stroke-dashoffset:1;opacity:1}75%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.25}}'; document.head.appendChild(st);
+</script>
+</body>
+</html>

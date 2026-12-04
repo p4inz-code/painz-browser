@@ -1,0 +1,30 @@
+# Wording audit
+
+Every claim the product, website or social posts make, and what has to be true before it ships. "Design target" means the prototype says it but nothing has been built or tested yet. **No claim goes on a public post as fact until its proof exists.**
+
+| Claim (where it appears) | Status | Proof needed before it is stated as fact |
+|---|---|---|
+| "No telemetry. 0 requests, ever." (start page, site, card 2) | Design target | CI network capture of a fresh profile for 10 minutes: only the optional update check, and nothing else. Published in each release. |
+| "Trackers blocked by default" (site, shield panel) | Design target | uBlock Origin bundled and enabled; test page shows blocked requests. |
+| "Resists fingerprinting" (site, settings) | Design target | EFF Cover Your Tracks and BrowserLeaks run in CI per tier. Say "resists", never "prevents" or "anonymous". |
+| "Tor window routes through three relays" (Tor window, card 4) | Design target | Tor daemon bundled and pinned; check.torproject.org passes; DNS and WebRTC leak tests pass in Tor windows. |
+| "Not as anonymous as Tor Browser" (site FAQ, README) | **True now** | Keep it. It is the honest line and protects users. |
+| "Burn erases tabs, history, cookies and cache" (Burn dialog, card 3) | Design target | Automated test: after Burn, profile folder has none of the four. State what Burn does **not** erase (passwords, bookmarks, settings). Does not wipe data from disk forensically. |
+| "Malicious-site protection checked against a list on your device" (settings, error page) | **Open (O1)** | Firefox's built-in Safe Browsing contacts Google to fetch lists and to confirm matches. Until we ship our own list source, do not say "no address is sent anywhere". The prototype now says only "list stored on your device". |
+| "Interface text meets WCAG 2.2 AA" (site, card 5) | Partly verified | Contrast: verified by script for all palettes. Screen reader (NVDA/Narrator) pass: **not done**. Say "built to" until it is done and recorded. Never claim web pages are accessible. |
+| "Free software, GPLv3" (everywhere) | True | LICENSE in the repo. The p4inz logo is excluded (TRADEMARK.md). |
+| "Built on Firefox ESR" (site, README) | True by plan | Pinned in `upstream/VERSION`; each release states the exact version. |
+| "Every release lists a checksum for every file" (site) | Design target | Release workflow publishes `.sha256` files (M4). |
+| "No ads, no search deals, funded by donations" (site, card 6) | A decision, not a fact | Keep true by never signing a search deal. Review annually. |
+| "Desktop only" | A decision | Stated so nobody waits for a phone app. |
+| "Downloads open when the beta is ready" (site) | True now | No build exists. Do not show active download buttons until a signed or checksummed beta exists. |
+
+## Words to avoid in all posts
+"Military-grade", "unhackable", "100% private", "100% anonymous", "bulletproof", "completely secure", "stops all tracking". Use: "blocks trackers", "resists fingerprinting", "private by default", "no telemetry".
+
+## Required on every public post (until a release exists)
+- The words **Design preview** (the cards already carry this tag).
+- No "download" call to action. Point to the GitHub repo instead.
+
+## Required on every post that shows the logo
+- It is the p4inz logo. Do not let others reuse it for forks (see TRADEMARK.md).

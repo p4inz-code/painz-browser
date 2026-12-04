@@ -70,15 +70,36 @@ Still open (decide in review):
 ## Status
 Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flow checks pass, no console errors. Contrast pass done (day 2). Not yet done: a screen-reader pass (NVDA/Narrator) and 200% zoom check.
 
-## Review gate: "prototype passed"
-Tick all of these before any building starts:
+## Deliverables (all in `prototype/`, no build step)
+| File | What it is |
+|---|---|
+| `index.html` | The browser prototype: tabs, workspaces, split view, Tor window, Burn, settings, theme editor, and the screens below |
+| `screens.js` | Downloads, find in page, bookmarks and bookmarks bar, history, tab search, tab drag and hover preview, permission prompts, HTTPS / blocked / offline / certificate / crash pages, passwords, import |
+| `brand.html` | Brand sheet: logo rules, colour, type, shape, icons, motion, voice |
+| `setup.html` | Installer flow and first-run wizard |
+| `site.html` | Website and download page (downloads disabled until a beta exists) |
+| `social.html` | Instagram cards, 1080x1350. Open with `?c=1` to `?c=6` |
+| `../social/painz-card-1..6.png` | The six cards exported as PNG |
+| `../WORDING.md` | Every public claim and the proof it needs |
+| `../TESTING.md` | Keyboard, NVDA, Narrator, zoom and contrast test script |
 
-- [ ] Every flow in the table above feels right to you.
-- [ ] Vertical and horizontal layouts both look finished.
-- [ ] Dark, light, high-contrast and at least two custom themes look right.
-- [ ] Keyboard-only run-through works (tabs, address bar, menus, dialogs, settings).
-- [ ] NVDA or Narrator run-through done on the key flows.
-- [ ] 200% zoom: nothing is cut off or overlaps.
-- [ ] Tor window and Burn wording is honest about what they do and do not protect.
-- [ ] The brand name, logo and accent colour are decided (replaces the placeholder "P").
-- [ ] You approve: "design is frozen, start M1".
+To re-export the cards (Windows, Edge installed), with the dev server running:
+`msedge --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1080,1350 --virtual-time-budget=4000 --screenshot=card.png "http://localhost:5173/social.html?c=1"`
+
+Error pages gallery: open the prototype and run "Error page gallery" from the command palette (`Ctrl+K`).
+
+Not designed yet (deliberately later): tab groups, reader mode, the extension store, sync setup.
+
+## Review gate: "design frozen"
+Tick all of these before any building starts (M1). Items marked **you** need a person.
+
+- [x] Core flows built and interactive (tabs, workspaces, split, Tor, Burn, settings, themes)
+- [x] The screens a real browser needs: downloads, find, bookmarks, history, errors, permissions, passwords, import
+- [x] Brand sheet, installer, first run, website and social cards designed
+- [x] No native controls anywhere (automated scan: zero)
+- [x] Contrast: all palettes pass (automated)
+- [x] Wording audited against what can be proven (`WORDING.md`)
+- [ ] **you** Keyboard-only run-through (`TESTING.md` section 1)
+- [ ] **you** NVDA and Narrator run-through (section 2). The prototype cannot prove this alone
+- [ ] **you** 200% / 400% zoom and High Contrast check (section 3)
+- [ ] **you** You approve the look: "design is frozen, start M1"
