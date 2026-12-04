@@ -40,6 +40,8 @@
       "Enabled": false,
       "Locked": true
     },
-    "DisableDefaultBrowserAgent": true
+    "DisableDefaultBrowserAgent": true,
+    "DisableRemoteSettingsAndAcceptSecurityConsequences": true,
+    "DisableRemoteImprovements": true
   }
 }
