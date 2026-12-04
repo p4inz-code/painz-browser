@@ -80,6 +80,8 @@ Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flo
 | `site.html` | Website and download page (downloads disabled until a beta exists) |
 | `social.html` | Instagram cards, 1080x1350. Open with `?c=1` to `?c=6` |
 | `../social/painz-card-1..6.png` | The six cards exported as PNG |
+| `motion.js` | Signature motion: start-up assembly, glint, drifting shards, menu stagger, Tor sweep, theme fade (all off with Reduce motion) |
+| `../IMPLEMENTATION.md` | How the frozen design becomes a real browser: feature map, spikes, milestones, estimates |
 | `../WORDING.md` | Every public claim and the proof it needs |
 | `../TESTING.md` | Keyboard, NVDA, Narrator, zoom and contrast test script |
 

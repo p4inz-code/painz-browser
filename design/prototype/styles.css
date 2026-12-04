@@ -45,8 +45,8 @@ input{caret-color:var(--accent-text)}
 .mono{font-family:var(--mono)}
 .disp{font-family:var(--display);}
 .micro{font:500 12px/1.2 var(--ui);color:var(--dim)}
-.reduce *{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.reduce *,.reduce *::before,.reduce *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* scrollbars: fully custom */
 *{scrollbar-width:thin;scrollbar-color:var(--bstrong) transparent}
@@ -489,3 +489,65 @@ mark.pf.cur{background:#ff8a3d;box-shadow:0 0 0 2px #1a1400}
 .tsl li[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}.tsl li[aria-selected=true] small{color:inherit}
 .field.bad{--edge:var(--danger-text)}
 .ferr{color:var(--danger-text);font-size:12px;align-self:center;white-space:nowrap}
+
+/* ---- motion v2: signature effects (all off with Reduce motion) ---- */
+/* film grain over everything: a nod to the scratched disc */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:400;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+[data-theme=hc] body::after{display:none}
+/* a slow glint crosses the logo, like light on a record */
+.logo.big,.fetch .logo{position:relative}
+.logo.big::after,.fetch .logo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%);background-size:260% 100%;background-position:160% 0;animation:glint 8s ease-in-out infinite;clip-path:circle(47%);mix-blend-mode:screen}
+@keyframes glint{0%,62%{background-position:160% 0}100%{background-position:-60% 0}}
+/* start page: two faint shards drift behind the content */
+.start{position:relative;overflow:hidden}
+.start>*{position:relative;z-index:1}
+.start::before,.start::after{content:"";position:absolute;pointer-events:none;z-index:0;background:linear-gradient(135deg,rgba(155,114,255,.13),transparent 72%)}
+.start::before{width:460px;height:320px;left:-140px;top:14%;clip-path:polygon(8% 0,100% 18%,72% 100%,0 78%);animation:drift 42s ease-in-out infinite alternate}
+.start::after{width:380px;height:420px;right:-120px;top:46%;clip-path:polygon(22% 0,100% 12%,88% 100%,0 70%);animation:drift 55s ease-in-out -20s infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(46px,-28px) rotate(7deg)}}
+/* primary buttons: a light cut sweeps across on hover */
+.btn.primary{overflow:hidden}
+.btn.primary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.4) 50%,transparent 64%);transform:translateX(-130%);transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.btn.primary:hover::after{transform:translateX(130%)}
+/* menu items arrive one after another */
+#popup .menu-item{animation:itemIn .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes itemIn{from{opacity:0;transform:translateX(-8px)}}
+#popup .menu-item:nth-child(2){animation-delay:0.02s}
+#popup .menu-item:nth-child(3){animation-delay:0.04s}
+#popup .menu-item:nth-child(4){animation-delay:0.06s}
+#popup .menu-item:nth-child(5){animation-delay:0.08s}
+#popup .menu-item:nth-child(6){animation-delay:0.10s}
+#popup .menu-item:nth-child(7){animation-delay:0.12s}
+#popup .menu-item:nth-child(8){animation-delay:0.14s}
+#popup .menu-item:nth-child(9){animation-delay:0.16s}
+#popup .menu-item:nth-child(10){animation-delay:0.18s}
+#popup .menu-item:nth-child(11){animation-delay:0.20s}
+#popup .menu-item:nth-child(12){animation-delay:0.22s}
+/* active tab marker grows in; a finished load flashes it */
+.tab[aria-selected=true]::after{transform-origin:top;animation:tabMark .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes tabMark{from{transform:scaleY(0)}}
+.tab.pulse{animation:tabPulse .6s ease-out}
+@keyframes tabPulse{0%{background:var(--accent);color:var(--accent-ink)}100%{}}
+/* start-up assembly */
+.splash{position:fixed;inset:0;z-index:500;background:#05030a;display:grid;place-items:center;transition:opacity .5s ease}
+.splash.out{opacity:0}
+.splash .shardwrap{position:relative;width:min(34vmin,260px);height:min(34vmin,260px)}
+.splash .shardwrap>div{position:absolute;inset:0;animation:assemble .8s cubic-bezier(.2,.9,.25,1) both}
+@keyframes assemble{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+.splash .cap{position:absolute;bottom:16vh;font:600 15px/1 var(--ui);letter-spacing:.32em;text-indent:.32em;color:var(--dim);animation:fade .8s .5s both}
+/* entering a Tor window: a cold light sweeps across */
+#app.sweep::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:150;background:linear-gradient(112deg,transparent 30%,rgba(77,225,255,.28) 50%,transparent 70%);animation:sweep .75s ease-out forwards}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* theme cross-fade */
+.themefade *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,stroke .35s ease!important}
+
+/* ---- focus rings for cut-corner controls ----
+   clip-path clips anything drawn outside the shape, so the ring is drawn INSIDE (negative offset). */
+.edge:focus-visible,.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.sw:focus-visible,.cbtn:focus-visible,.dd:focus-visible,.chk:focus-visible,
+.tier:focus-visible,.preset:focus-visible,.pick:focus-visible,.tile:focus-visible,.ws-btn:focus-visible,.newtab:focus-visible,.gcard:focus-visible,
+.seg button:focus-visible,.winpills button:focus-visible,.menu-item:focus-visible,.swatch:focus-visible,.bm:focus-visible,.tag:focus-visible,.rad:focus-visible,
+.snav a:focus-visible,.tsl li:focus-visible,.fetch:focus-visible{outline:2px solid var(--accent-text);outline-offset:-4px}
+.sw:focus-visible,.chk:focus-visible,.swatch:focus-visible{outline-offset:-3px;outline-color:var(--text)}
+.tab:focus-visible{outline-offset:-3px}
+.field:focus-within,#omni:focus-within,.sbox:focus-within{outline:2px solid var(--accent-text);outline-offset:-3px}
+[data-theme=hc] .edge:focus-visible,[data-theme=hc] .btn:focus-visible,[data-theme=hc] .tab:focus-visible,[data-theme=hc] .tier:focus-visible{outline:3px solid #fff;outline-offset:-5px}

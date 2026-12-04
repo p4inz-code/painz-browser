@@ -15,6 +15,8 @@ Unplug or ignore the mouse. Everything below must be possible.
 9. Open the main menu. **Arrow keys** move; **Esc** closes and returns focus.
 10. Open a permission prompt (wiki: "Show bike shops near me"). It is reachable and answerable by keyboard.
 
+**Focus ring check:** on every kind of control (button, tab, card, switch, dropdown, text field) the ring must be clearly visible. Cut-corner shapes can clip a ring drawn outside them; this was found and fixed on 2026-12-04, so re-check after any style change.
+
 Pass if: nothing needs the mouse, focus is never lost or trapped (except inside open dialogs, where it must be trapped and restored), and every control has a name.
 
 ## 2. Screen reader — NVDA (Windows) and Narrator — 20 minutes
