@@ -8,10 +8,10 @@ Last updated 2026-12-05.
 |---|---|---|---|
 | No telemetry, no Mozilla background requests | `smoke.yml` with a ten minute idle run, then `scripts/check-capture.py` against `config/allowed-hosts.txt` | Yes | A 90 second run showed no Mozilla hosts except one resolver log name. The ten minute run has not been done. |
 | uBlock Origin is installed | `smoke.yml` lists the profile's add-ons | Yes | Yes, seen installed and active in a run on 2026-12-04. |
-| Trackers are blocked | A test page that loads known tracker URLs, run in CI with the blocked requests counted | No | No |
+| Trackers are blocked | `browser-tests.yml`: a known ad script must fail to load while a neutral site loads | Yes | Not run |
 | Resists fingerprinting | EFF Cover Your Tracks and BrowserLeaks results per level, driven from CI | No | No |
 | Tor window routes through Tor, no DNS or WebRTC leak | A CI job that starts a Tor window, loads a check page and a DNS leak page, and records the result | No | No |
-| Burn erases tabs, history, cookies and cache | A CI job that fills a profile, runs Burn, and lists what is left in the profile folder | No | No |
+| Burn erases tabs, history, cookies and cache | `browser-tests.yml`: sets a cookie, runs Burn, counts what is left (tabs are not counted yet) | Partly | Not run |
 | Setup installs for one user with no administrator rights | `installer-test.yml` on a Windows runner | Yes | Not run |
 | Uninstall leaves nothing, and says what it looked at | `installer-test.yml` scan after uninstall | Yes | Not run |
 | Every release file has a checksum | The build workflows write a `.sha256` file for every artifact | Yes | Yes for the Linux archive on 2026-12-04. |

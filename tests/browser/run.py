@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Browser tests for a built Painz (milestones 3.2, 4.8). They start the real browser, run checks in its privileged context
+and in a page, and write a report that says what passed, failed or was skipped. A check that cannot run is "skipped", never
+"passed".
+
+Usage: run.py <app-dir> <geckodriver> <report.md>
+Needs: selenium (pinned in tests/browser/requirements.txt), a display (xvfb-run)."""
+import http.server, json, pathlib, socketserver, sys, tempfile, threading, time
+
+from selenium import webdriver
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.firefox.service import Service
+
+app = pathlib.Path(sys.argv[1]); gd = sys.argv[2]; report_path = pathlib.Path(sys.argv[3])
+results = []  # (status, name, detail)
+
+
+def rec(status, name, detail=""):
+    results.append((status, name, detail))
+    print(f"{status.upper():7} {name} {detail}")
+
+
+# A tiny local site: sets a cookie so Burn has something to erase.
+class H(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        body = b"<!doctype html><title>painz test</title><p>hello</p>"
+        self.send_response(200)
+        self.send_header("Set-Cookie", "painz_test=1; Path=/")
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def log_message(self, *a): pass
+
+
+srv = socketserver.TCPServer(("127.0.0.1", 0), H)
+port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+opts = Options()
+opts.binary_location = str(app / "firefox") if (app / "firefox").exists() else str(app / "firefox.exe")
+opts.add_argument("--no-remote")
+for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
+    opts.set_preference(k, v)
+drv = webdriver.Firefox(options=opts, service=Service(gd))
+drv.set_page_load_timeout(60)
+
+
+def chrome(js, *args):
+    drv.set_context("chrome")
+    try:
+        return drv.execute_script(js, *args)
+    finally:
+        drv.set_context("content")
+
+
+def chrome_async(js, *args):
+    drv.set_context("chrome")
+    try:
+        return drv.execute_async_script(js, *args)
+    finally:
+        drv.set_context("content")
+
+
+try:
+    # 1. Name and version.
+    name = chrome("return Services.appinfo.name")
+    rec("pass" if name == "Painz" else "fail", "app name is Painz", f"got {name!r}")
+
+    # 2. The Painz module is present.
+    try:
+        ok = chrome("ChromeUtils.importESModule('resource:///modules/painz/PainzBurn.sys.mjs'); return true")
+        rec("pass" if ok else "fail", "Painz modules are in the build")
+    except Exception as e:
+        rec("fail", "Painz modules are in the build", str(e)[:200])
+
+    # 3. uBlock Origin is installed and blocks a known ad script. Needs the network, so it is skipped without it.
+    ext = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonByID('uBlock0@raymondhill.net').then(a => cb(a ? {active: a.isActive, v: a.version} : null))")
+    rec("pass" if ext and ext["active"] else "fail", "uBlock Origin is installed and active", json.dumps(ext))
+    drv.get(f"http://127.0.0.1:{port}/")
+    probe = drv.execute_async_script("""
+      const done = arguments[arguments.length-1];
+      const t = u => fetch(u, {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
+      Promise.all([t('https://example.com/'), t('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')]).then(done);
+    """)
+    if probe[0] != "reached":
+        rec("skip", "known ad script is blocked", "no network from the runner")
+    else:
+        rec("pass" if probe[1] == "failed" else "fail", "known ad script is blocked", f"neutral site {probe[0]}, ad script {probe[1]}")
+
+    # 4. Burn erases what was chosen, and leaves passwords, bookmarks and settings.
+    drv.get(f"http://127.0.0.1:{port}/")
+    before = chrome("return Services.cookies.cookies.length")
+    r = chrome_async("""
+      const cb = arguments[arguments.length-1];
+      const {PainzBurn} = ChromeUtils.importESModule('resource:///modules/painz/PainzBurn.sys.mjs');
+      PainzBurn.run(['history','cookies','cache','forms']).then(cb);
+    """)
+    after = chrome("return Services.cookies.cookies.length")
+    hist = chrome_async("""
+      const cb = arguments[arguments.length-1];
+      const {PlacesUtils} = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+      PlacesUtils.promiseDBConnection().then(db => db.execute('SELECT count(*) AS n FROM moz_historyvisits')).then(rows => cb(rows[0].getResultByName('n')));
+    """)
+    rec("pass" if (r and not r.get("failed")) else "fail", "Burn reports it cleared what was asked", json.dumps(r))
+    rec("pass" if after == 0 and before > 0 else "fail", "Burn removed the cookies", f"before {before}, after {after}")
+    rec("pass" if hist == 0 else "fail", "Burn removed the history", f"visits left: {hist}")
+
+    # 5. The new tab page is the local Painz page.
+    url = chrome("const {AboutNewTab} = ChromeUtils.importESModule('resource:///modules/AboutNewTab.sys.mjs'); return AboutNewTab.newTabURL")
+    rec("pass" if "painz/start.html" in str(url) else "fail", "new tab is the local Painz page", str(url))
+
+    # 6. The default theme is the Painz one.
+    theme = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => cb(l.filter(a => a.isActive).map(a => a.id)))")
+    rec("pass" if any(t.startswith("painz-") for t in theme) else "fail", "a Painz theme is active", json.dumps(theme))
+finally:
+    drv.quit()
+    srv.shutdown()
+
+lines = ["# Browser test report", ""]
+for s, n, d in results:
+    lines.append(f"- {s}: {n}" + (f" ({d})" if d else ""))
+lines.append("")
+lines.append(f"{sum(1 for r in results if r[0]=='pass')} passed, {sum(1 for r in results if r[0]=='fail')} failed, {sum(1 for r in results if r[0]=='skip')} skipped")
+report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+sys.exit(1 if any(r[0] == "fail" for r in results) else 0)

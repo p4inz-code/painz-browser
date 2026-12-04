@@ -1,0 +1,61 @@
+name: browser-tests
+
+# Runs tests/browser/run.py against a finished Linux build, with this branch's config laid over it. Manual: give the run id
+# of a build run that made the Linux archive. It reports passed, failed and skipped. It makes no release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run id of a build run with the Linux archive'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download and verify the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.build_run_id }}" -R "${{ github.repository }}" -n painz-browser-linux-x86_64 -D dl
+          (cd dl && sha256sum -c ./*.sha256)
+          mkdir app && tar -xJf dl/*.tar.xz -C app
+
+      - name: Lay this branch's config over it
+        run: |
+          set -euo pipefail
+          bash scripts/overlay-config.sh "$(ls -d app/*/ | head -1)"
+
+      - name: Install libraries, geckodriver and selenium
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
+          URL="$(grep ^URL= upstream/GECKODRIVER | cut -d= -f2-)"; SHA="$(grep ^SHA256= upstream/GECKODRIVER | cut -d= -f2-)"
+          curl --fail --location --proto '=https' --tlsv1.2 -o gd.tgz "$URL"
+          echo "$SHA  gd.tgz" | sha256sum -c -
+          tar -xzf gd.tgz
+          python3 -m pip install -r tests/browser/requirements.txt
+
+      - name: Run the browser tests
+        run: |
+          set -uo pipefail
+          xvfb-run -a python3 tests/browser/run.py "$(ls -d app/*/ | head -1)" "$PWD/geckodriver" report.md || echo "some tests failed"
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-test-report
+          path: report.md
+          if-no-files-found: warn
