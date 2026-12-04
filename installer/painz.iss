@@ -1,0 +1,90 @@
+; Painz Setup: a thin one-file wrapper (docs/INSTALLER_PLAN.md).
+; It never shows an Inno window. It unpacks the browser payload to a temp folder and starts the browser with the setup
+; command line. The browser then shows Painz's own setup window (or runs silently), so every pixel is Painz's.
+;
+; Build:  iscc /DVersion=0.1.0 /DPayload=payload.zip installer\painz.iss
+; Silent: painz-Setup-0.1.0.exe /silent [/dir=C:\Folder]      -> exit codes as in docs/ERROR_SYSTEM.md
+;         painz-Setup-0.1.0.exe /uninstall [/silent] [/data=all]
+
+#ifndef Version
+  #define Version "0.0.0"
+#endif
+#ifndef Payload
+  #define Payload "payload.zip"
+#endif
+
+[Setup]
+AppName=Painz Browser
+AppVersion={#Version}
+AppPublisher=P4inz Interactive Labs
+CreateAppDir=no
+Uninstallable=no
+PrivilegesRequired=lowest
+DisableWelcomePage=yes
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+DisableFinishedPage=yes
+SetupMutex=PainzSetupMutex
+OutputBaseFilename=painz-Setup-{#Version}
+Compression=none
+SolidCompression=no
+ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed=x64compatible
+
+[Files]
+; Already compressed, so stored as is. Extracted by code below, never copied by Inno.
+Source: "{#Payload}"; DestName: "payload.zip"; Flags: dontcopy
+
+[Code]
+procedure ExitProcess(uExitCode: UINT); external 'ExitProcess@kernel32.dll stdcall';
+
+function SwitchValue(const Name: String): String;
+begin
+  Result := ExpandConstant('{param:' + Name + '|}');
+end;
+
+function HasSwitch(const Name: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/' + Name) = 0 then
+      Result := True;
+end;
+
+function InitializeSetup(): Boolean;
+var
+  Work, Exe, Args, Dir: String;
+  Code: Integer;
+begin
+  Result := False;                       { no Inno wizard is ever shown }
+  Work := ExpandConstant('{tmp}\painz-setup');
+  ForceDirectories(Work);
+  ExtractTemporaryFile('payload.zip');
+  { tar.exe ships with Windows 10 1803 and later and reads zip files quickly }
+  if not Exec(ExpandConstant('{sys}\tar.exe'), '-xf "' + ExpandConstant('{tmp}\payload.zip') + '" -C "' + Work + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+    ExitProcess(5);                      { PZ-HASH-05 family: the payload would not unpack }
+
+  Exe := Work + '\painz\firefox.exe';
+  Dir := SwitchValue('dir');
+
+  if HasSwitch('uninstall') then
+    Args := '--painz-setup uninstall'
+  else if HasSwitch('silent') or HasSwitch('verysilent') then
+    Args := '--painz-setup install'
+  else
+    Args := '--painz-installer';
+  if Dir <> '' then Args := Args + ' --dest "' + Dir + '"';
+  if SwitchValue('data') <> '' then Args := Args + ' --data ' + SwitchValue('data');
+  if HasSwitch('silent') or HasSwitch('verysilent') then Args := Args + ' --silent';
+
+  { a private profile for the setup run, so it never touches a real profile }
+  Args := '--no-remote -profile "' + ExpandConstant('{tmp}\painz-setup-profile') + '" ' + Args;
+
+  if not Exec(Exe, Args, Work, SW_SHOW, ewWaitUntilTerminated, Code) then
+    Code := 1;
+  DelTree(Work, True, True, True);
+  ExitProcess(Code);
+end;

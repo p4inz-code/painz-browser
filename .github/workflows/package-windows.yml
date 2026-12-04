@@ -1,0 +1,56 @@
+name: package-windows
+
+# Milestone 4.3. Wraps a finished Windows build into the one-file setup (installer/painz.iss) and writes its SHA-256.
+# Manual: Actions > package-windows > Run workflow, with the run id of a build-windows run that made an archive.
+# It makes an artifact, never a release (decision 50). The setup is unsigned (decision 48).
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run id of a build-windows run with an archive'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh run download "${{ inputs.build_run_id }}" -R "${{ github.repository }}" -n painz-browser-windows-x86_64 -D dl
+          $zip = Get-ChildItem dl\*.zip | Select-Object -First 1
+          $sha = (Get-Content "$($zip.FullName).sha256").Split(' ')[0]
+          $got = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $sha) { Write-Error "checksum mismatch"; exit 1 }
+          Copy-Item $zip.FullName installer\payload.zip
+
+      - name: Install Inno Setup (pinned)
+        shell: pwsh
+        run: choco install innosetup --version=6.4.3 --no-progress -y
+
+      - name: Build the setup
+        shell: pwsh
+        run: |
+          $ver = (Get-Content upstream\VERSION).Trim() -replace 'esr',''
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$ver" "/DPayload=payload.zip" "/O$PWD\dist" installer\painz.iss
+          Get-ChildItem dist
+          $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
+          $h = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$h  $($exe.Name)" | Out-File -Encoding ascii "$($exe.FullName).sha256"
+          Get-Content "$($exe.FullName).sha256"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: painz-setup-windows
+          path: dist/*
