@@ -39,6 +39,8 @@ jobs:
 
       - name: Validate the repository rules
         run: python3 scripts/validate.py
+      - name: Design audit
+        run: python3 scripts/design-audit.py
 
       # The tarball is ~800 MB. Cached by its pinned checksum, so it is only downloaded when upstream changes.
       - name: Cache Firefox source tarball

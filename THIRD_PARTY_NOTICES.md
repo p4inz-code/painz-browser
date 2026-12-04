@@ -10,3 +10,7 @@ Painz Browser is built from, and bundles, other people's work. This file lists i
 | Widevine CDM *(optional, user opt-in)* | DRM video playback | Proprietary (Google) | Downloaded by the user's choice, not shipped |
 
 Trademarks belong to their owners. See [TRADEMARK.md](TRADEMARK.md).
+
+## IBM Plex Sans and IBM Plex Mono
+
+Copyright IBM Corp. Licensed under the SIL Open Font License 1.1. The files are in `design/prototype/assets/fonts/` with the licence text (`OFL.txt`) and SHA-256 checksums (`SHA256SUMS`). They were taken from the Fontsource packages on jsDelivr.

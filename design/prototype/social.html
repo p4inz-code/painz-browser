@@ -2,38 +2,40 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><title>Painz: social cards</title>
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20">
 <style>
 html,body{height:auto;overflow:hidden;margin:0;background:#06040d}
 /* 1080 x 1350 (Instagram 4:5). Open with ?c=1..6 */
 .card{width:1080px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:92px 88px;background:radial-gradient(900px 760px at 78% 8%,#241059 0%,#0a0618 58%,#06040d 100%);font-family:var(--ui)}
 .card.tor{background:radial-gradient(900px 760px at 78% 8%,#06384a 0%,#041a24 58%,#030c11 100%);--accent:#4de1ff;--accent-text:#4de1ff}
-.top{display:flex;justify-content:space-between;align-items:center;font:600 28px/1 var(--ui);color:#cfc6ee}.top .b{display:flex;gap:16px;align-items:center}.top .b i{width:52px;height:52px;display:block}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 24px/1 var(--ui);color:#cfc6ee}.top .b{display:flex;gap:16px;align-items:center}.top .b i{width:52px;height:52px;display:block}
 .tag{font:500 24px/1 var(--ui);color:#a59fc0;padding:12px 22px;border:1px solid #3a2f66;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 h1{font:600 128px/.98 var(--ui);letter-spacing:-.045em;margin:0;color:#fff}
 h1 em{font-style:normal;color:var(--accent-text)}
-p{font:400 38px/1.5 var(--ui);color:#b9b1d6;margin:26px 0 0;max-width:20em}
+p{font:400 32px/1.5 var(--ui);color:#b9b1d6;margin:26px 0 0;max-width:20em}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;font:500 26px/1.5 var(--ui);color:#cfc6ee;position:relative;z-index:2;text-shadow:0 2px 14px #06040d}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;font:500 24px/1.5 var(--ui);color:#cfc6ee;position:relative;z-index:2;text-shadow:0 2px 14px #06040d}
 .foot span:last-child{white-space:nowrap}
-.lg{position:absolute;width:760px;height:760px;right:-170px;bottom:-120px;opacity:1;filter:drop-shadow(0 0 80px rgba(120,70,255,.5))}
+.lg{position:absolute;width:760px;height:760px;right:-170px;bottom:-120px;opacity:1;}
 .big{font:600 520px/.9 var(--ui);letter-spacing:-.06em;color:var(--accent-text);margin:0 0 0 -18px}
-.chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:40px}.chip2{font:500 30px/1 var(--ui);color:#fff;padding:20px 30px;background:#1d1440;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:40px}.chip2{font:500 32px/1 var(--ui);color:#fff;padding:20px 30px;background:#1d1440;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 .ring{width:600px;height:600px;position:absolute;right:-60px;top:240px;opacity:.9}
 </style>
 </head>
 <body>
 <div id="out"></div><div id="veil" hidden></div><div id="tip" hidden></div>
-<script src="shim.js?v=18"></script><script src="widgets.js?v=18"></script>
+<script src="shim.js?v=20"></script><script src="widgets.js?v=20"></script>
 <script>
 const frame=(tag,mid,foot,cls='')=>`<div class="card ${cls}"><div class="top"><div class="b"><i data-logo></i>Painz Browser</div><span class="tag">${tag}</span></div><div class="mid">${mid}</div><div class="foot"><span>${foot}</span><span>github.com/p4inz-code/painz-browser</span></div></div>`;
 const C={
- 1:frame('Design preview','<div class="lg" data-logo></div><h1>A browser<br>that keeps<br><em>quiet.</em></h1><p>Private. Accessible.<br>Built on Firefox.</p>','Free software · GPLv3'),
+ 1:frame('Design preview','<div class="lg" data-logo></div><h1>A browser<br>that keeps<br><em>quiet.</em></h1><p>A private, accessible browser<br>built on Firefox.</p>','Free software · GPLv3'),
  2:frame('Design preview','<div class="big">0</div><h1 style="font-size:96px">telemetry<br>requests.</h1><p>Painz sends no usage data. Crash reports only if you choose to send one.</p>','Zero telemetry, by design'),
  3:frame('Design preview','<h1>One button.<br><em>Everything</em><br>gone.</h1><p>Burn closes your tabs and erases history, cookies and cache. The disc shatters so you know it worked.</p><div class="lg" data-logo style="opacity:.3"></div>','Burn · Alt+B'),
  4:frame('Design preview','<h1>Tor,<br>when you<br><em>want it.</em></h1><p>A separate private window routed through three relays. Off until you turn it on.</p><div class="chips"><span class="chip2">No history</span><span class="chip2">Circuit panel</span><span class="chip2">New identity</span></div>','Onion and Tor features · optional','tor'),
  5:frame('Design preview','<h1>Made for<br><em>everyone.</em></h1><p>Screen readers. Keyboard-only. High contrast. Interface text that meets WCAG contrast.</p><div class="chips"><span class="chip2">WCAG 2.2 AA</span><span class="chip2">NVDA · Narrator</span><span class="chip2">Reduce motion</span></div><div class="lg" data-logo style="opacity:.16"></div>','Accessibility is a requirement'),
- 6:frame('Design preview','<h1>Open.<br>Honest.<br><em>Free.</em></h1><p>GPLv3 on GitHub. Built on Firefox ESR. No ads, no search deals, no tracking. Paid for by donations.</p><div class="lg" data-logo style="opacity:.16"></div>','Follow the build')
+ 6:frame('Design preview','<h1>Free software,<br>paid for by<br><em>donations.</em></h1><p>GPLv3 on GitHub, built on Firefox ESR. There are no ads and no search deals.</p><div class="lg" data-logo style="opacity:.16"></div>','Follow the build')
 };
 const n=new URLSearchParams(location.search).get('c')||'1';
 $('#out').innerHTML=C[n]||C[1]; $$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true));

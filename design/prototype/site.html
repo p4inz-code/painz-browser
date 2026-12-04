@@ -5,63 +5,79 @@
 <title>Painz Browser: a quiet, private browser</title>
 <meta name="description" content="Painz Browser is a private, accessible browser built on Firefox. No telemetry, built-in tracker blocking, optional Tor window. Free software.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20">
 <style>
 html,body{height:auto;overflow:auto;scroll-behavior:smooth}
-body{background:var(--bg)}
-.w{max-width:1120px;margin:0 auto;padding:0 28px}
-nav.n{position:sticky;top:0;z-index:20;background:rgba(6,4,13,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav.n .w{display:flex;align-items:center;gap:26px;height:60px}
-nav.n .b{display:flex;align-items:center;gap:10px;font:600 15px var(--ui);color:var(--text);text-decoration:none}nav.n .b i{width:28px;height:28px;display:block}
-nav.n a.l{color:var(--dim);text-decoration:none;font-size:13.5px}nav.n a.l:hover{color:var(--text)}
-.hero{padding:90px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
-.hero h1{font:600 64px/1.02 var(--ui);letter-spacing:-.035em;margin:14px 0 18px}
-.hero p{font-size:18px;line-height:1.6;color:var(--dim);margin:0 0 28px;max-width:46ch}
-.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;background:var(--surface3);font:500 12.5px var(--ui);color:var(--text);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}.pill i{width:7px;height:7px;background:var(--warn-text);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.dl{display:flex;gap:10px;flex-wrap:wrap}.dl .btn{height:46px;padding:0 22px;font-size:14px}
-.note{color:var(--dim);font-size:12.5px;margin-top:14px;line-height:1.6}
-.disc1{display:grid;place-items:center}.disc1 .lg{width:min(420px,80vw);height:min(420px,80vw);animation:float 9s ease-in-out infinite;filter:drop-shadow(0 0 60px rgba(120,70,255,.45))}
-.shot{--cut:22px;--fill:var(--bg);--edge:var(--bstrong);padding:10px;height:660px;margin-top:50px}.shot iframe{width:100%;height:100%;border:0;display:block;background:#06040d}
-h2.s{font:600 36px/1.15 var(--ui);letter-spacing:-.025em;margin:0 0 10px}
-.sec{padding:96px 0 0}.sec .lead{color:var(--dim);font-size:16px;max-width:58ch;line-height:1.65;margin:0 0 32px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{--cut:16px;--fill:var(--surface);--edge:var(--line);padding:26px;display:flex;flex-direction:column;gap:10px}
-.card svg{width:26px;height:26px;color:var(--accent-text)}.card b{font:600 17px/1.3 var(--ui)}.card span{color:var(--dim);font-size:14px;line-height:1.6}
-.big0{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;--cut:22px;--fill:var(--surface);--edge:var(--line);padding:44px}.big0 .n{font:600 140px/1 var(--ui);letter-spacing:-.05em;color:var(--accent-text)}
-.big0 h3{font:600 26px/1.2 var(--ui);margin:0 0 8px}.big0 p{color:var(--dim);margin:0;line-height:1.65}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.list{--cut:16px;--fill:var(--surface);--edge:var(--line);padding:26px}.list h3{margin:0 0 12px;font:600 17px var(--ui)}.list ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}.list li{display:flex;gap:10px;color:var(--dim);font-size:14px;line-height:1.55}.list li::before{content:"✓";color:var(--ok-text);font-weight:700}.list.no li::before{content:"—";color:var(--warn-text)}
-.faq{display:flex;flex-direction:column}.q{border-top:1px solid var(--line)}.q button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 4px;font:600 16px/1.4 var(--ui);color:var(--text)}.q button svg{transition:transform .2s;flex:none}.q button[aria-expanded=true] svg{transform:rotate(180deg)}.q div{padding:0 4px 22px;color:var(--dim);line-height:1.7;max-width:70ch;font-size:14.5px}
-footer.f{margin-top:110px;border-top:1px solid var(--line);padding:36px 0 60px;color:var(--dim);font-size:12.5px;line-height:1.8}.f .w{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}.f a{color:var(--dim)}
-@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:50px}.hero h1{font-size:42px}.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.big0{grid-template-columns:1fr}.big0 .n{font-size:90px}nav.n a.l{display:none}}
+body{background:var(--bg);font-size:16px;line-height:1.6}
+.w{max-width:1040px;margin:0 auto;padding:0 28px}
+nav.n{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.n .w{display:flex;align-items:center;gap:26px;height:56px}
+nav.n .b{display:flex;align-items:center;gap:10px;font:600 16px var(--ui);color:var(--text);text-decoration:none}nav.n .b i{width:26px;height:26px;display:block}
+nav.n a.l{color:var(--dim);text-decoration:none;font-size:14px}nav.n a.l:hover{color:var(--text)}
+.hero{padding:88px 0 12px;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:64px;align-items:start}
+.hero h1{font:600 44px/1.08 var(--ui);letter-spacing:-.025em;margin:0 0 20px;max-width:16ch}
+.hero p{color:var(--dim);margin:0 0 16px;max-width:56ch}
+.hero .logo-side{width:240px;height:240px;margin-top:6px}
+.status{font:500 13px var(--mono);color:var(--warn-text);margin:0 0 22px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}.dl .btn{height:44px;padding:0 22px;font-size:14px}
+.note{color:var(--dim);font-size:13px;margin-top:14px}
+.shot{--cut:22px;--fill:var(--bg);--edge:var(--bstrong);padding:10px;height:640px;margin-top:56px}.shot iframe{width:100%;height:100%;border:0;display:block;background:#06040d}
+h2.s{font:600 24px/1.2 var(--ui);letter-spacing:-.015em;margin:0 0 8px}
+.sec{padding:88px 0 0}.sec .lead{color:var(--dim);max-width:60ch;margin:0 0 28px}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr) 150px;gap:28px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row h3{font:600 16px/1.4 var(--ui);margin:0}
+.row p{margin:0;color:var(--dim);font-size:14px;max-width:62ch}
+.row small{font:500 12px var(--mono);color:var(--dim);text-align:right}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.cols h3{font:600 16px var(--ui);margin:0 0 10px}.cols p{margin:0 0 12px;color:var(--dim);font-size:14px;max-width:52ch}
+.qa{border-top:1px solid var(--line);padding:22px 0 4px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+.qa h3{font:600 16px/1.4 var(--ui);margin:0}.qa p{margin:0 0 18px;color:var(--dim);font-size:14px;max-width:62ch}
+.steps{font:400 14px/1.7 var(--mono);color:var(--dim);margin:0;padding:0;list-style:none}.steps b{font-weight:500;color:var(--text)}
+footer.f{margin-top:100px;border-top:1px solid var(--line);padding:32px 0 56px;color:var(--dim);font-size:13px;line-height:1.8}.f .w{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}.f a{color:var(--dim)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:48px}.hero .logo-side{display:none}.row{grid-template-columns:1fr;gap:6px}.row small{text-align:left}.cols{grid-template-columns:1fr;gap:28px}.qa{grid-template-columns:1fr;gap:6px}nav.n a.l{display:none}}
 </style>
 </head>
 <body>
-<nav class="n" aria-label="Main"><div class="w"><a class="b" href="#top"><i data-logo></i>Painz</a><span style="flex:1"></span><a class="l" href="#features">Features</a><a class="l" href="#privacy">Privacy</a><a class="l" href="#faq">FAQ</a><a class="btn sm" href="https://github.com/p4inz-code/painz-browser">Source on GitHub</a></div></nav>
+<nav class="n" aria-label="Main"><div class="w"><a class="b" href="#top"><i data-logo></i>Painz</a><span style="flex:1"></span><a class="l" href="#features">Features</a><a class="l" href="#privacy">Privacy</a><a class="l" href="#status">Status</a><a class="btn sm" href="https://github.com/p4inz-code/painz-browser">Source on GitHub</a></div></nav>
 <main id="top">
-<div class="w hero"><div><span class="pill"><i></i>Pre-release · in design · no download yet</span><h1>A browser that keeps quiet.</h1><p>Painz is a private, accessible browser built on Firefox. No telemetry. Trackers blocked by default. A Tor window when you want one. Free software, for everyone.</p><div class="dl"><button class="btn primary" disabled>Download for Windows</button><button class="btn" disabled>macOS</button><button class="btn" disabled>Linux</button></div><p class="note">Downloads open when the first beta is ready. <a href="https://github.com/p4inz-code/painz-browser">Follow the project on GitHub</a>.</p></div><div class="disc1"><div class="lg" data-logo></div></div></div>
-<div class="w"><div class="shot edge"><iframe src="index.html?v=18" aria-label="Painz Browser interactive prototype"></iframe></div><p class="note" style="text-align:center">The interactive design prototype. Pages and results are fake.</p></div>
+<div class="w hero"><div><p class="status">Design preview. No download yet.</p><h1>A browser that keeps quiet.</h1><p>Painz is a private, accessible browser built on Firefox. It blocks trackers by default and sends no telemetry. A Tor window is there when you ask for one. It is free software.</p><p>Nothing here is released. The page below is an interactive prototype of the interface, and every page and number in it is an example.</p><div class="dl"><a class="btn primary" href="https://github.com/p4inz-code/painz-browser">Follow on GitHub</a><a class="btn" href="#status">See where it stands</a></div></div><div class="logo-side" data-logo></div></div>
+<div class="w"><div class="shot edge"><iframe src="index.html?v=20" aria-label="Painz Browser interactive prototype"></iframe></div><p class="note">The interactive design prototype. Pages and results are examples.</p></div>
 
-<div class="w sec" id="features"><h2 class="s">Everything a browser should be. Nothing it shouldn't.</h2><p class="lead">Painz keeps what makes Firefox trustworthy (a mature engine, strong accessibility, steady security updates) and removes what doesn't belong.</p>
-<div class="grid" id="fgrid"></div></div>
+<div class="w sec" id="features"><h2 class="s">What Painz is meant to do</h2><p class="lead">It keeps what makes Firefox trustworthy: a mature engine, strong accessibility and steady security updates. It removes what does not belong. Each line says how far along it is.</p>
+<div class="rows">
+<div class="row"><h3>Block trackers</h3><p>uBlock Origin and strict tracking protection are on from the first launch. Cookies are kept apart per site.</p><small>design target</small></div>
+<div class="row"><h3>Send nothing home</h3><p>No usage data, no experiments, no sponsored content. Crash reports are never sent on their own: you read one and choose whether to send it.</p><small>design target</small></div>
+<div class="row"><h3>Tor window</h3><p>Normal browsing by default. A separate window sends its traffic through Tor when you turn the feature on.</p><small>planned</small></div>
+<div class="row"><h3>Burn</h3><p>One button closes everything and erases tabs, history, cookies and cache. It does not touch passwords, bookmarks or settings.</p><small>design target</small></div>
+<div class="row"><h3>Work for everyone</h3><p>Keyboard control for every feature, screen reader labels, high contrast, and at least 4.5:1 contrast for text. Contrast is checked by script. A screen reader pass is not done yet.</p><small>partly checked</small></div>
+<div class="row"><h3>Be yours</h3><p>Light, dark, high contrast and community palettes. Vertical or horizontal tabs. The corner cut, accent colour and text size are settings.</p><small>in the prototype</small></div>
+<div class="row"><h3>Stay current</h3><p>It follows Firefox ESR so security fixes keep arriving, with a small set of patches that is easy to carry forward.</p><small>first build running</small></div>
+</div></div>
 
-<div class="w sec" id="privacy"><div class="big0 edge"><div class="n">0</div><div><h3>Telemetry requests. By design.</h3><p>Painz sends no usage data, runs no experiments and shows no sponsored content. Crash reports are never sent automatically: you read what's in one and choose to send it. Every release lists a checksum for every file so you can verify what you run.</p></div></div></div>
+<div class="w sec" id="privacy"><h2 class="s">What it is, and what it is not</h2><p class="lead">Saying where the limits are is part of being private.</p>
+<div class="cols"><div><h3>Painz does</h3><p>Block trackers and ads with uBlock Origin built in.</p><p>Resist fingerprinting, at levels you set per site.</p><p>Open a separate Tor window when you ask.</p><p>Publish a checksum for every release file.</p></div><div><h3>Painz does not</h3><p>Make you anonymous. Tor Browser does that because many people look the same. If your safety depends on it, use Tor Browser.</p><p>Protect you from a compromised device.</p><p>Run on phones. It is desktop only.</p><p>Say a thing it cannot show. Each claim links to how it is checked.</p></div></div></div>
 
-<div class="w sec"><h2 class="s">What it is, and what it isn't</h2><p class="lead">Being honest about limits is part of being private.</p><div class="two"><div class="list edge"><h3>Painz does</h3><ul><li>Block trackers and ads with uBlock Origin built in</li><li>Resist fingerprinting, in levels you control per site</li><li>Open a separate Tor window when you ask</li><li>Erase tabs, history and cookies with one Burn button</li><li>Work with screen readers, keyboard-only use and high contrast</li></ul></div><div class="list no edge"><h3>Painz doesn't</h3><ul><li>Make you anonymous. Tor Browser's crowd is what does that; if your safety depends on it, use Tor Browser.</li><li>Protect you from a compromised device</li><li>Run on phones. It's desktop only</li><li>Promise things it can't prove. Claims here link to how they're checked</li></ul></div></div></div>
+<div class="w sec" id="status"><h2 class="s">Where it stands</h2><p class="lead">The plan has six sprints of ten milestones each. The roadmap in the repository has the detail.</p>
+<ul class="steps"><li><b>Sprint 1</b>  Build Firefox ESR with Painz branding and privacy settings. A first build is running on GitHub Actions and is not proven yet.</li><li><b>Sprint 2 to 6</b>  The real interface, the Tor window, themes, accessibility passes, signing and a first public beta. Held until the owner says go.</li></ul></div>
 
-<div class="w sec" id="faq"><h2 class="s">Questions</h2><div class="faq" id="faqs"></div></div>
+<div class="w sec" id="faq"><h2 class="s">Plain answers</h2><p class="lead"></p>
+<div class="qa"><h3>Is it available?</h3><p>Not yet. The first beta comes after the interface is built and tested. Nothing is sold or collected in the meantime.</p></div>
+<div class="qa"><h3>Is it built on Firefox?</h3><p>Yes, a fork of Firefox ESR. That brings the engine, the accessibility stack and security updates. Painz is not affiliated with Mozilla.</p></div>
+<div class="qa"><h3>Is it as anonymous as Tor Browser?</h3><p>No, and it does not claim to be. For high-risk use, choose Tor Browser.</p></div>
+<div class="qa"><h3>How is it paid for?</h3><p>By donations. There are no ads and no search deals.</p></div>
+<div class="qa"><h3>Why free software?</h3><p>So anyone can check the claims. Painz is released under the GPLv3.</p></div>
+<div class="qa"><h3>Will it come to phones?</h3><p>No. It is for Windows, macOS and Linux.</p></div>
+</div>
 </main>
 <footer class="f"><div class="w"><div>Painz Browser is free software under the <a href="https://github.com/p4inz-code/painz-browser/blob/main/LICENSE">GNU GPL v3</a>.<br>Created by Atharva Patil, P4inz Interactive Labs.</div><div>Firefox is a trademark of the Mozilla Foundation. Painz is not affiliated with or endorsed by Mozilla or The Tor Project.<br>The p4inz logo is a personal brand and is not covered by the GPL.</div></div></footer>
 <div id="veil" hidden></div><div id="tip" hidden></div>
-<script src="shim.js?v=18"></script><script src="widgets.js?v=18"></script>
+<script src="shim.js?v=20"></script><script src="widgets.js?v=20"></script>
 <script>
 const put=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(!e.closest('nav')));
 put(); window.renderAll=put;
-const F=[['shield','Trackers blocked','uBlock Origin and strict tracking protection, on from the first launch. Cookies are split per site.'],['onion','A Tor window, when you want it','Normal browsing by default. Open a Tor window for a private session routed through three relays. Off until you turn it on.'],['flame','One-button Burn','Close everything and erase history, cookies and cache at once. The disc shatters, so you know it worked.'],['eye','Made for everyone','Full screen-reader support, keyboard control for every feature, high contrast, and a 4.5:1 minimum for all text.'],['pal','Yours to theme','Light, dark, high contrast and community palettes. Vertical or horizontal tabs. Cut size, accent and text size are yours.'],['lock','Durable by design','Follows Firefox ESR so security fixes keep arriving, with a small patch set that is easy to keep up to date.']];
-$('#fgrid').innerHTML=F.map(f=>`<div class="card edge">${ico(f[0])}<b>${f[1]}</b><span>${f[2]}</span></div>`).join('');
-const Q=[['Is Painz available yet?','Not yet. It is in the design phase, and the first beta comes after the interface is finished and tested. Nothing is sold or collected in the meantime.'],['Is it really built on Firefox?','Yes. Painz is a fork of Firefox ESR, which keeps the engine, the accessibility stack and the security updates you would expect. It is not affiliated with Mozilla.'],['Is it as anonymous as Tor Browser?','No, and it does not claim to be. The Tor window routes traffic through Tor, but the anonymity of Tor Browser comes from millions of people looking identical. For high-risk use, choose Tor Browser.'],['How is it paid for?','By donations. No ads, no search deals, no data. That is why it can afford to be quiet.'],['Why free software?','So anyone can check the claims. Painz is released under the GPLv3 and every build is reproducible from the public source.'],['Does it come to phones?','No. Painz is desktop only, on Windows, macOS and Linux.']];
-$('#faqs').innerHTML=Q.map((q,i)=>`<div class="q"><button type="button" aria-expanded="false" aria-controls="a${i}" data-q="${i}">${q[0]}${ico('chev')}</button><div id="a${i}" hidden>${q[1]}</div></div>`).join('');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-q]'); if(!b) return; const a=$('#a'+b.dataset.q), o=a.hidden; a.hidden=!o; b.setAttribute('aria-expanded',String(o));});
 </script>
 </body>
 </html>

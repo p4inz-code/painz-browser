@@ -5,6 +5,8 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Bundled typography. The interface uses IBM Plex Sans and IBM Plex Mono (SIL Open Font License), shipped as files with pinned checksums, never loaded from the web. The type scale has eight steps and only the weights that are bundled.
+- A design audit. `python scripts/design-audit.py` looks for the habits that make a screen feel machine-made (gradient text, glass, glows, stock fonts, icon-card grids, giant stat cards, three-beat taglines, invented numbers) and runs in CI. `docs/DESIGN_AUDIT.md` lists the rules.
 - The interface prototype. A clickable, offline prototype of the whole browser in `design/prototype/`: tabs, workspaces, split view, the Tor window, Burn, settings, eight palettes, downloads, find, bookmarks, history, passwords, import, five error pages, permission prompts, a command palette and a status bar. Run it with `python design/serve.py`.
 - Brand, installer, website and social cards. A brand sheet, an installer and first-run flow, a website design and six Instagram cards (exported as PNG files in `design/social/`).
 - The build pipeline. Fetches the pinned Firefox ESR 153.8.0, verifies its SHA-256, applies `patches/series`, overlays Painz's files and builds on Linux in GitHub Actions. A failed build prints its errors and uploads the full log.
@@ -18,6 +20,8 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - Roadmap. Six sprints of ten milestones each, with an honest time to a stable build (about 60 weeks).
 
 ### Changed
+- Removed the ambient effects (storm shards, film grain, light sweeps, logo float). Motion now answers an action: popups, tab marks and theme changes.
+- The website is now an editorial page: a status line, a ruled list of what each feature is and how far along it is, plain answers, and no feature cards, giant statistic or accordion. Two social cards were rewritten to drop three-beat slogans.
 - Repository structure. The plan and roadmap moved into `docs/`. Added `AGENTS.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, a weekly check and a GitHub Pages site workflow, in the same shape as the Kanvaz repository.
 - Repository rules and settings. Branch and tag rulesets stop force pushes and deletion of `main` and of release tags. Topics, labels, six sprint milestones and the ten Sprint 1 issues are set up. The website is on GitHub Pages at https://p4inz-code.github.io/painz-browser/, with the prototype at `/app.html`.
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
