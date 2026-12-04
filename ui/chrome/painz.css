@@ -45,3 +45,9 @@
 #painz-settings-button {
   list-style-image: url("chrome://browser/skin/painz-settings.svg");
 }
+
+/* The selected tab carries the accent as a 2px line on its top edge (the prototype marks the active tab the same way).
+   The colour is the theme's tab line colour, so every Painz palette gets its own accent. */
+.tab-background:is([selected], [multiselected]) {
+  box-shadow: inset 0 2px 0 var(--lwt-tab-line-color, var(--focus-outline-color, currentColor)) !important;
+}
