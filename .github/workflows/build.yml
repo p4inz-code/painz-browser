@@ -106,11 +106,22 @@ jobs:
         working-directory: ${{ env.PAINZ_WORK }}/src
         run: ./mach --no-interactive bootstrap --application-choice=browser
 
+      # The first two builds were killed with "the hosted runner lost communication": the compile starved the runner
+      # of memory and CPU. So: swap on the big /mnt disk, one core left free, and a memory report in the log.
+      - name: Add swap
+        run: |
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+
       - name: Build
         working-directory: ${{ env.PAINZ_WORK }}/src
         run: |
           set -o pipefail
-          ./mach build 2>&1 | tee "$PAINZ_WORK/build.log"
+          ( while true; do sleep 120; echo "[monitor] $(date -u +%H:%M) $(free -m | awk 'NR==2{print "mem used "$3"/"$2" MB"}') $(free -m | awk 'NR==3{print "swap used "$3" MB"}') $(df -h /mnt | awk 'NR==2{print "disk "$3" used, "$4" free"}')"; done ) &
+          nice -n 10 ./mach build -j3 2>&1 | tee "$PAINZ_WORK/build.log"
 
       # A failed compile must explain itself: errors, the tail of the log and the disk state.
       - name: Show build errors
