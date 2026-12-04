@@ -173,7 +173,7 @@ export const PainzSetup = {
       registry: [`HKCU\\${UNINSTALL_KEY}`],
       files: listedCount(v),
     };
-    const exe = fileOf(join(dest, Services.appinfo.name === "Painz" ? "painz.exe" : "firefox.exe"));
+    const exe = fileOf(join(dest, Services.dirsvc.get("XREExeF", Ci.nsIFile).leafName));
     try {
       const shell = Cc["@mozilla.org/browser/shell-service;1"].getService(Ci.nsIWindowsShellService);
       record.shortcuts.push({
@@ -275,13 +275,20 @@ export const PainzSetup = {
         } catch (ex) {}
       }
     }
-    // The install folder holds the running program. Files that are locked are reported, not hidden.
+    // The install folder holds the running program when setup is started from the installed copy. Files that are locked
+    // are reported, not hidden, and a small helper removes the folder a few seconds after Painz exits.
     let installLeft = false;
     try {
       await IOUtils.remove(dest, { recursive: true });
       removed.push(dest);
     } catch (ex) {
       installLeft = true;
+      try {
+        const cmd = fileOf(Services.env.get("ComSpec") || "C:\Windows\System32\cmd.exe");
+        const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+        proc.init(cmd);
+        proc.runwAsync(["/c", `ping -n 4 127.0.0.1 >nul & rmdir /s /q "${dest}"`], 2);
+      } catch (e2) {}
     }
 
     // Look again, place by place, and report only what was looked at.

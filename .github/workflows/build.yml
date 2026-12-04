@@ -161,6 +161,7 @@ jobs:
           tar -xf "$PKG" -C "$PAINZ_WORK/out/unpack"
           APP="$(find "$PAINZ_WORK/out/unpack" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           bash scripts/overlay-config.sh "$APP"
+          bash scripts/make-manifest.sh "$APP"
           mkdir -p dist
           OUT="painz-browser-${VERSION}-linux-x86_64.tar.xz"
           tar -C "$PAINZ_WORK/out/unpack" -cJf "dist/$OUT" "$(basename "$APP")"

@@ -1,0 +1,75 @@
+name: installer-test
+
+# Milestone 4.3. Installs a finished Windows build with the silent setup, runs Doctor, uninstalls with "remove everything",
+# and scans for anything named Painz that is left. It reports what it found. Start it by hand with the run id of a
+# build-windows run that produced an archive.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run id of a build-windows run with an archive'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  lifecycle:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Download the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh run download "${{ inputs.build_run_id }}" -R "${{ github.repository }}" -n painz-browser-windows-x86_64 -D dl
+          $zip = Get-ChildItem dl\*.zip | Select-Object -First 1
+          $sha = (Get-Content "$($zip.FullName).sha256").Split(' ')[0]
+          $got = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $sha) { Write-Error "checksum mismatch"; exit 1 }
+          Expand-Archive $zip.FullName -DestinationPath payload
+          Get-ChildItem payload
+
+      - name: Install, Doctor, uninstall, scan
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $app  = (Get-ChildItem payload -Directory | Select-Object -First 1).FullName
+          $exe  = Join-Path $app 'firefox.exe'
+          $dest = Join-Path $env:LOCALAPPDATA 'Programs\Painz'
+          $prof = Join-Path $env:RUNNER_TEMP 'pz-profile'
+          $report = New-Object System.Collections.Generic.List[string]
+          function Run($action, $extra) {
+            $a = @('--no-remote','-profile',$prof,'--painz-setup',$action,'--dest',$dest,'--silent') + $extra
+            $p = Start-Process -FilePath $exe -ArgumentList $a -Wait -PassThru
+            return $p.ExitCode
+          }
+          New-Item -ItemType Directory -Force $prof | Out-Null
+          $report.Add("payload files: " + (Get-ChildItem $app -Recurse -File | Measure-Object).Count)
+          $report.Add("install exit: " + (Run 'install' @()))
+          $report.Add("install record present: " + (Test-Path (Join-Path $dest 'painz-install.json')))
+          $report.Add("uninstall entry present: " + (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Painz'))
+          $report.Add("start menu shortcut present: " + (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Painz.lnk')))
+          $report.Add("doctor exit (0 = healthy): " + (Run 'doctor' @()))
+          $report.Add("uninstall exit: " + (Run 'uninstall' @('--data','all')))
+          Start-Sleep -Seconds 5
+          $report.Add("---- scan after uninstall (places that were looked at) ----")
+          $report.Add("install folder exists: " + (Test-Path $dest))
+          $report.Add("uninstall entry exists: " + (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Painz'))
+          $report.Add("start menu shortcut exists: " + (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Painz.lnk')))
+          $report.Add("LocalAppData\Painz exists: " + (Test-Path (Join-Path $env:LOCALAPPDATA 'Painz')))
+          $report.Add("AppData\Painz exists: " + (Test-Path (Join-Path $env:APPDATA 'Painz')))
+          $report.Add("temp painz-setup exists: " + (Test-Path (Join-Path $env:TEMP 'painz-setup')))
+          $report | Tee-Object -FilePath lifecycle-report.txt
+          "## Lifecycle report`n``````n" + ($report -join "`n") + "`n``````" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lifecycle-report
+          path: lifecycle-report.txt
+          if-no-files-found: warn
