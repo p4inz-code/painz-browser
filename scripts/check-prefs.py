@@ -31,4 +31,13 @@ missing = sorted(want - found)
 print(f"check-prefs: {len(found)} of {len(want)} pref names found in the source")
 for n in missing:
     print(f"  MISSING: {n}")
-sys.exit(1 if missing else 0)
+
+# Policy names in config/distribution/policies.json must exist in the enterprise policy engine.
+import json
+pol = json.loads((cfg.parent / "distribution" / "policies.json").read_text(encoding="utf-8"))["policies"]
+ptext = (src / "browser/components/enterprisepolicies/Policies.sys.mjs").read_text(encoding="utf-8", errors="ignore")
+bad = [n for n in pol if not re.search(r"^  %s: \{" % re.escape(n), ptext, re.M)]
+print(f"check-prefs: {len(pol) - len(bad)} of {len(pol)} policy names found in the source")
+for n in bad:
+    print(f"  MISSING POLICY: {n}")
+sys.exit(1 if (missing or bad) else 0)

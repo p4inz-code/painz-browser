@@ -3,7 +3,6 @@
     "DisableTelemetry": true,
     "DisableAppUpdate": true,
     "DisableFirefoxStudies": true,
-    "DisablePocket": true,
     "DisableFeedbackCommands": true,
     "DontCheckDefaultBrowser": true,
     "OverrideFirstRunPage": "",
