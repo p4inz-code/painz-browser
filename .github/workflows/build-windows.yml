@@ -1,0 +1,116 @@
+name: build-windows
+
+# Milestone 1.9. Builds Firefox ESR as Painz for Windows x86_64 on a free hosted runner (decision 46: no paid runners).
+# Manual only: Actions > build-windows > Run workflow. It is slow, so it never starts on a push.
+# It makes an archive and a checksum. It makes no release (decision 50).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A push must never cancel a build started by hand.
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MOZILLABUILD_VERSION: '4.2.1'
+  MOZILLABUILD_SHA256: '8ef5b3d2087e4867dc75bf19f5e62f12e917f518239415723cc70896b6f1e3d8'
+  PAINZ_WORK: D:/painz-work
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 350      # GitHub's hard limit is 360
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+        continue-on-error: true
+
+      - name: Disk before
+        shell: bash
+        run: df -h /c /d || true
+
+      - name: Cache Firefox source tarball
+        uses: actions/cache@v4
+        with:
+          path: D:/painz-work/dl
+          key: firefox-src-${{ hashFiles('upstream/SHA256') }}
+
+      - name: Fetch and verify Firefox source
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PAINZ_WORK="D:/painz-work"
+          bash scripts/fetch-source.sh
+
+      - name: Apply patch series and overlay Painz files
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PAINZ_WORK="D:/painz-work"
+          bash scripts/apply-patches.sh
+          bash scripts/overlay-ui.sh
+          cp mozconfig/windows-x86_64.mozconfig "$PAINZ_WORK/src/mozconfig"
+
+      - name: Install MozillaBuild (pinned)
+        shell: pwsh
+        run: |
+          $url = "https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-$env:MOZILLABUILD_VERSION.exe"
+          Invoke-WebRequest -Uri $url -OutFile mb.exe
+          $got = (Get-FileHash mb.exe -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $env:MOZILLABUILD_SHA256) { Write-Error "MozillaBuild checksum mismatch: $got"; exit 1 }
+          Start-Process -FilePath .\mb.exe -ArgumentList '/S' -Wait
+          Get-ChildItem C:\mozilla-build | Select-Object -First 20 | ForEach-Object { $_.Name }
+
+      # mach runs inside the MozillaBuild shell. Its path style is /d/painz-work.
+      - name: Bootstrap (toolchains)
+        shell: cmd
+        run: C:\mozilla-build\start-shell.bat -no-start-hg -c "cd /d/painz-work/src && ./mach --no-interactive bootstrap --application-choice=browser"
+
+      - name: Build
+        shell: cmd
+        run: C:\mozilla-build\start-shell.bat -no-start-hg -c "cd /d/painz-work/src && ./mach build 2>&1 | tee /d/painz-work/build.log"
+
+      - name: Package
+        shell: cmd
+        run: C:\mozilla-build\start-shell.bat -no-start-hg -c "cd /d/painz-work/src && ./mach package"
+
+      - name: Overlay config and archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < upstream/VERSION)"
+          PKG="$(ls D:/painz-work/src/obj/dist/*.win64.zip | head -n 1)"
+          [ -f "$PKG" ] || { echo "no package zip"; ls D:/painz-work/src/obj/dist; exit 1; }
+          rm -rf stage && mkdir -p stage/unpack
+          7z x -y "$PKG" -ostage/unpack >/dev/null
+          APPSRC="$(find stage/unpack -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          mv "$APPSRC" stage/painz
+          bash scripts/overlay-config.sh stage/painz
+          mkdir -p dist
+          OUT="painz-browser-${VERSION}-win-x86_64.zip"
+          (cd stage && 7z a -tzip "../dist/$OUT" painz >/dev/null)
+          (cd dist && sha256sum "$OUT" > "$OUT.sha256")
+          ls -lh dist
+
+      - name: Show the end of the build log on failure
+        if: failure()
+        shell: bash
+        run: tail -n 200 D:/painz-work/build.log || true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log-windows
+          path: D:/painz-work/build.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: painz-browser-windows-x86_64
+          path: dist/*

@@ -1,0 +1,28 @@
+# Painz Browser: Windows x86_64 build (milestone 1.9)
+# CI copies this to <source>/mozconfig. Keep it small; every extra flag is something to re-check on each ESR update.
+
+ac_add_options --enable-application=browser
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj
+ac_add_options --target=x86_64-pc-windows-msvc
+
+# Release build, no debug code, no test harness.
+ac_add_options --enable-release
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-tests
+
+# Painz branding, laid down by scripts/overlay-ui.sh.
+ac_add_options --with-branding=browser/branding/painz
+
+# Painz has no crash reporter, no in-app updater and no background services (decision 48 and the privacy layer).
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-maintenance-service
+ac_add_options --disable-default-browser-agent
+ac_add_options --disable-bits-download
+
+# Let mach download the pinned compilers and tools it needs.
+ac_add_options --enable-bootstrap
+
+# Compiler cache. CI sets up sccache.
+ac_add_options --with-ccache=sccache
