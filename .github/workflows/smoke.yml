@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -q
-          sudo apt-get install -y -q xvfb strace libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
+          sudo apt-get install -y -q xvfb strace imagemagick x11-utils libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
 
       - name: Product name and policies
         run: |
@@ -85,6 +85,28 @@ jobs:
           xvfb-run -a strace -f -e trace=connect -o strace.log \
             timeout "${{ inputs.idle_seconds }}" "$APP/firefox" --headless --no-remote --profile "$PWD/profile" about:blank || true
           ls -la
+
+      # Real screenshots of the browser window, so the interface can be checked by eye (milestone 2.x).
+      - name: Screenshots of the interface
+        run: |
+          set -uo pipefail
+          APP="$(ls -d app/*/ | head -1)"
+          mkdir -p shots
+          Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
+          sleep 2
+          export DISPLAY=:99
+          i=0
+          for url in about:blank about:preferences about:support; do
+            i=$((i+1))
+            rm -rf "profile-shot-$i"; mkdir "profile-shot-$i"
+            "$APP/firefox" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &
+            pid=$!
+            sleep 30
+            import -display :99 -window root "shots/shot-$i.png" || true
+            kill $pid 2>/dev/null || true
+            sleep 3
+          done
+          ls -la shots
 
       - name: Write the report
         run: |
@@ -116,5 +138,6 @@ jobs:
           path: |
             report.md
             strace.log
+            shots/*.png
             moz.log*
           if-no-files-found: warn
