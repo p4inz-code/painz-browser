@@ -13,12 +13,13 @@ subprocess.run([sys.executable, str(root / "scripts" / "make-setup-page.py"), st
 mods = out / "modules"
 mods.mkdir(exist_ok=True)
 subprocess.run([sys.executable, str(root / "scripts" / "make-themes.py"), str(out / "_t"), str(mods / "PainzPresets.sys.mjs")], check=True, capture_output=True)
-for name in ("PainzTheme.sys.mjs", "PainzShield.sys.mjs"):
+for name in ("PainzTheme.sys.mjs", "PainzShield.sys.mjs", "PainzPalette.sys.mjs"):
     shutil.copy(root / "ui" / "painz" / name, mods / name)
 
 MOCK = """
 import * as Theme from './modules/PainzTheme.sys.mjs';
 import * as Shield from './modules/PainzShield.sys.mjs';
+import * as Palette from './modules/PainzPalette.sys.mjs';
 const store = {
   get: (k, d) => { const v = localStorage.getItem('pref:' + k); return v === null ? d : v; },
   set: (k, v) => { localStorage.setItem('pref:' + k, String(v)); (obs[k] || []).forEach(f => f()); },
@@ -37,10 +38,12 @@ window.Services = {
   search: { init: async () => {}, getDefault: async () => ({ getSubmission: q => ({ uri: { spec: 'about:blank' } }) }) },
 };
 window.Cc = {}; window.Ci = {};
+Services.wm = { getMostRecentWindow: () => null };
 const Themes = ['painz', 'paper', 'mocha', 'gruv', 'nord', 'tokyo', 'terminal', 'contrast'];
 window.ChromeUtils = { importESModule: u => {
   if (u.includes('PainzTheme')) return Theme;
   if (u.includes('PainzShield')) return Shield;
+  if (u.includes('PainzPalette')) return { ...Palette, PainzPalette: { commands: () => Palette.commandList({ tor: true }), run: async () => {} } };
   return { PainzBurn: { run: async () => ({ cleared: ['history'], failed: [] }) }, BURN_DEFAULT: ['tabs', 'history', 'cookies', 'cache'],
            AddonManager: { getAddonsByTypes: async () => [], getAddonByID: async () => ({ enable: async () => {} }) }, PainzSetup: {}, AboutNewTab: {} };
 } };
@@ -49,7 +52,7 @@ window.__mockReady = true;
 """
 (out / "mock.js").write_text(MOCK, encoding="utf-8")
 
-for name in ("start.html", "burn.html", "shield.html", "settings.html"):
+for name in ("start.html", "burn.html", "shield.html", "settings.html", "palette.html"):
     p = out / name
     t = p.read_text(encoding="utf-8")
     # The mock is a module, so the page's own inline script becomes a module too and runs after it, in order.
