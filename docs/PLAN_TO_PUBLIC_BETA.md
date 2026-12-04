@@ -2,7 +2,7 @@
 
 This covers the rest of Sprint 1 and Sprints 2 to 4 of `ROADMAP.md`, rewritten as decisions and evidence. It uses the owner's answers from 2026-12-04 (rows 41 to 44 of `QNA_PLAN_2026-12-04.md`). Dates are estimates for one full-time developer with CI doing the waiting. They are not promises.
 
-## Phase 0: design lock (before any Sprint 2 work)
+## Phase 0: design lock (done: owner go on 2026-12-04)
 
 The owner decided on 2026-12-04 that the designs are locked and pushed first, the team reviews them, and the owner then says go or no-go for the build. The rule, the gaps to close and the sign-off record are in `DESIGN_LOCK.md`. Sprint 1 build work (privacy layer, branding, CI, uBlock Origin, the Windows build) carries on during the review, because it does not touch the interface.
 
@@ -15,6 +15,8 @@ After a go, Sprints 2 to 4 run one after another without stopping, until the pub
 3. The Tor daemon is the Tor Project's own binaries, pinned.
 4. Builds and tests run on GitHub Actions. Nothing heavy runs on the owner's PC.
 5. The owner tests on a Windows PC. Linux is tested in CI and in a headless run.
+6. Nothing is signed and there is no in-app updater (decision 48). The beta is unsigned and says so.
+7. No release is made on the way. Each sprint ends with a draft or an internal build, and the owner publishes by hand.
 
 ## What the beta must be able to show
 
@@ -45,7 +47,7 @@ The first Linux build, started idle for two minutes with a fresh profile, contac
 - DNS over HTTPS (`mozilla.cloudflare-dns.com`).
 - The H.264 download (`ciscobinary.openh264.org`) and some Google addresses (`gvt1.com`, `gstatic.com`, `recaptcha.net`, `csp.withgoogle.com`) that are probably pulled in by Remote Settings content.
 
-The binary also prints "Mozilla Firefox 153.8.0esr" for `--version`, although every branding string reads Painz. The vendor and app name are set in the source tree, and changing the app name moves the profile folder. That is a decision for the owner, tracked as open item O8.
+The binary also prints "Mozilla Firefox 153.8.0esr" for `--version`, although every branding string reads Painz. The vendor and app name are set in the source tree, and changing the app name moves the profile folder. The owner decided to rename it to Painz with its own profile folder (decision 49). The patch is part of milestone 1.3.
 
 ## Sprint 2: the interface (about 10 weeks)
 
@@ -78,8 +80,8 @@ The rule is the one in `AGENTS.md`: a pref or policy first, then a small patch, 
 | Step | Question it answers | Evidence |
 |---|---|---|
 | 4.1 Malicious-site protection | Is it off, and does the beta say so? | The pref is locked off, the policy check in CI passes and the site and settings page carry the plain wording. |
-| 4.2 Updater | Can an update install end to end? | A signed test update moves a test install from one version to the next. The signing key is created offline first (O2). |
-| 4.3 Windows packaging | Does the installer follow `INSTALLER_PLAN.md`? | An install, repair and no-trace uninstall run on the owner's Windows PC, with the receipt checked against the registry and folders. O6 is answered here. |
+| 4.2 Updates without an updater | Can a user move to a new version safely? | There is no in-app updater and no signing (decision 48). The installer upgrades in place, keeps the profile, and the site and release notes give the SHA-256. A test moves an install from one version to the next and the profile survives. |
+| 4.3 Windows packaging | Does the installer follow `INSTALLER_PLAN.md`? | An install, repair and no-trace uninstall run on the owner's Windows PC, with the receipt checked against the registry and folders. Because there is no in-app updater (decision 48), the check is that a new installer upgrades in place and keeps the profile. |
 | 4.4 Linux packaging | Is there a tarball and an AppImage with checksums? | Both built in CI, started on a clean runner. |
 | 4.5 First-run wizard | Can a new user import, choose a level and start? | A scripted run and the owner's walk-through. |
 | 4.6 Site and docs | Does every public claim match `design/WORDING.md`? | The claims audit skill run before the site goes live. |
@@ -91,13 +93,11 @@ The rule is the one in `AGENTS.md`: a pref or policy first, then a small patch, 
 ## What blocks what
 
 - Sprint 2 cannot start its real work until the Windows build runs in CI (1.9), because the owner tests on Windows.
-- The updater (4.2) needs the signing key (O2) before any public file is signed.
+- Free hosted runners only (decision 46). If the Windows build does not fit, it is trimmed and retried, not moved to a paid runner.
 - The public beta needs the owner's own Windows keyboard and screen reader pass (4.9). CI cannot replace it.
 
 ## Open questions
 
-- O2: where does the update signing key live, and who can use it? Needed before 4.2.
-- O6: does Firefox's updater accept an install written by our setup? Tested in 4.3.
 - O7: which languages after English? Not needed for the beta.
 
 ## Estimate

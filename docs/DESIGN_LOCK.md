@@ -52,4 +52,4 @@ Reviewers should look for three things: does a screen make sense with the logo c
 
 | Version | Date | Reviewed by | Result | Owner decision |
 |---|---|---|---|---|
-| design-v1 | not frozen yet | | | |
+| design-v1 | 2026-12-04 | Owner | Go for the build. Gaps above stay open and are closed as each part is built. | Go, no release on the way to the public beta |

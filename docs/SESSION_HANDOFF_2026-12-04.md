@@ -50,7 +50,7 @@ Rulesets protect `main` and `v*` tags. Topics, labels, six sprint milestones and
 
 ## Open items
 
-- Safe-browsing replacement (open item O1) and the update signing key (O2) are unresolved.
+- Resolved on 2026-12-04: Safe Browsing is off and said plainly (decision 42), nothing is signed and there is no in-app updater (decision 48), and the design lock is signed off with a go for Sprints 2 to 4 (decision 50). See `PLAN_TO_PUBLIC_BETA.md`.
 - The macOS asset catalogue in the branding template still holds the old icon.
 - The installer approach for Windows (Store package first, own installer later) is decided in principle, not built.
 - The three manual design checks above.
