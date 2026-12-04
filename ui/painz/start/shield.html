@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Protection for this site</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{height:100%;overflow:auto;margin:0}
+body{background:var(--surface)}
+.p{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+h1{font:600 16px/1.3 var(--ui);margin:0}
+.site{font:500 13px var(--mono);color:var(--dim);margin:0;word-break:break-all}
+.tiers{display:flex;flex-direction:column;gap:8px}
+.pick{text-align:left}
+.note{color:var(--dim);font-size:12px;margin:0}
+.msg{color:var(--ok-text);font-size:13px;margin:0}
+</style>
+</head>
+<body>
+<div class="p" id="p"></div>
+<script src="shim.js"></script>
+<script>
+const { PainzShield } = ChromeUtils.importESModule("resource:///modules/painz/PainzShield.sys.mjs");
+const TIERS = [
+  ['standard', 'Standard', 'The default. Resists the most common fingerprinting methods. Few sites break.'],
+  ['strict', 'Strict', 'Resists more. Some sites may look or behave differently. Your dark mode, contrast and reduced motion settings still work.'],
+  ['torlevel', 'Tor-level', 'Resists everything Painz can. Many sites will break. It also hides your colour scheme and motion settings from the site.'],
+];
+const top_ = window.top;
+const host = () => { try { const u = top_.gBrowser.currentURI; return /^https?$/.test(u.scheme) ? u.host : ''; } catch (e) { return ''; } };
+let msg = '';
+function draw() {
+  const h = host();
+  const cur = h ? PainzShield.getLevel(h) : 'standard';
+  document.getElementById('p').innerHTML = h
+    ? `<h1>Protection for this site</h1><p class="site">${esc(h)}</p>
+       <div class="tiers" role="radiogroup" aria-label="Protection level">${TIERS.map(t => `<button type="button" class="pick edge" role="radio" aria-checked="${cur === t[0]}" data-t="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>
+       ${cur === 'custom' ? '<p class="note">This site has a custom setting. Choosing a level replaces it.</p>' : ''}
+       ${msg ? `<p class="msg" role="status">${msg}</p>` : ''}
+       <p class="note">Painz resists fingerprinting. It does not make you anonymous.</p>`
+    : `<h1>Protection</h1><p class="note">This page is part of the browser, so there is nothing to set for it.</p>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  PainzShield.setLevel(host(), b.dataset.t);
+  msg = 'Saved. Reloading the page to apply it.';
+  draw();
+  setTimeout(() => top_.gBrowser.reload(), 300);
+});
+draw();
+</script>
+</body>
+</html>

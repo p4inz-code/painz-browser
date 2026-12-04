@@ -28,3 +28,8 @@
 #painz-burn-button {
   list-style-image: url("chrome://browser/skin/flame.svg");
 }
+
+/* The protection button uses the shield icon. Mozilla's tracking-protection shield is not reused here. */
+#painz-shield-button {
+  list-style-image: url("chrome://browser/skin/painz-shield.svg");
+}

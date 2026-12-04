@@ -26,12 +26,52 @@ export class PainzStartup {
       console.error("Painz could not add the Burn button:", ex);
     }
     try {
+      this.addShield();
+    } catch (ex) {
+      console.error("Painz could not add the protection button:", ex);
+    }
+    try {
       if (Services.prefs.getBoolPref("painz.tor.enabled", false)) {
         this.addTor();
       }
     } catch (ex) {
       console.error("Painz could not add the Tor window button:", ex);
     }
+  }
+
+  // The protection button and its panel (milestone 3.1): the level for the site in the current tab.
+  addShield() {
+    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    CustomizableUI.createWidget({
+      id: "painz-shield-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "Protection",
+      tooltiptext: "Protection level for this site",
+      localized: false,
+      onCommand(event) {
+        const win = event.target.ownerGlobal;
+        const doc = win.document;
+        let panel = doc.getElementById("painz-shield-panel");
+        if (!panel) {
+          panel = doc.createXULElement("panel");
+          panel.id = "painz-shield-panel";
+          panel.setAttribute("type", "arrow");
+          panel.setAttribute("role", "dialog");
+          panel.setAttribute("aria-label", "Protection for this site");
+          doc.getElementById("mainPopupSet").appendChild(panel);
+        }
+        // Rebuilt on every open, so it always reads the current tab's site.
+        panel.replaceChildren();
+        const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
+        frame.setAttribute("src", "chrome://browser/content/painz/shield.html");
+        frame.style.width = "340px";
+        frame.style.height = "380px";
+        frame.style.border = "0";
+        panel.appendChild(frame);
+        panel.openPopup(event.target, "bottomright topright");
+      },
+    });
   }
 
   // First start only: one tab with the first-run page (milestone 4.5). The answers are applied when the person finishes.

@@ -47,6 +47,7 @@ echo "illustrations: replaced Mozilla's Kit mascot files with the Painz mark"
 if [ -d "$ROOT/ui/chrome/icons" ]; then
   for f in "$ROOT"/ui/chrome/icons/*.svg; do
     target="$SRC/browser/themes/shared/icons/$(basename "$f")"
+    case "$(basename "$f")" in painz-*) cp "$f" "$target"; continue ;; esac   # Painz's own new icons
     [ -f "$target" ] || die "icon $(basename "$f") does not exist in Firefox $(tr -d '[:space:]' < "$ROOT/upstream/VERSION")"
     cp "$f" "$target"
   done
