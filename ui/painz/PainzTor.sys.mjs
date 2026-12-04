@@ -156,6 +156,23 @@ export const PainzTor = {
     pps.registerChannelFilter(this.filter, 0);
   },
 
+  // New identity (milestone 3.9): forget everything the Tor container stored, close its tabs, restart tor so it builds
+  // fresh circuits, and open one new Tor tab. It restarts the program because that needs no control connection.
+  async newIdentity(parentWindow) {
+    const id = this.ensureContainer();
+    const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
+    for (const w of BrowserWindowTracker.orderedWindows) {
+      for (const tab of [...w.gBrowser.tabs]) {
+        if (tab.userContextId === id) {
+          w.gBrowser.removeTab(tab);
+        }
+      }
+    }
+    await new Promise(resolve => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: id }, { onDataDeleted: resolve }));
+    this.stop();
+    return this.openWindow(parentWindow);
+  },
+
   // Opens a Tor window: starts tor if needed, then a new window whose first tab is in the Tor container.
   async openWindow(parentWindow, url = "about:blank") {
     const id = this.ensureContainer();

@@ -58,6 +58,17 @@ export class PainzStartup {
         PainzTor.openWindow(event.target.ownerGlobal);
       },
     });
+    CustomizableUI.createWidget({
+      id: "painz-tor-newid-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "New identity",
+      tooltiptext: "New Tor identity: closes Tor tabs, forgets their data and builds new circuits",
+      localized: false,
+      onCommand(event) {
+        PainzTor.newIdentity(event.target.ownerGlobal);
+      },
+    });
   }
 
   // The Burn button in the toolbar and Alt+B in every browser window (milestone 3.2).
