@@ -18,3 +18,4 @@ Thumbs.db
 /.claude/*
 !/.claude/launch.json
 !/.claude/skills/
+design/prototype/_live/

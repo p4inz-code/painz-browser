@@ -28,7 +28,8 @@ form input{width:100%}
   </form>
   <p class="note">Nothing on this page comes from the internet.</p>
 </main>
-<script src="shim.js"></script>
+<div id="veil" hidden></div><div id="tip" hidden></div>
+<script src="shim.js"></script><script src="widgets.js"></script>
 <script>
 $$('[data-logo]').forEach(e => e.innerHTML = logoSVG(true));
 document.getElementById('f').addEventListener('submit', async e => {

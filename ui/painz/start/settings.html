@@ -16,7 +16,7 @@ h2{font:600 20px/1.2 var(--ui);margin:0 0 6px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0;border-top:1px solid var(--line)}
 .row b{display:block;font-weight:600;font-size:14px}.row .d{color:var(--dim);font-size:13px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.pick{text-align:left}
+
 .saved{color:var(--ok-text);font-size:13px;min-height:1.2em;margin:0}
 .sum .row span:last-child{font:400 13px var(--mono)}
 </style>
@@ -36,17 +36,17 @@ const { LEVELS } = ChromeUtils.importESModule("resource:///modules/painz/PainzSh
 const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
 const THEMES = [['painz', 'Fracture'], ['paper', 'Bone'], ['mocha', 'Mocha'], ['gruv', 'Gruvbox'], ['nord', 'Nord'], ['tokyo', 'Tokyo'], ['terminal', 'Terminal'], ['contrast', 'High contrast']];
 const LV = [['standard', 'Standard', 'The default. Few sites break.'], ['strict', 'Strict', 'Resists more. Some sites change. Your dark mode, contrast and reduced motion still work.'], ['torlevel', 'Tor-level', 'Resists everything Painz can. Many sites break.']];
-const P = Services.prefs;
-const say = t => { document.getElementById('saved').textContent = t; };
+const PREFS = Services.prefs;
+const note = t => { document.getElementById('saved').textContent = t; };
 const sw = (k, on, l) => `<button type="button" class="sw" role="switch" aria-checked="${on}" data-sw="${k}" aria-label="${l}"></button>`;
 
 let activeTheme = '';
 async function draw() {
   const themes = await AddonManager.getAddonsByTypes(['theme']);
   const a = themes.find(t => t.isActive); activeTheme = a ? a.id : '';
-  const vertical = P.getBoolPref('sidebar.verticalTabs', false);
-  const tor = P.getBoolPref('painz.tor.enabled', false);
-  const cur = (() => { const v = P.getStringPref('privacy.fingerprintingProtection.overrides', ''); const f = Object.entries(LEVELS).find(([, s]) => (s || '') === v); return f ? f[0] : 'custom'; })();
+  const vertical = PREFS.getBoolPref('sidebar.verticalTabs', false);
+  const tor = PREFS.getBoolPref('painz.tor.enabled', false);
+  const cur = (() => { const v = PREFS.getStringPref('privacy.fingerprintingProtection.overrides', ''); const f = Object.entries(LEVELS).find(([, s]) => (s || '') === v); return f ? f[0] : 'custom'; })();
   document.getElementById('look').innerHTML = `<h2>Look</h2><p class="sub">Colours and how tabs are laid out.</p>
     <div class="cards" role="radiogroup" aria-label="Theme">${THEMES.map(t => `<button type="button" class="pick edge" role="radio" aria-checked="${activeTheme === `painz-${t[0]}@themes.p4inz.org`}" data-theme-id="painz-${t[0]}@themes.p4inz.org"><b>${t[1]}</b></button>`).join('')}</div>
     <div class="row"><div><b>Vertical tabs</b><span class="d">A sidebar for tabs, good for many tabs.</span></div>${sw('vertical', vertical, 'Vertical tabs')}</div>`;
@@ -60,10 +60,10 @@ async function draw() {
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.themeId) { const a = await AddonManager.getAddonByID(b.dataset.themeId); if (a) { await a.enable(); say('Theme changed.'); } }
-  if (b.dataset.level) { P.setStringPref('privacy.fingerprintingProtection.overrides', LEVELS[b.dataset.level] || ''); say('Protection level saved. Reload open pages to apply it.'); }
-  if (b.dataset.sw === 'vertical') { const v = !P.getBoolPref('sidebar.verticalTabs', false); P.setBoolPref('sidebar.revamp', true); P.setBoolPref('sidebar.verticalTabs', v); say('Tab layout changed.'); }
-  if (b.dataset.sw === 'tor') { P.setBoolPref('painz.tor.enabled', !P.getBoolPref('painz.tor.enabled', false)); say('Saved. Restart Painz to apply it.'); }
+  if (b.dataset.themeId) { const a = await AddonManager.getAddonByID(b.dataset.themeId); if (a) { await a.enable(); note('Theme changed.'); } }
+  if (b.dataset.level) { PREFS.setStringPref('privacy.fingerprintingProtection.overrides', LEVELS[b.dataset.level] || ''); note('Protection level saved. Reload open pages to apply it.'); }
+  if (b.dataset.sw === 'vertical') { const v = !PREFS.getBoolPref('sidebar.verticalTabs', false); PREFS.setBoolPref('sidebar.revamp', true); PREFS.setBoolPref('sidebar.verticalTabs', v); note('Tab layout changed.'); }
+  if (b.dataset.sw === 'tor') { PREFS.setBoolPref('painz.tor.enabled', !PREFS.getBoolPref('painz.tor.enabled', false)); note('Saved. Restart Painz to apply it.'); }
   await draw();
   const f = b.dataset.themeId ? `[data-theme-id="${b.dataset.themeId}"]` : b.dataset.level ? `[data-level="${b.dataset.level}"]` : `[data-sw="${b.dataset.sw}"]`;
   const el = document.querySelector(f); if (el) el.focus();

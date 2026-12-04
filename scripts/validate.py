@@ -57,6 +57,18 @@ if shutil.which('node'):
                 r = subprocess.run(['node', '--check', os.path.join(dp, f)], capture_output=True, text=True)
                 if r.returncode: err(f'{os.path.relpath(os.path.join(dp, f), ROOT)}: does not parse: {r.stderr.strip()[:160]}')
 
+# Stray control characters (they are invisible in most editors and have broken a workflow and a page before).
+for dp, dn, fn in os.walk(ROOT):
+    dn[:] = [d for d in dn if d not in ('.git', 'work', 'node_modules', '_live', 'archive')]
+    for name in fn:
+        if not name.endswith(('.html', '.js', '.mjs', '.css', '.py', '.sh', '.yml', '.yaml', '.md', '.json', '.mn', '.build', '.conf', '.cfg', '.iss', '.patch', '.txt', '.svg')):
+            continue
+        p = os.path.join(dp, name)
+        try: data = open(p, 'rb').read()
+        except OSError: continue
+        bad = [b for b in data if b < 32 and b not in (9, 10, 13)]
+        if bad: err(f'{os.path.relpath(p, ROOT)}: contains {len(bad)} control character(s)')
+
 # 4. Upstream pin and patch series --------------------------------------------------------------------
 v = read(os.path.join(ROOT, 'upstream/VERSION')).strip() if os.path.exists(os.path.join(ROOT, 'upstream/VERSION')) else ''
 if not re.fullmatch(r'\d+\.\d+(\.\d+)?esr', v): err(f'upstream/VERSION is not a Firefox ESR version: "{v}"')
