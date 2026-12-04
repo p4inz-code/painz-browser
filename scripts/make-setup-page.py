@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Builds the live setup page for the browser from the design prototype.
+Usage: make-setup-page.py <dest-dir>   (overlay-ui.sh passes <src>/browser/components/painz/content)
+
+The prototype (design/prototype/setup.html) stays the single design. This script copies it and makes the edits that turn
+a demo into the real window: no demo tabs, no "Example" labels, no hard-coded results, and a hook to ui/painz/live/setup-live.js.
+Every replacement must match exactly once. If the prototype changes and one stops matching, the build stops."""
+import pathlib, re, shutil, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PROTO = ROOT / "design" / "prototype"
+dest = pathlib.Path(sys.argv[1])
+dest.mkdir(parents=True, exist_ok=True)
+
+h = (PROTO / "setup.html").read_text(encoding="utf-8")
+
+def sub(old, new, regex=False):
+    global h
+    n = len(re.findall(old, h, re.S)) if regex else h.count(old)
+    if n != 1:
+        sys.exit(f"make-setup-page: expected one match, found {n} for: {old[:70]}")
+    h = re.sub(old, lambda m: new, h, flags=re.S) if regex else h.replace(old, new)
+
+# 1. The demo navigation and its caption are not part of the real window.
+sub(r'<div class="top" role="group".*?</div>\n<p class="hint">.*?</p>\n', '', regex=True)
+# 2. No example labels, and no preset sizes or drives.
+sub("const EG='<span class=\"eg\">Example</span>';", "const EG='';")
+sub(r"const NEED=410, FREE=\{[^}]*\};", "let NEED=410; const FREE={};", regex=True)
+# 3. Results on the welcome screen come from the checks that ran.
+sub("row(0,'Your version of Windows','Supported')", "row(0,'Your version of Windows',LIVE.os)")
+sub("row(1,'Free space for the install','D: has enough')", "row(1,'Free space for the install',LIVE.space)")
+sub("row(2,'The setup files','All match their SHA-256')", "row(2,'The setup files',LIVE.files)")
+# 4. Versions come from the running build.
+h = h.replace("'Version 0.1.0 (pre-release)'", "'Version '+LIVE.version")
+h = h.replace("win('Setup 0.1.0'", "win('Setup '+LIVE.vshort")
+h = h.replace("<span>0.1.0 (pre-release)</span>", "<span>${LIVE.version}</span>")
+h = h.replace("Painz 0.1.0 is installed", "Painz ${LIVE.vshort} is installed")
+# 5. Paths in the uninstall list use the real folder.
+h = h.replace("'D:\\\\Programs\\\\Painz\\\\  (the program and its files)','D:\\\\Programs\\\\Painz\\\\uninstall  (this setup)'", "KEYS.path+'  (the program and its files)'")
+# 6. The receipt shows what the uninstall looked at, and only that.
+sub("<div class=\"row\"><span>Program folder</span><span>Gone</span></div>", "<div class=\"row\"><span>Program folder</span><span>${LIVE.res('dir')}</span></div>")
+sub("<div class=\"row\"><span>Shortcuts</span><span>Gone</span></div>", "<div class=\"row\"><span>Shortcuts</span><span>${LIVE.res('lnk')}</span></div>")
+sub("<div class=\"row\"><span>Registry (current user)</span><span>None left</span></div>", "<div class=\"row\"><span>Registry (current user)</span><span>${LIVE.res('reg')}</span></div>")
+sub("<div class=\"row\"><span>Cache and temp</span><span>Gone</span></div>", "<div class=\"row\"><span>Cache and temp</span><span>${LIVE.res('tmp')}</span></div>")
+# 7. Start the real engine instead of the demo.
+sub("window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); render(); startWelcome();",
+    "window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); bootLive();")
+sub('<script src="shim.js?v=20"></script><script src="widgets.js?v=20"></script>',
+    '<script src="shim.js"></script><script src="widgets.js"></script><script src="setup-live.js"></script>')
+h = h.replace('assets/fonts/', 'fonts/').replace('assets/', '')
+h = re.sub(r'\?v=\d+', '', h)
+(dest / "setup.html").write_text(h, encoding="utf-8", newline="\n")
+
+# The receipt helper lives with the live script, next to LIVE.
+live = (ROOT / "ui/painz/live/setup-live.js").read_text(encoding="utf-8")
+live += '''
+LIVE.res = kind => {
+  const r = LIVE.result; if (!r || !r.looked) return 'Not checked';
+  const left = r.left || [];
+  const has = f => left.some(f);
+  if (kind === 'dir') return has(p => p === r.dest || p.startsWith(r.dest)) ? 'Goes on restart' : 'Gone';
+  if (kind === 'lnk') return has(p => /\\.lnk$/i.test(p)) ? 'Not removed' : 'Gone';
+  if (kind === 'reg') return has(p => p.startsWith('HKCU')) ? 'Still there' : 'None left';
+  return has(p => /Painz|painz-setup/.test(p) && !p.startsWith(r.dest)) ? 'Not removed' : 'Gone';
+};
+'''
+(dest / "setup-live.js").write_text(live, encoding="utf-8", newline="\n")
+
+for name in ("styles.css", "shim.js", "widgets.js"):
+    t = (PROTO / name).read_text(encoding="utf-8")
+    t = t.replace("assets/fonts/", "fonts/").replace("assets/", "")
+    (dest / name).write_text(t, encoding="utf-8", newline="\n")
+(dest / "fonts").mkdir(exist_ok=True)
+for f in (PROTO / "assets" / "fonts").glob("*.woff2"):
+    shutil.copy(f, dest / "fonts" / f.name)
+for name in ("setup-art.gif", "setup-art.png", "favicon.png", "logo.jpg"):
+    shutil.copy(PROTO / "assets" / name, dest / name)
+# jar.mn: every file above, registered under chrome://browser/content/painz/ (the browser's own package).
+files = sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file())
+NL = chr(10)
+jar = "# Generated by scripts/make-setup-page.py. Do not edit." + NL + NL + "browser.jar:" + NL
+for f in files:
+    jar += "        content/browser/painz/" + f.ljust(40) + " (content/" + f + ")" + NL
+(dest.parent / "jar.mn").write_text(jar, encoding="utf-8", newline=NL)
+print(f"setup page written to {dest} ({len(files)} files)")
