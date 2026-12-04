@@ -41,6 +41,12 @@
     },
     "DisableDefaultBrowserAgent": true,
     "DisableRemoteSettingsAndAcceptSecurityConsequences": true,
-    "DisableRemoteImprovements": true
+    "DisableRemoteImprovements": true,
+    "AIControls": {
+      "Default": {
+        "Value": "blocked",
+        "Locked": true
+      }
+    }
   }
 }

@@ -162,6 +162,7 @@ export function buildCss(state) {
   color-scheme:${r.scheme} !important;
 }
 #navigator-toolbox,#TabsToolbar{background-color:${p.bg} !important}
+#sidebar-main,sidebar-main,#sidebar-box,#sidebar-main .tools-and-extensions,#vertical-tabs{background-color:${p.surface} !important;color:${p.text} !important}
 #nav-bar,#PersonalToolbar,toolbar{background-color:${p.surface} !important;color:${p.text} !important}
 toolbarbutton:hover:not([disabled]){background-color:${p.surface3} !important}
 .tab-background{min-height:${DENSITY[r.density]}px !important;${tabCut ? `clip-path:polygon(${tabCut}px 0,100% 0,100% calc(100% - ${tabCut}px),calc(100% - ${tabCut}px) 100%,0 100%,0 ${tabCut}px) !important;` : ""}}
