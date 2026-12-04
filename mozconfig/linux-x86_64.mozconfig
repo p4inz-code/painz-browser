@@ -10,6 +10,10 @@ ac_add_options --disable-debug
 ac_add_options --disable-debug-symbols
 ac_add_options --disable-tests
 
+# The internal app name decides the profile folder and the names the system sees (decision 49). Painz has its own folder
+# and never touches a Firefox profile.
+ac_add_options --with-app-basename=Painz
+
 # Painz branding (names, icons, about page), laid down by scripts/overlay-ui.sh from Mozilla's
 # "unofficial" template plus ui/branding/painz. No Firefox or Nightly names ship.
 ac_add_options --with-branding=browser/branding/painz

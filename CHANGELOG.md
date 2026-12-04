@@ -5,6 +5,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Own app name (decision 49). Both build configs set `--with-app-basename=Painz`, so Painz uses its own profile folder and never opens a Firefox profile. The vendor field still reads Mozilla in the binary, and the effect is unchecked until the next build.
 - Sprint 2 begins (milestone 2.1). `patches/0001-painz-chrome-stylesheet.patch` registers and imports `ui/chrome/painz.css`, which sets Firefox's radius tokens to zero and draws focus rings inside controls. The patch applies cleanly to ESR 153.8.0. How it looks in a running build is not checked yet.
 - uBlock Origin 1.77.4 is bundled. `upstream/UBLOCK` pins its version, URL and SHA-256 (the Firefox build signed by Mozilla), and `scripts/fetch-ublock.sh` verifies it and places it in `distribution/extensions/`. Not yet proven on a running build: the smoke run has to show it installed and blocking.
 - Design gaps closed as written specs. `design/SETTINGS_MAP.md` maps every real section of Firefox ESR 153.8's settings page (taken from the source) to Painz. `design/SPECS.md` covers context menus, system dialogs, the window frame on three systems, reader and PDF views, extensions, forced colours, zoom, right-to-left, motion, icons, the privacy pages and the no-sync statement.
