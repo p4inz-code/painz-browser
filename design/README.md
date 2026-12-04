@@ -59,6 +59,14 @@ Still open (decide in review):
 - **Contrast pass done:** found and fixed light-theme failures (accent text, red/amber/green status text, Tor cyan). All presets pass.
 - **Dev server:** `python design/serve.py` serves with caching off (the plain `http.server` caused stale files).
 
+## Fonts and restraint (day 2, after a "looks AI-made" critique)
+- **One UI font:** `system-ui`, so each OS shows its own native font (Segoe UI Variable on Windows 11, SF Pro on macOS, the desktop font on Linux). No bundled display face. This is why real browsers look native.
+- **Sentence case, normal spacing.** No uppercase, no tracked labels. Chrome text is 13px, like Chrome and Edge.
+- **Mono only for code-like things:** the `painz@browser` panel, shortcut keys, tracker domains, theme file.
+- **Removed decoration:** jagged section rules, `01 /` index labels, diamond bullets, the `❯` prompt, tab numbers, the wide wordmark.
+- **Kept as identity:** the shattered-disc logo, cut corners (smaller now, 5px), crack loader, shatter-on-Burn, status bar.
+- Fonts checked on Windows 11: Segoe UI Variable, Cascadia Mono and Bahnschrift are all present. Fonts for macOS/Linux are not yet checked.
+
 ## Status
 Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flow checks pass, no console errors. Contrast pass done (day 2). Not yet done: a screen-reader pass (NVDA/Narrator) and 200% zoom check.
 

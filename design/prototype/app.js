@@ -32,7 +32,7 @@ const inkFor = h => contrast(h, '#0a0a0a') >= contrast(h, '#ffffff') ? '#0a0a0a'
 
 /* ---------- settings ---------- */
 const DEF = {
-  theme: 'dark', preset: 'painz', pal: null, accent: '#9b72ff', density: 'comfortable', radius: 8, fs: 14, reduce: false, dys: false,
+  theme: 'dark', preset: 'painz', pal: null, accent: '#9b72ff', density: 'comfortable', radius: 5, fs: 13, reduce: false, dys: false,
   layout: 'vertical', collapsed: false, onion: false, engine: 'DuckDuckGo', fp: 'standard', https: true, gpc: true, safe: true,
   doh: true, dohProv: 'Quad9', webrtc: true, netMode: 'direct', bridge: 'none', burnHist: true, burnCook: true, burnCache: true, burnTabs: true,
   caret: false, strongFocus: true, announce: 'normal', zoom: 100
@@ -42,14 +42,14 @@ try { Object.assign(S, JSON.parse(localStorage.getItem('painz-proto') || '{}'));
 const save = () => { try { localStorage.setItem('painz-proto', JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
 const PRESETS = {
-  painz: { name: 'Fracture', theme: 'dark', accent: '#9b72ff', radius: 8, p1: '#0d0a18', p2: '#9b72ff' },
-  paper: { name: 'Bone', theme: 'light', accent: '#5b2fd0', radius: 8, p1: '#f7f5fb', p2: '#5b2fd0' },
-  mocha: { name: 'Mocha', theme: 'dark', accent: '#cba6f7', radius: 8, p1: '#181825', p2: '#cba6f7', pal: { bg: '#11111b', surface: '#181825', surface2: '#1e1e2e', surface3: '#313244', text: '#cdd6f4', dim: '#a6adc8', line: '#313244', bstrong: '#7f849c' } },
-  gruv: { name: 'Gruvbox', theme: 'dark', accent: '#fe8019', radius: 4, p1: '#282828', p2: '#fe8019', pal: { bg: '#1d2021', surface: '#282828', surface2: '#32302f', surface3: '#3c3836', text: '#ebdbb2', dim: '#bdae93', line: '#504945', bstrong: '#928374', dt: '#ff8f9c' } },
-  nord: { name: 'Nord', theme: 'dark', accent: '#88c0d0', radius: 6, p1: '#2e3440', p2: '#88c0d0', pal: { bg: '#242933', surface: '#2e3440', surface2: '#353c4a', surface3: '#3b4252', text: '#eceff4', dim: '#aeb7c7', line: '#434c5e', bstrong: '#8793ab', dt: '#ff8f9c' } },
-  tokyo: { name: 'Tokyo', theme: 'dark', accent: '#7aa2f7', radius: 8, p1: '#1a1b26', p2: '#7aa2f7', pal: { bg: '#13141c', surface: '#1a1b26', surface2: '#1f2335', surface3: '#2a2e45', text: '#c0caf5', dim: '#9aa5ce', line: '#2f334d', bstrong: '#7982b5' } },
+  painz: { name: 'Fracture', theme: 'dark', accent: '#9b72ff', radius: 5, p1: '#0d0a18', p2: '#9b72ff' },
+  paper: { name: 'Bone', theme: 'light', accent: '#5b2fd0', radius: 5, p1: '#f7f5fb', p2: '#5b2fd0' },
+  mocha: { name: 'Mocha', theme: 'dark', accent: '#cba6f7', radius: 5, p1: '#181825', p2: '#cba6f7', pal: { bg: '#11111b', surface: '#181825', surface2: '#1e1e2e', surface3: '#313244', text: '#cdd6f4', dim: '#a6adc8', line: '#313244', bstrong: '#7f849c' } },
+  gruv: { name: 'Gruvbox', theme: 'dark', accent: '#fe8019', radius: 5, p1: '#282828', p2: '#fe8019', pal: { bg: '#1d2021', surface: '#282828', surface2: '#32302f', surface3: '#3c3836', text: '#ebdbb2', dim: '#bdae93', line: '#504945', bstrong: '#928374', dt: '#ff8f9c' } },
+  nord: { name: 'Nord', theme: 'dark', accent: '#88c0d0', radius: 5, p1: '#2e3440', p2: '#88c0d0', pal: { bg: '#242933', surface: '#2e3440', surface2: '#353c4a', surface3: '#3b4252', text: '#eceff4', dim: '#aeb7c7', line: '#434c5e', bstrong: '#8793ab', dt: '#ff8f9c' } },
+  tokyo: { name: 'Tokyo', theme: 'dark', accent: '#7aa2f7', radius: 5, p1: '#1a1b26', p2: '#7aa2f7', pal: { bg: '#13141c', surface: '#1a1b26', surface2: '#1f2335', surface3: '#2a2e45', text: '#c0caf5', dim: '#9aa5ce', line: '#2f334d', bstrong: '#7982b5' } },
   terminal: { name: 'Terminal', theme: 'dark', accent: '#7dff6a', radius: 0, p1: '#050805', p2: '#7dff6a' },
-  contrast: { name: 'High contrast', theme: 'hc', accent: '#ffe600', radius: 4, p1: '#000000', p2: '#ffe600' }
+  contrast: { name: 'High contrast', theme: 'hc', accent: '#ffe600', radius: 5, p1: '#000000', p2: '#ffe600' }
 };
 const PALK = ['bg', 'surface', 'surface2', 'surface3', 'text', 'dim', 'line', 'bstrong'];
 const surf3 = () => S.pal ? S.pal.surface3 : (resolvedTheme() === 'light' ? '#ded8ec' : '#1f1738');
