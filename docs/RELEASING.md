@@ -54,6 +54,18 @@ Tags are protected by a ruleset once the repository has releases, so deleting on
 4. Publish the pre-release from the GitHub releases page.
 5. Update the version in the README badge and the website, if either names one.
 
+## The beta checklist (what has to exist before the owner publishes)
+
+Nothing here publishes anything. Each item is a CI artifact the owner can look at.
+
+1. A `build` run on the tag with the Linux archive and its `.sha256`, and a `build-windows` run with the Windows archive.
+2. `package-windows.yml` output: the one-file setup and its `.sha256`. `package-linux.yml` output: the AppImage and its `.sha256`.
+3. `installer-test.yml` passed on the setup: install, Doctor, uninstall with "remove everything", and the scan after it. Its report is attached.
+4. `browser-tests.yml` passed on the Linux build, with its report attached. A skipped check is listed as skipped.
+5. `smoke.yml` with `idle_seconds` of 600 and the privacy gate green. Its report is attached.
+6. The notes are made by `python scripts/make-release-notes.py <version> smoke-report.md lifecycle-report.txt`, so they carry only measured facts, and are read against `design/WORDING.md` and `docs/PROOF_MATRIX.md`.
+7. The owner's own keyboard and screen reader pass on Windows (`design/TESTING.md`) is recorded.
+
 ## Pre-release notes template
 
 ```
