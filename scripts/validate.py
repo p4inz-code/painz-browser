@@ -48,6 +48,15 @@ for f in sh:
     if b'\r' in open(p, 'rb').read(): err(f'scripts/{f}: has CRLF line endings')
     if modes and modes.get('scripts/' + f) not in (None, '100755'): err(f'scripts/{f}: not executable in git (run: git update-index --chmod=+x scripts/{f})')
 
+# Painz's own browser modules must at least parse (skipped when node is not installed).
+import shutil
+if shutil.which('node'):
+    for dp, dn, fn in os.walk(os.path.join(ROOT, 'ui')):
+        for f in fn:
+            if f.endswith('.mjs') or f.endswith('.sys.mjs'):
+                r = subprocess.run(['node', '--check', os.path.join(dp, f)], capture_output=True, text=True)
+                if r.returncode: err(f'{os.path.relpath(os.path.join(dp, f), ROOT)}: does not parse: {r.stderr.strip()[:160]}')
+
 # 4. Upstream pin and patch series --------------------------------------------------------------------
 v = read(os.path.join(ROOT, 'upstream/VERSION')).strip() if os.path.exists(os.path.join(ROOT, 'upstream/VERSION')) else ''
 if not re.fullmatch(r'\d+\.\d+(\.\d+)?esr', v): err(f'upstream/VERSION is not a Firefox ESR version: "{v}"')

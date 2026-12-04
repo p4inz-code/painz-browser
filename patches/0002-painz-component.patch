@@ -1,0 +1,18 @@
+# Painz: build our own component (setup engine and command line).
+#
+# What: adds "painz" to the directories built under browser/components. The directory itself is copied in by
+#       scripts/overlay-ui.sh from ui/painz.
+# Why:  setup, repair and uninstall run inside the browser (docs/INSTALLER_PLAN.md), so the code has to ship in it.
+#       One added line, so a Firefox update that reshapes this list shows up here as a clear failure to apply.
+# Applies to: Firefox ESR 153.8.0 (upstream/VERSION).
+
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -52,6 +52,7 @@
+     "originattributes",
+     "pagedata",
+     "passwordmgr",
++    "painz",
+     "permissions",
+     "pictureinpicture",
+     "places",

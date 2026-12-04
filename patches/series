@@ -3,3 +3,4 @@
 # Name patches NNNN-short-description.patch. Keep each one small and single-purpose.
 #
 0001-painz-chrome-stylesheet.patch
+0002-painz-component.patch
