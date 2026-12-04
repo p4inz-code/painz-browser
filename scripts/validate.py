@@ -69,6 +69,17 @@ for dp, dn, fn in os.walk(ROOT):
         bad = [b for b in data if b < 32 and b not in (9, 10, 13)]
         if bad: err(f'{os.path.relpath(p, ROOT)}: contains {len(bad)} control character(s)')
 
+# Workflow files must be valid YAML (a broken one silently loses its trigger). Skipped when PyYAML is not installed.
+try:
+    import yaml
+    wf = os.path.join(ROOT, '.github', 'workflows')
+    for name in sorted(os.listdir(wf)) if os.path.isdir(wf) else []:
+        if name.endswith(('.yml', '.yaml')):
+            try: yaml.safe_load(open(os.path.join(wf, name), encoding='utf-8'))
+            except Exception as e: err(f'.github/workflows/{name}: not valid YAML: {str(e)[:120]}')
+except ImportError:
+    pass
+
 # 4. Upstream pin and patch series --------------------------------------------------------------------
 v = read(os.path.join(ROOT, 'upstream/VERSION')).strip() if os.path.exists(os.path.join(ROOT, 'upstream/VERSION')) else ''
 if not re.fullmatch(r'\d+\.\d+(\.\d+)?esr', v): err(f'upstream/VERSION is not a Firefox ESR version: "{v}"')
