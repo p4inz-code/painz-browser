@@ -1,0 +1,17 @@
+/* Painz settings page (about:preferences). Imported by patches/0004 at the top of preferences.css.
+ * The map of what stays, moves or goes is design/SETTINGS_MAP.md. */
+
+/* Sections that Painz removes: Sync and accounts (none in 1.0), AI features (the GenerativeAI policy), Firefox Labs and
+   experiments, and More from Mozilla. Hidden here so no empty or Mozilla-branded section is reachable from the menu. */
+#category-sync,
+#category-ai-features,
+#category-experimental,
+#category-more-from-mozilla {
+  display: none !important;
+}
+
+/* Painz uses the enterprise policy engine for its own settings. The banner "Your browser is being managed by your
+   organization" would be untrue, so it is hidden. A locked setting is still shown as locked. */
+#policies-container-content {
+  display: none !important;
+}

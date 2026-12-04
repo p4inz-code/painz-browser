@@ -32,6 +32,15 @@ if [ -f "$ROOT/ui/chrome/painz.css" ]; then
   cp "$ROOT/ui/chrome/painz.css" "$SRC/browser/themes/shared/painz.css"
   echo "copied ui/chrome/painz.css -> browser/themes/shared/painz.css"
 fi
+if [ -f "$ROOT/ui/chrome/painz-preferences.css" ]; then
+  cp "$ROOT/ui/chrome/painz-preferences.css" "$SRC/browser/themes/shared/painz-preferences.css"
+fi
+
+# Mozilla's "Kit" fox mascot appears in dialogs and promos. Painz has its own mark, so those files are replaced with it.
+for f in "$SRC"/toolkit/themes/shared/illustrations/kit-*.svg; do
+  [ -f "$f" ] && cp "$ROOT/design/prototype/assets/logo.svg" "$f"
+done
+echo "illustrations: replaced Mozilla's Kit mascot files with the Painz mark"
 
 # Painz icons replace Mozilla's files of the same name. A name that does not exist upstream stops the run, so a Firefox
 # update that renames an icon is caught here and not silently ignored.
