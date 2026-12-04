@@ -66,25 +66,30 @@ jobs:
           Start-Process -FilePath .\mb.exe -ArgumentList '/S' -Wait
           Get-ChildItem C:\mozilla-build | Select-Object -First 20 | ForEach-Object { $_.Name }
 
-      - name: Show how MozillaBuild starts its shell
-        shell: pwsh
-        run: |
-          Get-Content C:\mozilla-build\start-shell.bat | Select-Object -First 80
-          Get-ChildItem C:\mozilla-build\msys2\etc\profile.d -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
-          Get-Content C:\mozilla-build\VERSION
-
       # mach runs inside the MozillaBuild shell. Its path style is /d/painz-work.
       - name: Bootstrap (toolchains)
         shell: cmd
-        run: C:\mozilla-build\start-shell.bat -no-start-hg -c "cd /d/painz-work/src && ./mach --no-interactive bootstrap --application-choice=browser"
+        run: set USE_MINTTY=0 && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach --no-interactive bootstrap --application-choice=browser"
 
       - name: Build
         shell: cmd
-        run: C:\mozilla-build\start-shell.bat -no-start-hg -c "cd /d/painz-work/src && ./mach build 2>&1 | tee /d/painz-work/build.log"
+        run: set USE_MINTTY=0 && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach build 2>&1 | tee /d/painz-work/build.log"
+
+      - name: Check the build produced a browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f /d/painz-work/src/obj/dist/bin/xul.dll || { echo "no xul.dll: the build did not finish"; tail -n 120 /d/painz-work/build.log || true; exit 1; }
 
       - name: Package
         shell: cmd
-        run: C:\mozilla-build\start-shell.bat -no-start-hg -c "cd /d/painz-work/src && ./mach package"
+        run: set USE_MINTTY=0 && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach package"
+
+      - name: Check the package exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls /d/painz-work/src/obj/dist/*.win64.zip
 
       - name: Overlay config and archive
         shell: bash
