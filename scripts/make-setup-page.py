@@ -94,5 +94,7 @@ for f in files:
         jar += "        content/builtin-themes/" + target.ljust(40) + " (content/" + f + ")" + NL
     else:
         jar += "        content/browser/painz/" + f.ljust(40) + " (content/" + f + ")" + NL
-(dest.parent / "jar.mn").write_text(jar, encoding="utf-8", newline=NL)
+import os
+if not os.environ.get("PAINZ_NO_JAR"):
+    (dest.parent / "jar.mn").write_text(jar, encoding="utf-8", newline=NL)
 print(f"setup page written to {dest} ({len(files)} files)")

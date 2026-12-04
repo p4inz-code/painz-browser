@@ -7,7 +7,8 @@ import pathlib, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "design" / "prototype" / "_live"
 out.mkdir(parents=True, exist_ok=True)
-subprocess.run([sys.executable, str(root / "scripts" / "make-setup-page.py"), str(out)], check=True, capture_output=True)
+import os
+subprocess.run([sys.executable, str(root / "scripts" / "make-setup-page.py"), str(out)], check=True, capture_output=True, env={**os.environ, "PAINZ_NO_JAR": "1"})
 
 MOCK = r"""
 const MOCK_LV = {standard:null, strict:'+AllTargets,-CSSPrefersColorScheme', torlevel:'+AllTargets'};
