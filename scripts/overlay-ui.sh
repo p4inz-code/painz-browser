@@ -30,6 +30,17 @@ if [ -f "$ROOT/ui/chrome/painz.css" ]; then
   echo "copied ui/chrome/painz.css -> browser/themes/shared/painz.css"
 fi
 
+# Painz icons replace Mozilla's files of the same name. A name that does not exist upstream stops the run, so a Firefox
+# update that renames an icon is caught here and not silently ignored.
+if [ -d "$ROOT/ui/chrome/icons" ]; then
+  for f in "$ROOT"/ui/chrome/icons/*.svg; do
+    target="$SRC/browser/themes/shared/icons/$(basename "$f")"
+    [ -f "$target" ] || die "icon $(basename "$f") does not exist in Firefox $(tr -d '[:space:]' < "$ROOT/upstream/VERSION")"
+    cp "$f" "$target"
+  done
+  echo "icons: replaced $(ls "$ROOT"/ui/chrome/icons/*.svg | wc -l) Mozilla icons"
+fi
+
 # Branding: start from Mozilla's own "unofficial" template (so every file the build expects exists),
 # then lay our files on top. Names, icons and the about page come from ui/branding/painz.
 if [ -d "$ROOT/ui/branding/painz" ]; then

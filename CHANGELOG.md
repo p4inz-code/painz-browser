@@ -5,6 +5,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Icons, first batch (milestone 2.2). `scripts/make-chrome-icons.py` writes Firefox-named SVGs for back, forward, home, menu, new tab, burn (flame), pin and sync from the prototype's icon set, and the overlay replaces Mozilla's files of the same name, failing if a name no longer exists. The rest stay Mozilla's for now, and none of this has been seen in a running build.
 - The setup engine (milestone 4.3, started early). `ui/painz/` adds a Painz component, registered by `patches/0002-painz-component.patch`: a command line (`--painz-setup install|uninstall|doctor --silent`) and a setup engine that verifies every file against a SHA-256 list, copies beside the destination and swaps, writes a per-user uninstall entry and shortcuts, runs Doctor, and uninstalls from an install record with a look-again receipt. Nothing here has run yet. The setup window is still the prototype.
 - Own app name (decision 49). Both build configs set `--with-app-basename=Painz`, so Painz uses its own profile folder and never opens a Firefox profile. The vendor field still reads Mozilla in the binary, and the effect is unchecked until the next build.
 - Sprint 2 begins (milestone 2.1). `patches/0001-painz-chrome-stylesheet.patch` registers and imports `ui/chrome/painz.css`, which sets Firefox's radius tokens to zero and draws focus rings inside controls. The patch applies cleanly to ESR 153.8.0. How it looks in a running build is not checked yet.
