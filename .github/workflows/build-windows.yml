@@ -69,11 +69,11 @@ jobs:
       # mach runs inside the MozillaBuild shell. Its path style is /d/painz-work.
       - name: Bootstrap (toolchains)
         shell: cmd
-        run: set USE_MINTTY=0 && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach --no-interactive bootstrap --application-choice=browser"
+        run: set "USE_MINTTY=0" && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach --no-interactive bootstrap --application-choice=browser"
 
       - name: Build
         shell: cmd
-        run: set USE_MINTTY=0 && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach build 2>&1 | tee /d/painz-work/build.log"
+        run: set "USE_MINTTY=0" && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach build 2>&1 | tee /d/painz-work/build.log"
 
       - name: Check the build produced a browser
         shell: bash
@@ -83,7 +83,7 @@ jobs:
 
       - name: Package
         shell: cmd
-        run: set USE_MINTTY=0 && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach package"
+        run: set "USE_MINTTY=0" && C:\mozilla-build\start-shell.bat -c "cd /d/painz-work/src && ./mach package"
 
       - name: Check the package exists
         shell: bash
