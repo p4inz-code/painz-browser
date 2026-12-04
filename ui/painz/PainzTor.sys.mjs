@@ -1,0 +1,184 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+// Tor daemon manager and the Tor window (milestones 3.7 to 3.9).
+//
+// The tor program is the Tor Project's own, pinned by version and SHA-256 (upstream/TOR) and placed in "tor/" beside
+// the browser. Painz starts it only when the person asks for a Tor window, keeps its data in the profile, and stops
+// it when the last Tor window closes.
+//
+// A Tor window is a window whose tabs all belong to one container. A proxy filter sends every request from that
+// container through Tor's SOCKS port and lets the proxy resolve host names, so DNS does not leave through the normal
+// network. If Tor is not running, the filter points at a closed port, so the container cannot connect directly: it
+// fails closed, never open.
+//
+// What this does not do: it does not make Painz as anonymous as Tor Browser (design/WORDING.md).
+
+export const TOR_CONTAINER_NAME = "Painz Tor";
+const READY_LINE = /Bootstrapped 100%/;
+const SOCKS_LINE = /Socks listener listening on port (\d+)|Opened Socks listener connection \(ready\) on (?:\[?[0-9a-f.:]+\]?):(\d+)/i;
+
+// Pure: reads Tor's own log and says what it shows. Tested outside the browser.
+export function readTorLog(text) {
+  const port = (text.match(SOCKS_LINE) || []).slice(1).find(Boolean);
+  return { ready: READY_LINE.test(text), socksPort: port ? Number(port) : null };
+}
+
+export function makeTorrc({ dataDir, logFile, geoip, geoip6 }) {
+  return [
+    `DataDirectory ${dataDir}`,
+    "SocksPort auto",
+    "ControlPort 0",
+    "ClientOnly 1",
+    "AvoidDiskWrites 1",
+    `Log notice file ${logFile}`,
+    geoip ? `GeoIPFile ${geoip}` : "",
+    geoip6 ? `GeoIPv6File ${geoip6}` : "",
+  ].filter(Boolean).join("\n") + "\n";
+}
+
+export const PainzTor = {
+  proc: null,
+  socksPort: null,
+  filter: null,
+  containerId: null,
+
+  get running() {
+    return !!this.proc && !!this.socksPort;
+  },
+
+  torPath() {
+    const gre = Services.dirsvc.get("GreD", Ci.nsIFile);
+    const f = gre.clone();
+    f.append("tor");
+    f.append(Services.appinfo.OS === "WINNT" ? "tor.exe" : "tor");
+    return f;
+  },
+
+  // Starts tor and waits until it says it is ready. Returns { ok, socksPort } or { ok: false, error }.
+  async start(timeoutMs = 120000) {
+    if (this.running) {
+      return { ok: true, socksPort: this.socksPort };
+    }
+    const exe = this.torPath();
+    if (!exe.exists()) {
+      return { ok: false, error: "PZ-TOR-01", message: "The tor program is not part of this build." };
+    }
+    const profile = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
+    const dataDir = PathUtils.join(profile, "painz-tor");
+    const logFile = PathUtils.join(dataDir, "tor.log");
+    await IOUtils.makeDirectory(dataDir, { ignoreExisting: true });
+    await IOUtils.remove(logFile, { ignoreAbsent: true });
+    const base = exe.parent.parent.path;
+    const geoip = PathUtils.join(base, "tor", "data", "geoip");
+    const geoip6 = PathUtils.join(base, "tor", "data", "geoip6");
+    const torrc = PathUtils.join(dataDir, "torrc");
+    await IOUtils.writeUTF8(torrc, makeTorrc({
+      dataDir,
+      logFile,
+      geoip: (await IOUtils.exists(geoip)) ? geoip : "",
+      geoip6: (await IOUtils.exists(geoip6)) ? geoip6 : "",
+    }));
+    const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+    proc.init(exe);
+    proc.runwAsync(["-f", torrc], 2);
+    this.proc = proc;
+
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeoutMs) {
+      await new Promise(r => setTimeout(r, 750));
+      if (!proc.isRunning) {
+        this.proc = null;
+        return { ok: false, error: "PZ-TOR-02", message: "tor stopped while starting." };
+      }
+      let text = "";
+      try {
+        text = await IOUtils.readUTF8(logFile);
+      } catch (e) {}
+      const st = readTorLog(text);
+      if (st.socksPort) {
+        this.socksPort = st.socksPort;
+      }
+      if (st.ready && this.socksPort) {
+        this.installFilter();
+        return { ok: true, socksPort: this.socksPort };
+      }
+    }
+    this.stop();
+    return { ok: false, error: "PZ-TOR-03", message: "tor did not finish starting in time." };
+  },
+
+  stop() {
+    try {
+      this.proc?.kill();
+    } catch (e) {}
+    this.proc = null;
+    this.socksPort = null;
+  },
+
+  // The Tor container: created once, found again by name.
+  ensureContainer() {
+    const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
+    let id = ContextualIdentityService.getPublicIdentities().find(i => i.name === TOR_CONTAINER_NAME);
+    if (!id) {
+      id = ContextualIdentityService.create(TOR_CONTAINER_NAME, "fence", "purple");
+    }
+    this.containerId = id.userContextId;
+    return this.containerId;
+  },
+
+  // Fail closed: a request from the Tor container is either sent through Tor or sent to a closed port.
+  installFilter() {
+    if (this.filter) {
+      return;
+    }
+    const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(Ci.nsIProtocolProxyService);
+    const self = this;
+    this.filter = {
+      applyFilter(channel, defaultProxyInfo, callback) {
+        let uc = null;
+        try {
+          uc = channel.loadInfo.originAttributes.userContextId;
+        } catch (e) {}
+        if (self.containerId === null || uc !== self.containerId) {
+          callback.onProxyFilterResult(defaultProxyInfo);
+          return;
+        }
+        const port = self.socksPort || 1;
+        const info = pps.newProxyInfo(
+          "socks", "127.0.0.1", port, "", "painz-tor",
+          Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST, 0xffffffff, null
+        );
+        callback.onProxyFilterResult(info);
+      },
+    };
+    pps.registerChannelFilter(this.filter, 0);
+  },
+
+  // Opens a Tor window: starts tor if needed, then a new window whose first tab is in the Tor container.
+  async openWindow(parentWindow, url = "about:blank") {
+    const id = this.ensureContainer();
+    this.installFilter(); // installed before tor is ready on purpose, so nothing can connect directly meanwhile
+    const started = await this.start();
+    if (!started.ok) {
+      return started;
+    }
+    const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
+    const win = BrowserWindowTracker.openWindow({ openerWindow: parentWindow, args: null });
+    await new Promise(r => win.addEventListener("load", r, { once: true }));
+    await win.delayedStartupPromise;
+    const tab = win.gBrowser.addTab(url, {
+      userContextId: id,
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    });
+    win.gBrowser.selectedTab = tab;
+    win.addEventListener("unload", () => {
+      const left = BrowserWindowTracker.orderedWindows.some(w => w !== win && w.gBrowser.tabs.some(t => t.userContextId === id));
+      if (!left) {
+        this.stop();
+      }
+    });
+    return { ok: true, socksPort: started.socksPort };
+  },
+};

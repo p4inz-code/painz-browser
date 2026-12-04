@@ -1,6 +1,7 @@
 // Unit tests for the parts of ui/painz that do not need the browser. Run: node scripts/test-painz.mjs
 import assert from "node:assert/strict";
 import { levelOf, withLevel, parseList, LEVELS } from "../ui/painz/PainzShield.sys.mjs";
+import { readTorLog, makeTorrc } from "../ui/painz/PainzTor.sys.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -32,5 +33,14 @@ t("bad input throws", () => {
 t("broken JSON reads as an empty list", () => assert.deepEqual(parseList("{nope"), []));
 t("strict keeps the accessibility settings", () => {
   for (const k of ["CSSPrefersColorScheme", "CSSPrefersReducedMotion", "CSSPrefersContrast"]) assert.ok(LEVELS.strict.includes("-" + k));
+});
+t("tor log: not ready yet", () => assert.deepEqual(readTorLog("Bootstrapped 10% (conn)"), { ready: false, socksPort: null }));
+t("tor log: ready with a port", () => {
+  const r = readTorLog("Opened Socks listener connection (ready) on 127.0.0.1:41253\nBootstrapped 100% (done): Done");
+  assert.deepEqual(r, { ready: true, socksPort: 41253 });
+});
+t("torrc is client-only and logs to the file", () => {
+  const rc = makeTorrc({ dataDir: "/d", logFile: "/d/tor.log" });
+  assert.ok(rc.includes("ClientOnly 1") && rc.includes("SocksPort auto") && rc.includes("Log notice file /d/tor.log") && !rc.includes("GeoIPFile"));
 });
 console.log(`${n} tests passed`);

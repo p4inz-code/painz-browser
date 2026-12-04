@@ -25,6 +25,30 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not add the Burn button:", ex);
     }
+    try {
+      if (Services.prefs.getBoolPref("painz.tor.enabled", false)) {
+        this.addTor();
+      }
+    } catch (ex) {
+      console.error("Painz could not add the Tor window button:", ex);
+    }
+  }
+
+  // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
+  addTor() {
+    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { PainzTor } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
+    CustomizableUI.createWidget({
+      id: "painz-tor-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "Tor window",
+      tooltiptext: "Open a Tor window",
+      localized: false,
+      onCommand(event) {
+        PainzTor.openWindow(event.target.ownerGlobal);
+      },
+    });
   }
 
   // The Burn button in the toolbar and Alt+B in every browser window (milestone 3.2).

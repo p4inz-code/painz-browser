@@ -13,6 +13,7 @@ EXTRA_JS_MODULES.painz += [
     "PainzSetup.sys.mjs",
     "PainzShield.sys.mjs",
     "PainzStartup.sys.mjs",
+    "PainzTor.sys.mjs",
     "PainzThemes.sys.mjs",
 ]
 

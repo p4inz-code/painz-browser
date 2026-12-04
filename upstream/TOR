@@ -1,0 +1,8 @@
+# The Tor daemon, bundled into every Painz build (milestone 3.7). The Tor Project's own "expert bundle" from Tor Browser 16.0.3.
+# Pinned by version and SHA-256. The checksums below match the Tor Project's published sha256sums-signed-build.txt for 16.0.3
+# (checked on 2026-12-04). To update: change the version and both hashes together, compare them with the signed list, run CI.
+VERSION=16.0.3
+URL_linux_x86_64=https://dist.torproject.org/torbrowser/16.0.3/tor-expert-bundle-linux-x86_64-16.0.3.tar.gz
+SHA256_linux_x86_64=a3fae0d3c263b81ba09e3446bd2af92bc9f8f6edf5bd8f16ab666c6140dc29f7
+URL_windows_x86_64=https://dist.torproject.org/torbrowser/16.0.3/tor-expert-bundle-windows-x86_64-16.0.3.tar.gz
+SHA256_windows_x86_64=b70cabe2b93b5b1fd144466e42afaabe7a1a470228912657b3b5776e9cb7a9f1

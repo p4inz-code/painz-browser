@@ -6,7 +6,8 @@ import re, sys, pathlib
 src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "work/src")
 cfg = pathlib.Path(__file__).resolve().parent.parent / "config" / "painz.cfg"
 names = re.findall(r'(?:lockPref|defaultPref|pref)\("([^"]+)"', cfg.read_text(encoding="utf-8"))
-want = set(names)
+# Painz's own prefs start with "painz." and are not in Firefox's source.
+want = set(n for n in names if not n.startswith("painz."))
 found = set()
 exts = {".js", ".mjs", ".jsm", ".yaml", ".cpp", ".h", ".json", ".sys.mjs"}
 for d in ("modules/libpref", "browser/app", "browser/components", "toolkit", "netwerk", "dom", "security", "extensions"):
