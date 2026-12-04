@@ -86,7 +86,7 @@ jobs:
             grep -E 'connect\(' strace.log | grep -vE '127\.0\.0\.1|::1|AF_UNIX|AF_NETLINK' | head -50 || true
             echo
             echo "## Host names looked up"
-            cat moz.log* 2>/dev/null | grep -oE 'https?://[A-Za-z0-9.-]+[^ "]{0,60}' | sed -E 's#(https?://[^/]+).*##' | sort | uniq -c | sort -rn | head -60 || true
+            cat moz.log* 2>/dev/null | grep -oE 'https?://[A-Za-z0-9.-]+[^ "]{0,60}' | sed -E 's#(https?://[^/]+).*#\1#' | sort | uniq -c | sort -rn | head -60 || true
           } >> report.md
           cat report.md
 
