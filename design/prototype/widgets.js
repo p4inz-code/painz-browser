@@ -92,7 +92,7 @@ function setVal(k, v, final) {
   if (k.startsWith('c.')) {
     const hsl = hexHsl(S.accent); hsl['hsl'.indexOf(k[2])] = v; S.accent = hslHex(...hsl); S.preset = ''; if (S.theme === 'hc') S.theme = 'dark'; save(); apply(); afterTheme(); return;
   }
-  S[k] = v; if (['theme', 'accent', 'radius', 'fs'].includes(k)) S.preset = '';
+  S[k] = v; if (['theme', 'accent', 'radius', 'fs'].includes(k)) S.preset = ''; if (k === 'theme') S.pal = null;
   save(); apply(); afterTheme();
   if (final) {
     if (k === 'onion') { if (!v && wins.tor) { delete wins.tor; cur = 'normal'; } toast(v ? 'Onion & Tor features on' : 'Onion & Tor features off'); }

@@ -51,8 +51,16 @@ Still open (decide in review):
 - **Motion:** a crack draws under the toolbar when a page loads, new tabs cut in from the side, pages reveal on a diagonal, and Burn shatters the logo into eight shards. Everything stops with "Reduce motion" or the system setting.
 - **Tor identity:** cyan (the brand colour is violet), so a Tor window is unmistakable.
 
+## Arch-style polish (2026-12-04, day 2)
+- **Status bar** at the bottom, like polybar: numbered workspace tags (1 2 3), page title, then `fp` / `net` / `trk` / clock segments.
+- **Fastfetch-style start panel** (`painz@browser`) with a palette strip, replacing the plain stat cards.
+- **Terminal touches:** `❯` prompt in the address bar, numbered tabs, mono labels.
+- **Palettes** in the Catppuccin Mocha, Gruvbox, Nord and Tokyo Night families, plus Fracture, Bone, Terminal and High contrast. Every palette is checked: text 4.5:1, control borders 3:1.
+- **Contrast pass done:** found and fixed light-theme failures (accent text, red/amber/green status text, Tor cyan). All presets pass.
+- **Dev server:** `python design/serve.py` serves with caching off (the plain `http.server` caused stale files).
+
 ## Status
-Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flow checks pass, no console errors. Not yet done: a screen-reader pass, a contrast pass on the new palette in all themes, and a visual pass on every settings page. Pick up there.
+Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flow checks pass, no console errors. Contrast pass done (day 2). Not yet done: a screen-reader pass (NVDA/Narrator) and 200% zoom check.
 
 ## Review gate: "prototype passed"
 Tick all of these before any building starts:

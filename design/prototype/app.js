@@ -32,7 +32,7 @@ const inkFor = h => contrast(h, '#0a0a0a') >= contrast(h, '#ffffff') ? '#0a0a0a'
 
 /* ---------- settings ---------- */
 const DEF = {
-  theme: 'dark', preset: 'painz', accent: '#9b72ff', density: 'comfortable', radius: 8, fs: 14, reduce: false, dys: false,
+  theme: 'dark', preset: 'painz', pal: null, accent: '#9b72ff', density: 'comfortable', radius: 8, fs: 14, reduce: false, dys: false,
   layout: 'vertical', collapsed: false, onion: false, engine: 'DuckDuckGo', fp: 'standard', https: true, gpc: true, safe: true,
   doh: true, dohProv: 'Quad9', webrtc: true, netMode: 'direct', bridge: 'none', burnHist: true, burnCook: true, burnCache: true, burnTabs: true,
   caret: false, strongFocus: true, announce: 'normal', zoom: 100
@@ -44,10 +44,15 @@ const save = () => { try { localStorage.setItem('painz-proto', JSON.stringify(S)
 const PRESETS = {
   painz: { name: 'Fracture', theme: 'dark', accent: '#9b72ff', radius: 8, p1: '#0d0a18', p2: '#9b72ff' },
   paper: { name: 'Bone', theme: 'light', accent: '#5b2fd0', radius: 8, p1: '#f7f5fb', p2: '#5b2fd0' },
-  midnight: { name: 'Deep blue', theme: 'dark', accent: '#6ea8ff', radius: 12, p1: '#080d1c', p2: '#6ea8ff' },
+  mocha: { name: 'Mocha', theme: 'dark', accent: '#cba6f7', radius: 8, p1: '#181825', p2: '#cba6f7', pal: { bg: '#11111b', surface: '#181825', surface2: '#1e1e2e', surface3: '#313244', text: '#cdd6f4', dim: '#a6adc8', line: '#313244', bstrong: '#7f849c' } },
+  gruv: { name: 'Gruvbox', theme: 'dark', accent: '#fe8019', radius: 4, p1: '#282828', p2: '#fe8019', pal: { bg: '#1d2021', surface: '#282828', surface2: '#32302f', surface3: '#3c3836', text: '#ebdbb2', dim: '#bdae93', line: '#504945', bstrong: '#928374', dt: '#ff8f9c' } },
+  nord: { name: 'Nord', theme: 'dark', accent: '#88c0d0', radius: 6, p1: '#2e3440', p2: '#88c0d0', pal: { bg: '#242933', surface: '#2e3440', surface2: '#353c4a', surface3: '#3b4252', text: '#eceff4', dim: '#aeb7c7', line: '#434c5e', bstrong: '#8793ab', dt: '#ff8f9c' } },
+  tokyo: { name: 'Tokyo', theme: 'dark', accent: '#7aa2f7', radius: 8, p1: '#1a1b26', p2: '#7aa2f7', pal: { bg: '#13141c', surface: '#1a1b26', surface2: '#1f2335', surface3: '#2a2e45', text: '#c0caf5', dim: '#9aa5ce', line: '#2f334d', bstrong: '#7982b5' } },
   terminal: { name: 'Terminal', theme: 'dark', accent: '#7dff6a', radius: 0, p1: '#050805', p2: '#7dff6a' },
   contrast: { name: 'High contrast', theme: 'hc', accent: '#ffe600', radius: 4, p1: '#000000', p2: '#ffe600' }
 };
+const PALK = ['bg', 'surface', 'surface2', 'surface3', 'text', 'dim', 'line', 'bstrong'];
+const surf3 = () => S.pal ? S.pal.surface3 : (resolvedTheme() === 'light' ? '#ded8ec' : '#1f1738');
 const SWATCHES = ['#9b72ff', '#6ea8ff', '#ff7ac6', '#ffc857', '#7dff6a', '#ff6b81', '#5b2fd0', '#4de1ff'];
 const ENG = ['DuckDuckGo', 'Google', 'Bing', 'Brave Search', 'Startpage', 'Ecosia', 'Qwant', 'Wikipedia', 'SearXNG (your instance)'];
 const ONIONENG = ['DuckDuckGo Onion', 'Ahmia', 'Torch'];
@@ -58,9 +63,11 @@ function apply() {
   r.dataset.theme = th; r.dataset.density = S.density; r.dataset.font = S.dys ? 'dys' : '';
   r.style.setProperty('--cut', S.radius + 'px'); r.style.setProperty('--fs', S.fs + 'px');
   r.classList.toggle('reduce', S.reduce);
+  if (S.pal && S.pal.dt && th !== 'hc') r.style.setProperty('--danger-text', S.pal.dt); else r.style.removeProperty('--danger-text');
+  PALK.forEach(k => S.pal && th !== 'hc' ? r.style.setProperty('--' + k, S.pal[k]) : r.style.removeProperty('--' + k));
   if (th === 'hc') ['--accent', '--accent-ink', '--accent-text'].forEach(v => r.style.removeProperty(v));
   else {
-    const surf = th === 'light' ? '#f7f5fb' : '#0d0a18';
+    const surf = surf3();
     r.style.setProperty('--accent', S.accent); r.style.setProperty('--accent-ink', inkFor(S.accent));
     r.style.setProperty('--accent-text', ensure(S.accent, surf, 4.5));
   }
@@ -150,7 +157,7 @@ function tabHTML(t, w, opts = {}) {
   const sel = (w.active === t.id && !(w.split && w.pane === 'R')) || (w.split === t.id && w.pane === 'R');
   const insplit = w.split && (w.split === t.id || w.active === t.id);
   return `<div class="tab ${t.pinned ? 'pinned' : ''} ${insplit ? 'insplit' : ''} ${t.fresh ? 'fresh' : ''}" role="tab" data-id="${t.id}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" style="--c:${ws.color}" data-tip="${esc(t.title)}${t.pinned ? ' (pinned)' : ''}" aria-label="${esc(t.title)}${t.pinned ? ', pinned' : ''}">
-    ${favHTML(t)}${t.pinned && !opts.h ? '' : `<span class="t">${esc(t.title)}</span><button class="x" tabindex="-1" data-action="closetab" data-id="${t.id}" aria-label="Close tab ${esc(t.title)}">${ico('x', 'sm')}</button>`}</div>`;
+    ${opts.n && !t.pinned ? `<span class="ix" aria-hidden="true">${opts.n}</span>` : ''}${favHTML(t)}${t.pinned && !opts.h ? '' : `<span class="t">${esc(t.title)}</span><button class="x" tabindex="-1" data-action="closetab" data-id="${t.id}" aria-label="Close tab ${esc(t.title)}">${ico('x', 'sm')}</button>`}</div>`;
 }
 function renderTitlebar() {
   const w = W(), hz = S.layout === 'horizontal', ws = curWs(w);
@@ -174,10 +181,10 @@ function renderToolbar() {
     <div id="omni">
       <button class="chip ${mode === 'tor' ? 'torchip' : ''}" data-pop="conn" data-action="conn-pop" aria-haspopup="dialog" aria-label="Connection: ${{ tor: 'through Tor', proxy: 'through a proxy', direct: 'direct' }[mode]}">${ico(mode === 'tor' ? 'onion' : mode === 'proxy' ? 'net' : 'globe', 'sm')}<span class="lbl">${{ tor: 'Tor', proxy: 'Proxy', direct: 'Direct' }[mode]}</span></button>
       <button class="chip ${secure[0] === 'warn' ? 'warn' : ''}" data-pop="site" data-action="shield-pop" aria-haspopup="dialog" aria-label="Site information: ${secure[1]}">${ico(secure[0] === 'painz' ? 'info' : 'lock', 'sm')}<span class="lbl">${secure[1]}</span></button>
-      <input id="omnibox" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and search bar" placeholder="Search with ${esc(S.engine)} or enter address" value="${esc(dispURL(t))}">
+      <span class="ps1" aria-hidden="true">❯</span><input id="omnibox" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and search bar" placeholder="Search with ${esc(S.engine)} or enter address" value="${esc(dispURL(t))}">
       <div id="sug" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
     </div>
-    <button class="tb" data-pop="shield" data-action="shield-pop" aria-haspopup="dialog" aria-label="Protection panel, ${t.blocked} trackers blocked on this page" style="color:${on ? 'var(--accent-text)' : 'var(--warn)'}">${ico('shield')}${t.blocked ? `<span class="badge" aria-hidden="true">${t.blocked}</span>` : ''}</button>
+    <button class="tb" data-pop="shield" data-action="shield-pop" aria-haspopup="dialog" aria-label="Protection panel, ${t.blocked} trackers blocked on this page" style="color:${on ? 'var(--accent-text)' : 'var(--warn-text)'}">${ico('shield')}${t.blocked ? `<span class="badge" aria-hidden="true">${t.blocked}</span>` : ''}</button>
     <button class="tb" data-action="split" aria-pressed="${!!w.split}" aria-label="Split view" data-tip="Split view (Alt+S)">${ico('split')}</button>
     <button class="tb" data-pop="ext" data-action="ext-pop" aria-haspopup="menu" aria-label="Extensions">${ico('box')}</button>
     <button class="tb burn" data-action="burn" aria-label="Burn: erase everything" data-tip="Burn (Alt+B)">${ico('flame')}</button>
@@ -194,7 +201,7 @@ function renderSidebar() {
     <button class="newtab" data-action="newtab" aria-label="New tab">${ico('plus')}<span>New tab</span></button>
     <div class="tablist" role="tablist" aria-label="Tabs in ${esc(ws.name)}" aria-orientation="vertical">
       ${pins.length ? `<div class="pins" role="presentation">${pins.map(t => tabHTML(t, w)).join('')}</div>` : ''}
-      ${rest.map(t => tabHTML(t, w)).join('')}
+      ${rest.map((t, i) => tabHTML(t, w, { n: i + 1 })).join('')}
     </div>
     <div class="sb-foot">
       ${w.kind === 'tor' ? '' : WSL.map(x => `<button class="tb" data-action="setws" data-id="${x.id}" aria-label="Switch to workspace ${esc(x.name)}" aria-pressed="${x.id === w.ws}" style="width:28px;height:28px"><span class="dot" style="--c:${x.color}"></span></button>`).join('')}
@@ -209,7 +216,13 @@ function renderTabs() {
   if (id) { const n = $(`.tab[data-id="${id}"]`); if (n) n.focus(); }
   setTimeout(() => Object.values(wins).forEach(w => w.tabs.forEach(t => t.fresh = false)), 450);
 }
-function renderAll() { apply(); renderTabs(); renderToolbar(); renderViewport(); }
+function renderBar() {
+  const w = W(), t = ft(), i = info(t.url), tor = w.kind === 'tor';
+  const tier = i.internal ? S.fp : tierFor(w, i.host), mode = tor ? 'tor' : (curWs(w).proxy !== 'direct' || S.netMode === 'proxy' ? 'proxy' : 'direct');
+  $('#protobar').innerHTML = `<div class="tags" role="group" aria-label="Workspaces">${wsList(w).map((x, n) => `<button class="tag" data-action="setws" data-id="${x.id}" aria-pressed="${x.id === w.ws}" aria-label="Workspace ${esc(x.name)}" ${tor ? 'disabled' : ''}>${tor ? 'tor' : n + 1}</button>`).join('')}</div><span class="sbtitle">${esc(t.title)}</span><span class="sp"></span><span class="seg-s">fp ${tier}</span><span class="seg-s">net ${mode}</span><span class="seg-s">trk ${t.blocked}</span><span class="seg-s">${new Date().toTimeString().slice(0, 5)}</span><button class="seg-s keys" data-action="help">? keys</button><span class="seg-s proto">prototype</span>`;
+}
+setInterval(() => { if ($('#protobar')) renderBar(); }, 30000);
+function renderAll() { apply(); renderTabs(); renderToolbar(); renderViewport(); renderBar(); }
 
 /* ---------- pages ---------- */
 function pageHTML(w, t) {
@@ -249,7 +262,14 @@ function startPage(w) {
   return `<div class="start"><div class="logo big">${logoSVG(true)}</div><h1>${tor ? 'Tor window' : 'Painz'}</h1><p class="sub">${tor ? 'Nothing here is saved. Your traffic goes through three Tor relays.' : 'Private by default. Nothing on this page comes from the internet.'}</p>
     <form class="sbox" data-form="search" role="search">${ico('search')}<input name="q" aria-label="Search the web" placeholder="Search with ${esc(S.engine)}" autocomplete="off">${ddBtn('startEng', engs, S.engine, v => { S.engine = v; save(); renderToolbar(); renderViewport(); }, 'Search engine')}<button class="btn primary" type="submit">Search</button></form>
     <div class="tiles">${tiles.map(x => `<a class="tile" href="#" data-nav="${x[0].endsWith('.onion') ? 'http://' : 'https://'}${x[0]}/"><span class="fav" style="--fc:${x[3]}">${x[2]}</span><span>${x[1]}</span></a>`).join('')}<a class="tile" href="#" data-nav="painz://settings"><span class="fav" style="--fc:var(--accent);color:var(--accent-ink)">&#9881;</span><span>Settings</span></a></div>
-    ${tor ? '' : `<div class="stats" aria-label="Privacy summary"><div class="stat"><b>${stats.blocked.toLocaleString()}</b><span>trackers blocked this week</span></div><div class="stat"><b>${stats.sites}</b><span>sites protected</span></div><div class="stat"><b>0</b><span>telemetry requests, ever</span></div></div>`}</div>`;
+    ${fetchBlock(w)}</div>`;
+}
+function fetchBlock(w) {
+  const tor = w.kind === 'tor', net = curWs(w).proxy !== 'direct' || S.netMode === 'proxy' ? 'proxy' : 'direct';
+  const rows = tor ? [['mode', 'tor · 3 relays'], ['saved', 'nothing'], ['storage', 'none, ever'], ['telemetry', '0 sent']]
+    : [['engine', 'gecko · esr 153.8'], ['base', 'firefox esr, forked'], ['net', net], ['trackers', stats.blocked.toLocaleString() + ' blocked'], ['telemetry', '0 sent, ever'], ['theme', (PRESETS[S.preset] || { name: 'custom' }).name.toLowerCase()], ['tabs', w.tabs.length + ' · ' + curWs(w).name.toLowerCase()]];
+  const pal = ['--accent-text', '--danger-text', '--warn-text', '--ok-text', '--tor', '--text', '--dim', '--bstrong'];
+  return `<div class="fetch edge" role="group" aria-label="Browser summary"><div class="logo">${logoSVG()}</div><div><div class="hd">painz@${tor ? 'tor' : 'browser'}</div><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class="pal" aria-hidden="true">${pal.map(c => `<i style="--c:var(${c})"></i>`).join('')}</div></div></div>`;
 }
 function searchPage(w, q) {
   const onionOK = w.kind === 'tor' && S.onion, items = [['daily-planet.example', 'Council approves 40 km of bike lanes', 'Daily Planet'], ['wiki.example', 'Bicycle: Open Wiki', 'Open Wiki'], ['shop.example', 'Bike locks and lights', 'Corner Shop'], ['bank.example', 'Northstar Bank: sign in', 'Northstar']];
@@ -282,7 +302,7 @@ const rngRow = (k, l, d, min, max, step, unit) => `<div class="setrow"><div clas
 
 function ratiosHTML() {
   const th = resolvedTheme(); if (th === 'hc') return '<span class="ratio ok">High contrast: colours are fixed to meet AAA</span>';
-  const surf = th === 'light' ? '#f7f5fb' : '#0d0a18', ink = inkFor(S.accent), a = contrast(S.accent, ink), b = contrast(ensure(S.accent, surf, 4.5), surf), c = contrast(S.accent, surf);
+  const surf = surf3(), ink = inkFor(S.accent), a = contrast(S.accent, ink), b = contrast(ensure(S.accent, surf, 4.5), surf), c = contrast(S.accent, surf);
   const r = (n, v, min) => `<span class="ratio ${v >= min ? 'ok' : 'bad'}">${v >= min ? '&#10003;' : '&#9888;'} ${n} ${v.toFixed(1)}:1</span>`;
   return `${r('Button text', a, 4.5)} ${r('Accent text (auto-adjusted)', b, 4.5)} ${r('Accent shape vs background', c, 3)}`;
 }
@@ -477,7 +497,7 @@ function actions() {
   return A;
 }
 const newTabAt = u => { const t = ft(); if (info(t.url).host === 'settings' || info(t.url).host === 'start') navigate(u); else newTab(u); };
-function setTheme(t) { S.theme = t; S.preset = t === 'hc' ? 'contrast' : S.preset; save(); renderAll(); }
+function setTheme(t) { S.theme = t; S.pal = null; S.preset = t === 'hc' ? 'contrast' : S.preset; save(); renderAll(); }
 function paletteDialog() {
   let idx = 0; const list = actions();
   openModal(`<div class="palette"><h2 class="sr-only">Command palette</h2><div class="field edge"><input role="combobox" aria-expanded="true" aria-controls="pl" placeholder="Type a command…" aria-label="Command" data-autofocus></div><ul id="pl" role="listbox"></ul></div>`);
@@ -514,7 +534,7 @@ const A = {
   newws: () => { const cols = ['#f472b6', '#7dff6a', '#fb7185', '#a78bfa']; const n = WSL.length + 1; WSL.push({ id: 'w' + Date.now(), name: 'Workspace ' + n, color: cols[n % cols.length], proxy: 'direct' }); closePop(false); renderAll(); toast('Workspace added'); },
   delws: el => { const id = el.dataset.id; WSL = WSL.filter(x => x.id !== id); wins.normal.tabs = wins.normal.tabs.filter(t => t.ws !== id); if (wins.normal.ws === id) setWs(WSL[0].id); renderAll(); },
   delproxy: el => { proxies = proxies.filter(p => p.name !== el.dataset.name); renderAll(); },
-  preset: el => { const p = PRESETS[el.dataset.id]; Object.assign(S, { preset: el.dataset.id, theme: p.theme, accent: p.accent, radius: p.radius }); save(); renderAll(); },
+  preset: el => { const p = PRESETS[el.dataset.id]; Object.assign(S, { preset: el.dataset.id, theme: p.theme, accent: p.accent, radius: p.radius, pal: p.pal || null }); save(); renderAll(); },
   accent: el => { S.accent = el.dataset.c; S.preset = ''; if (S.theme === 'hc') S.theme = 'dark'; save(); renderAll(); },
   copytheme: () => { const t = $('#themejson'); try { navigator.clipboard.writeText(t.textContent); } catch (e) { /* fine */ } toast('Theme copied'); }
 };
