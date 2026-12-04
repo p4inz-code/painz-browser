@@ -17,6 +17,10 @@ on:
         description: 'Copy the current config/ from this branch over the build before the run'
         default: 'true'
         type: string
+      chrome_css:
+        description: 'Load ui/chrome/painz.css as userChrome.css in the screenshot profiles, to see styling without a rebuild'
+        default: 'true'
+        type: string
       idle_seconds:
         description: 'Seconds to leave the browser idle'
         default: '120'
@@ -98,13 +102,18 @@ jobs:
           i=0
           for url in about:blank about:preferences about:support; do
             i=$((i+1))
-            rm -rf "profile-shot-$i"; mkdir "profile-shot-$i"
+            rm -rf "profile-shot-$i"; mkdir -p "profile-shot-$i/chrome"
+            if [ "${{ inputs.chrome_css }}" = "true" ]; then
+              cp ui/chrome/painz.css "profile-shot-$i/chrome/userChrome.css"
+              echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' > "profile-shot-$i/user.js"
+            fi
             "$APP/firefox" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &
             pid=$!
             sleep 30
             import -display :99 -window root "shots/shot-$i.png" || true
             kill $pid 2>/dev/null || true
-            sleep 3
+            pkill -9 -f "$APP/firefox" 2>/dev/null || true
+            sleep 5
           done
           ls -la shots
 
