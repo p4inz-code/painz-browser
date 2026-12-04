@@ -82,6 +82,20 @@ Nothing else starts until these answer. Each has a clear pass/fail and a day bud
 
 If S1 or S7 fail, the CI strategy changes (section 7) before anything else is built.
 
+### Spike results so far (2026-12-04, checked against the real ESR 153.8 source)
+
+| Spike | Result |
+|---|---|
+| S2 overlay | **Works.** `scripts/overlay-ui.sh` copies Mozilla's `unofficial` branding template plus `ui/branding/painz` into the tree; names, icons and installer text all say Painz. Tested locally on the real source. |
+| S3 per-container proxy | **Promising.** The proxy API schema has `cookieStoreId` (`proxy.json`), so per-container routing is supported. A working end-to-end test still has to run on a built browser. |
+| S4 per-site fingerprint override | **Confirmed.** `privacy.fingerprintingProtection.overrides` is read in `nsRFPService.cpp`. **New finding:** `privacy.fingerprintingProtection.remoteOverrides.enabled` makes Firefox download overrides from Mozilla; it is now locked off in `painz.cfg`. |
+| S5 Burn | **Service exists.** `toolkit/components/cleardata/ClearDataService.sys.mjs` is present. The "nothing left on disk" test still has to run on a build. |
+| S6 vertical tabs, split view | **Both are built in.** `sidebar.verticalTabs` and `browser.tabs.splitView.enabled` exist. M2 shrinks: these become restyling, not building. |
+| Config check | 48 of 50 prefs exist. `extensions.pocket.enabled` and `network.predictor.enabled` are gone from ESR 153 and were removed. All 12 policies in `policies.json` exist in the schema. |
+| Start page | `AboutNewTab.newTabURL` has a setter, so our own start page can replace the new tab as planned. Newtab code now lives in `browser/extensions/newtab`. |
+| Updates | The unofficial template would call Mozilla's update servers. `DisableAppUpdate` is set so the pre-release never contacts Mozilla; our own feed comes in M4. |
+| S1 first CI build | In progress (run 47309015769). Checkout, patches, disk freeing, sccache and bootstrap all passed. The compile is running. |
+
 ## 5. Milestones, estimates and "done"
 
 Solo, full-time. Weeks are working weeks.

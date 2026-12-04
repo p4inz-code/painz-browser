@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Copies Painz's own files (ui/) into the unpacked Firefox source, BEFORE building.
+#   ui/painz/            ->  <src>/browser/components/painz/
+#   ui/branding/painz/   ->  <src>/browser/branding/painz/
+# New files only: Mozilla's own files are changed through patches/ (see patches/README.md).
+# Usage: scripts/overlay-ui.sh   (uses $PAINZ_WORK, default ./work, like the other scripts)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORK="${PAINZ_WORK:-$ROOT/work}"
+SRC="$WORK/src"
+
+die() { echo "error: $*" >&2; exit 1; }
+[ -f "$SRC/mach" ] || die "no Firefox source at $SRC. Run scripts/fetch-source.sh first."
+
+copy_dir() { # <from> <to>
+  local from="$1" to="$2"
+  [ -d "$from" ] || { echo "skip: $from does not exist"; return 0; }
+  rm -rf "$to"
+  mkdir -p "$to"
+  cp -R "$from"/. "$to"/
+  echo "copied ${from#$ROOT/} -> ${to#$SRC/}  ($(find "$to" -type f | wc -l) files)"
+}
+
+copy_dir "$ROOT/ui/painz"          "$SRC/browser/components/painz"
+
+# Branding: start from Mozilla's own "unofficial" template (so every file the build expects exists),
+# then lay our files on top. Names, icons and the about page come from ui/branding/painz.
+if [ -d "$ROOT/ui/branding/painz" ]; then
+  [ -d "$SRC/browser/branding/unofficial" ] || die "template browser/branding/unofficial is missing"
+  rm -rf "$SRC/browser/branding/painz"
+  cp -R "$SRC/browser/branding/unofficial" "$SRC/browser/branding/painz"
+  cp -R "$ROOT/ui/branding/painz"/. "$SRC/browser/branding/painz"/
+  echo "branding: template + $(find "$ROOT/ui/branding/painz" -type f | wc -l) Painz files -> browser/branding/painz"
+  # The product names must not say Nightly or Mozilla (comments in Mozilla's files may mention them).
+  if cat "$SRC/browser/branding/painz/configure.sh" "$SRC/browser/branding/painz/locales/en-US/"* | grep -v '^[[:space:]]*#' | grep -Eq 'Nightly|Mozilla Developer'; then
+    die "branding still carries a Nightly/Mozilla product name"
+  fi
+fi
+touch "$SRC/.painz-ui"
+echo "ui overlay done"

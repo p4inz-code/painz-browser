@@ -49,6 +49,10 @@ jobs:
       - name: Apply patch series
         run: bash scripts/apply-patches.sh
 
+      # Cheap proof that the Painz overlay (branding etc.) lands in the tree on every push.
+      - name: Overlay Painz files
+        run: bash scripts/overlay-ui.sh
+
       - name: Validate config files
         run: |
           python3 -m json.tool config/distribution/policies.json > /dev/null
@@ -87,6 +91,9 @@ jobs:
 
       - name: Apply patch series
         run: bash scripts/apply-patches.sh
+
+      - name: Overlay Painz files
+        run: bash scripts/overlay-ui.sh
 
       - name: Configure
         run: cp mozconfig/linux-x86_64.mozconfig "$PAINZ_WORK/src/mozconfig"

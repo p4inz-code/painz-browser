@@ -9,9 +9,9 @@ ac_add_options --enable-release
 ac_add_options --disable-debug
 ac_add_options --disable-tests
 
-# Firefox's own marks must not ship. "unofficial" is Mozilla's branding for modified builds.
-# M1 replaces this with browser/branding/painz.
-ac_add_options --with-branding=browser/branding/unofficial
+# Painz branding (names, icons, about page), laid down by scripts/overlay-ui.sh from Mozilla's
+# "unofficial" template plus ui/branding/painz. No Firefox or Nightly names ship.
+ac_add_options --with-branding=browser/branding/painz
 
 # Crash reports are manual and opt-in (decision Q8, open item O5). Off until M1 decides how.
 ac_add_options --disable-crashreporter

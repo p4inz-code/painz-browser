@@ -1,6 +1,7 @@
 {
   "policies": {
     "DisableTelemetry": true,
+    "DisableAppUpdate": true,
     "DisableFirefoxStudies": true,
     "DisablePocket": true,
     "DisableFeedbackCommands": true,
