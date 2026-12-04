@@ -100,13 +100,15 @@ jobs:
           sleep 2
           export DISPLAY=:99
           i=0
-          for url in about:blank about:preferences about:support; do
+          for url in about:blank about:preferences about:support about:blank#vertical; do
             i=$((i+1))
             rm -rf "profile-shot-$i"; mkdir -p "profile-shot-$i/chrome"
             if [ "${{ inputs.chrome_css }}" = "true" ]; then
               cat ui/chrome/painz.css ui/chrome/preview-theme.css > "profile-shot-$i/chrome/userChrome.css"
               echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' > "profile-shot-$i/user.js"
             fi
+            case "$url" in *#vertical) printf '%s
+' 'user_pref("sidebar.revamp", true);' 'user_pref("sidebar.verticalTabs", true);' >> "profile-shot-$i/user.js" ;; esac
             "$APP/firefox" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &
             pid=$!
             sleep 30
