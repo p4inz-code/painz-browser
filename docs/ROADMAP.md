@@ -6,7 +6,30 @@ One milestone is roughly one working week of one full-time developer, including 
 
 > **Time to a proper stable build: about 60 weeks (14 months).** Realistic range 10 to 20 months. See "How long, honestly" at the bottom.
 
-Last updated 2026-12-04. Status: **Sprint 1, milestone 1.1** (first Linux build running). Design phase is finished and lives in [`design/`](../design/).
+Last updated 2026-12-05. Status: **Sprints 1 to 4 in parallel, by the owner's go on 2026-12-04.** The first Linux build compiled. Most later milestones have first-version code and none has run in a build yet. See the status table below. Design phase is finished and lives in [`design/`](../design/).
+
+## Status by milestone (2026-12-05)
+
+"Written" means the code exists in the repository and has passed the checks that can run without a build (validator, patch simulation, syntax checks, unit tests). "Proven" means it ran in a real build and the result was looked at. Nothing below is proven except where it says so.
+
+| Milestone | State |
+|---|---|
+| 1.1 Linux build | Proven. Compiled, Painz strings, checksum verified. |
+| 1.3 Branding | Painz strings proven. Own app name written (not yet seen). |
+| 1.4, 1.5 Privacy layer | Mozilla background calls gone in a 90 second idle capture (proven). Ten minute capture not run. uBlock Origin lists still update from public hosts (disclosed). |
+| 1.6 uBlock Origin | Installed and active in a test run (proven). Blocking not tested. |
+| 1.7 Start page | Written. |
+| 1.9 Windows build | First real compile running on a free runner. |
+| 2.1, 2.2, 2.8 Stylesheet, icons, themes | Written, patches simulate cleanly. Not seen yet. |
+| 2.3 to 2.7, 2.9 Toolbar, tabs, sidebar, settings pages, status bar | Settings page cleanup written from the first real screenshot. The rest waits for screenshots of a new build. |
+| 3.1 Fingerprint levels | Engine written with tests. No panel yet. |
+| 3.2 Burn | Written (button, Alt+B, window). No automated "nothing left" test yet. |
+| 3.7, 3.8 Tor | Pinned bundle and window written. Not run. 3.9 (circuit panel, onion engines) not started. |
+| 4.3 Windows setup | Engine, window, one-file wrapper and tests written. Not run. |
+| 4.4 Linux AppImage | Written. |
+| 4.5 First run | Written. |
+| 4.7 Release notes | Generator written. |
+| 3.3 to 3.6, 4.6, 4.8 to 4.10 | Not started. |
 
 ## At a glance
 
