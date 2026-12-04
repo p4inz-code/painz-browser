@@ -24,6 +24,12 @@ copy_dir() { # <from> <to>
 
 copy_dir "$ROOT/ui/painz"          "$SRC/browser/components/painz"
 
+# The chrome stylesheet is registered by patches/0001. The file itself is new, so it is copied here.
+if [ -f "$ROOT/ui/chrome/painz.css" ]; then
+  cp "$ROOT/ui/chrome/painz.css" "$SRC/browser/themes/shared/painz.css"
+  echo "copied ui/chrome/painz.css -> browser/themes/shared/painz.css"
+fi
+
 # Branding: start from Mozilla's own "unofficial" template (so every file the build expects exists),
 # then lay our files on top. Names, icons and the about page come from ui/branding/painz.
 if [ -d "$ROOT/ui/branding/painz" ]; then

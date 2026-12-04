@@ -1,0 +1,28 @@
+# Painz: load our chrome stylesheet.
+#
+# What: registers browser/themes/shared/painz.css (copied in by scripts/overlay-ui.sh from ui/chrome/painz.css) in the
+#       theme jar manifest, and imports it last in browser-shared.css.
+# Why:  it is the one place the Painz look enters Firefox's own interface. Two added lines, so a Firefox update
+#       that moves either file shows up here as a clear failure to apply.
+# Applies to: Firefox ESR 153.8.0 (upstream/VERSION).
+
+--- a/browser/themes/shared/jar.inc.mn
++++ b/browser/themes/shared/jar.inc.mn
+@@ -24,6 +24,7 @@
+   skin/classic/browser/menupanel.css                           (../shared/menupanel.css)
+   skin/classic/browser/notification-icons.css                  (../shared/notification-icons.css)
+   skin/classic/browser/pageInfo.css                            (../shared/pageInfo.css)
++  skin/classic/browser/painz.css                               (../shared/painz.css)
+   skin/classic/browser/sanitizeDialog_v2.css                   (../shared/sanitizeDialog_v2.css)
+   skin/classic/browser/setDesktopBackground.css                (../shared/setDesktopBackground.css)
+   skin/classic/browser/sidebar.css                             (../shared/sidebar.css)
+--- a/browser/themes/shared/browser-shared.css
++++ b/browser/themes/shared/browser-shared.css
+@@ -34,6 +34,7 @@
+ @import url("chrome://browser/skin/customizableui/customizeMode.css");
+ @import url("chrome://browser/skin/UITour.css");
+ @import url("chrome://browser/skin/formautofill-notification.css");
++@import url("chrome://browser/skin/painz.css");
+ 
+ :root,
+ body {

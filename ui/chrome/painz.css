@@ -1,0 +1,25 @@
+/* Painz Browser chrome stylesheet (milestone 2.1).
+ * Imported at the end of browser-shared.css by patches/0001-painz-chrome-stylesheet.patch, so it comes after
+ * Mozilla's tokens and wins at equal specificity. It adds no layout of its own: it sets tokens, and the shape rules
+ * that the design in design/ asks for. Every rule here must trace to design/SPECS.md or the prototype's styles.css. */
+
+:root {
+  /* Painz has no rounded corners. Corners are square or cut. Firefox reads these radius tokens in the toolbar,
+     tabs, address bar, panels and buttons, so setting them once squares most of the chrome. */
+  --border-radius-small: 0;
+  --border-radius-medium: 0;
+  --border-radius-large: 0;
+  --border-radius-xlarge: 0;
+  --toolbarbutton-border-radius: 0;
+  --urlbar-border-radius: 0;
+  --tab-border-radius: 0;
+}
+
+/* Focus must always be visible and drawn inside the control, as in the prototype (clip-path would hide it outside). */
+:root {
+  --painz-focus-width: 2px;
+}
+:where(button, toolbarbutton, .tabbrowser-tab, menuitem, [role="button"]):focus-visible {
+  outline: var(--painz-focus-width) solid var(--focus-outline-color, currentColor);
+  outline-offset: calc(var(--painz-focus-width) * -1);
+}
