@@ -138,3 +138,51 @@ function bootLive() {
     render(); realWelcome();
   });
 }
+
+/* ---------- first run: the same page, opened in a browser tab (design/prototype/setup.html, flow "first") ---------- */
+const FIRST_THEMES = { painz: 'painz-painz', paper: 'painz-paper', mocha: 'painz-mocha', nord: 'painz-nord' };
+
+async function applyFirstRun(P) {
+  const { LEVELS } = ChromeUtils.importESModule('resource:///modules/painz/PainzShield.sys.mjs');
+  const done = [];
+  try { // privacy level: the global fingerprinting setting, standard is the default
+    Services.prefs.setStringPref('privacy.fingerprintingProtection.overrides', P.priv === 'standard' ? '' : LEVELS[P.priv] || '');
+    done.push('privacy');
+  } catch (e) { console.error(e); }
+  try { // look: one of the built-in Painz themes
+    const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
+    const a = await AddonManager.getAddonByID(`${FIRST_THEMES[P.look] || 'painz-painz'}@themes.p4inz.org`);
+    if (a) { await a.enable(); done.push('theme'); }
+  } catch (e) { console.error(e); }
+  try { // tab layout
+    Services.prefs.setBoolPref('sidebar.revamp', true);
+    Services.prefs.setBoolPref('sidebar.verticalTabs', P.layout === 'vertical');
+    done.push('tabs');
+  } catch (e) { console.error(e); }
+  try { // search engine
+    await Services.search.init();
+    const eng = Services.search.getEngineByName(P.eng);
+    if (eng) { await Services.search.setDefault(eng, Ci.nsISearchService.CHANGE_REASON_USER); done.push('search'); }
+  } catch (e) { console.error(e); }
+  Services.prefs.setBoolPref('painz.firstrun.done', true);
+  return done;
+}
+
+document.addEventListener('click', e => {
+  if (KEYS.flow !== 'first') return;
+  const b = e.target.closest('[data-go=restart]'); if (!b) return;
+  e.stopImmediatePropagation();
+  applyFirstRun(KEYS.pick).then(() => { location.href = 'chrome://browser/content/painz/start.html'; });
+}, true);
+
+const _bootLive = bootLive;
+bootLive = function () {
+  if (new URLSearchParams(location.search).get('flow') === 'first') {
+    const st = document.createElement('style');
+    st.textContent = '.tbar{display:none!important}html,body{overflow:auto}';
+    document.head.appendChild(st);
+    KEYS.flow = 'first'; KEYS.f = 0; render();
+    return;
+  }
+  _bootLive();
+};

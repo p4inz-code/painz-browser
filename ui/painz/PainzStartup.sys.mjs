@@ -34,6 +34,15 @@ export class PainzStartup {
     }
   }
 
+  // First start only: one tab with the first-run page (milestone 4.5). The answers are applied when the person finishes.
+  maybeFirstRun(win) {
+    if (Services.prefs.getBoolPref("painz.firstrun.done", false) || this.firstRunShown) {
+      return;
+    }
+    this.firstRunShown = true;
+    win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/setup.html?flow=first");
+  }
+
   // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
   addTor() {
     const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
@@ -68,6 +77,7 @@ export class PainzStartup {
     });
     Services.obs.addObserver(subject => {
       const win = subject;
+      this.maybeFirstRun(win);
       win.addEventListener("keydown", e => {
         if (e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey && e.code === "KeyB") {
           e.preventDefault();
