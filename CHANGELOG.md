@@ -11,6 +11,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The privacy layer. `config/policies.json` and `config/painz.cfg` turn off telemetry, studies, sponsored content and update checks, and turn on tracking protection and HTTPS-only. Every pref and policy name was checked against the real ESR 153.8 source.
 - Painz branding. `scripts/make-branding.py` generates every icon and installer image from the official logo, and `scripts/overlay-ui.sh` lays them over Mozilla's template. The build refuses to continue if a Nightly or Mozilla product name is left.
 - A validator. `python scripts/validate.py` checks the rules in `AGENTS.md`: required files, JSON, shell scripts, the patch series, the upstream pin, the writing rules, links, and the prototype's design rules. It runs in CI and every week.
+- Installer plan. `docs/INSTALLER_PLAN.md` decides the shape (a thin one-file wrapper that starts the browser's own setup page, like kinoz), the silent options, exit codes, safety rules and test. `design/prototype/setup.html` now has six flows: install, first run, update, repair, uninstall and five error screens.
 - Roadmap. Six sprints of ten milestones each, with an honest time to a stable build (about 60 weeks).
 
 ### Changed
