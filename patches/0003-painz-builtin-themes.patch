@@ -1,0 +1,24 @@
+# Painz: add our built-in themes to Firefox's built-in theme map.
+#
+# What: imports the list in ui/painz/PainzThemes.sys.mjs and spreads it into BuiltInThemeConfig.
+# Why:  the eight Painz palettes ship as built-in themes (milestone 2.8). Their manifests are generated from the design
+#       at build time and installed under chrome://browser/content/builtin-themes/.
+# Applies to: Firefox ESR 153.8.0 (upstream/VERSION).
+
+--- a/browser/themes/BuiltInThemeConfig.sys.mjs
++++ b/browser/themes/BuiltInThemeConfig.sys.mjs
+@@ -20,6 +20,8 @@
+  *   non-native appearance. See Document.forceNonNativeTheme and the
+  *   (-moz-native-theme) media query.
+  */
++import { PainzThemes } from "resource:///modules/painz/PainzThemes.sys.mjs";
++
+ export const BuiltInThemeConfig = new Map([
+   [
+     "firefox-compact-light@mozilla.org",
+@@ -46,4 +48,5 @@
+       path: "resource://builtin-themes/alpenglow/",
+     },
+   ],
++  ...PainzThemes,
+ ]);
