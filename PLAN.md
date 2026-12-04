@@ -176,6 +176,15 @@ Self-hosted encrypted sync (Q18), local-only AI (Q24), code signing for macOS/Li
 - **O4 — Sync server.** Reuse Mozilla's open-source `syncserver`, or design our own. Decide when Q18 comes up.
 - **O5 — Crash reports.** Q8 says opt-in and user-initiated. M0 builds with the crash reporter off. M1 decides where reports would go (your own endpoint, or a local file the user attaches to a GitHub issue — the second needs no server).
 
+## 6b. Decisions after the design phase (2026-12-04)
+| # | Decision |
+|---|---|
+| D1 | **Builds:** try free GitHub runners first. Spike S1/S7 decides; fall back to a paid larger runner only if a cold build does not fit. |
+| D2 | **Order after design freeze:** Week-1 spikes first (S1–S7 in `design/IMPLEMENTATION.md`), then M1 (privacy layer). |
+| D3 | **Tor window:** container + proxy extension (per-container SOCKS to the bundled tor), verified in spike S3 before committing. Tor Browser-style patches are the fallback. |
+| D4 | **Instagram:** start now as "Design preview" posts (cards in `design/social/`), linking to GitHub, never to a download. Follow `design/WORDING.md`. |
+| D5 | **Implementation plan** lives in `design/IMPLEMENTATION.md` (feature map, spikes, milestones, estimates). About 22 weeks to a public beta after one week of spikes, range 4 to 8 months. |
+
 ## 7. Working agreements
 
 - **Pin and verify everything** (as in kinoz): upstream version + SHA-256, Tor, uBlock XPI, GitHub Actions versions.
