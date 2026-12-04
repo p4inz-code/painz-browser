@@ -66,6 +66,13 @@ jobs:
           Start-Process -FilePath .\mb.exe -ArgumentList '/S' -Wait
           Get-ChildItem C:\mozilla-build | Select-Object -First 20 | ForEach-Object { $_.Name }
 
+      - name: Show how MozillaBuild starts its shell
+        shell: pwsh
+        run: |
+          Get-Content C:\mozilla-build\start-shell.bat | Select-Object -First 80
+          Get-ChildItem C:\mozilla-build\msys2\etc\profile.d -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
+          Get-Content C:\mozilla-build\VERSION
+
       # mach runs inside the MozillaBuild shell. Its path style is /d/painz-work.
       - name: Bootstrap (toolchains)
         shell: cmd
