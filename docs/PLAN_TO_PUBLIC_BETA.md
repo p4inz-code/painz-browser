@@ -47,6 +47,8 @@ The first Linux build, started idle for two minutes with a fresh profile, contac
 - DNS over HTTPS (`mozilla.cloudflare-dns.com`).
 - The H.264 download (`ciscobinary.openh264.org`) and some Google addresses (`gvt1.com`, `gstatic.com`, `recaptcha.net`, `csp.withgoogle.com`) that are probably pulled in by Remote Settings content.
 
+Second smoke result (config with the Remote Settings policy and media prefs): the Mozilla calls fell to a handful, uBlock Origin 1.77.4 installed and active, and the remaining third-party traffic is uBlock Origin updating its own filter lists from six hosts. That is not Painz telemetry, but it is a background connection, so the claim wording must say so (see `design/WORDING.md`). New tab wallpapers still came from Mozilla and are now switched off. The decision whether to freeze uBlock's lists inside the build or keep updates on is open item O9.
+
 The binary also prints "Mozilla Firefox 153.8.0esr" for `--version`, although every branding string reads Painz. The vendor and app name are set in the source tree, and changing the app name moves the profile folder. The owner decided to rename it to Painz with its own profile folder (decision 49). The patch is part of milestone 1.3.
 
 ## Sprint 2: the interface (about 10 weeks)

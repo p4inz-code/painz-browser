@@ -5,6 +5,7 @@ Every claim the product, website or social posts make, and what has to be true b
 | Claim (where it appears) | Status | Proof needed before it is stated as fact |
 |---|---|---|
 | "No telemetry. 0 requests, ever." (start page, site, card 2) | Design target | CI network capture of a fresh profile for 10 minutes: only the optional update check, and nothing else. Published in each release. |
+| "uBlock Origin updates its own filter lists" (settings, privacy page, release notes) | **True now, must be disclosed** | The smoke run of 2026-12-04 saw uBlock Origin fetch its lists from ublockorigin.pages.dev, ublockorigin.github.io, cdn.jsdelivr.net, publicsuffix.org, pgl.yoyo.org and curbengh.github.io. That is the extension, not Painz, and it is needed for blocking to stay current. Say so wherever "no telemetry" is claimed, and list the hosts in the release notes. |
 | "Trackers blocked by default" (site, shield panel) | Design target | uBlock Origin bundled and enabled; test page shows blocked requests. |
 | "Resists fingerprinting" (site, settings) | Design target | EFF Cover Your Tracks and BrowserLeaks run in CI per tier. Say "resists", never "prevents" or "anonymous". |
 | "Tor window routes through three relays" (Tor window, card 4) | Design target | Tor daemon bundled and pinned; check.torproject.org passes; DNS and WebRTC leak tests pass in Tor windows. |
