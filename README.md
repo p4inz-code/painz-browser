@@ -27,7 +27,7 @@ It is a fork of Firefox ESR, not a new engine. That means a mature engine, stron
 
 There is no account, no cloud and no sponsored content. Painz is free software under the GPLv3 and is paid for by donations.
 
-> Painz Browser is in development and **has no download yet**. The interface is finished as a prototype. The Firefox-based browser is being built: branding, the privacy layer and the build pipeline exist, and the first full build is running. Please do not install anything from this repository yet.
+> Painz Browser is in development and **has no download yet**. The interface is finished as a prototype. The Firefox-based browser is being built: branding, the privacy layer and the build pipeline exist, and the first Linux build has compiled and a Windows build is in progress. Please do not install anything from this repository yet.
 
 <p align="center">
   <img src="design/social/contact-sheet.png" alt="Six Painz Browser cards: a browser that keeps quiet, zero telemetry, one button and everything gone, Tor when you want it, made for everyone, open honest free" width="100%">

@@ -12,7 +12,7 @@ A pre-release of a browser built on Firefox ESR. It is meant for people who can 
 
 1. Download `painz-Setup-<version>.exe` and its `.sha256` file from the release page.
 2. Check the file. In PowerShell, run `Get-FileHash .\painz-Setup-<version>.exe` and compare the result with the text in the `.sha256` file. If they differ, do not run it.
-3. Run it. Windows SmartScreen is expected to warn that the publisher is unknown. That is expected: Painz is not code signed and will not be (see "What it does not do"). The checksum in step 2 is how you know the file is the one that was published.
+3. Run it. Windows SmartScreen is expected to warn that the publisher is unknown, because Painz is not code signed and will not be (see "What it does not do"). The checksum in step 2 is how you know the file is the one that was published.
 4. Setup is designed to install for your user only, with no administrator rights. That is planned and not yet tested on a real machine.
 
 To remove it, run the setup again and choose Uninstall, or use Apps and features in Windows. The design has setup ask what to do with your data and show what it removed and what it looked at afterwards. This is planned, not yet tested.
