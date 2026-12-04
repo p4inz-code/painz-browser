@@ -3,34 +3,69 @@
    colour input, textarea or dialog. Loaded before app.js; everything is resolved at call time. */
 
 /* ---------- logo: a shattered disc (redrawn as vector from the brand image) ---------- */
-let _lg = 0;
+let _lg = 0, LOGO_PHOTO = false;
+/* If the real logo photo is dropped at assets/logo.jpg, use it (cropped to the disc). Otherwise draw the vector. */
+(function probeLogo() { const im = new Image(); im.onload = () => { LOGO_PHOTO = true; if (typeof renderAll === 'function') renderAll(); }; im.src = 'assets/logo.jpg'; })();
+function _rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+/* a crack is a filled sliver: thickest mid-way, tapering to a point, like real glass */
+function _crack(pts, r, W, branch) {
+  const p = [pts[0]];
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; for (let k = 1; k <= 3; k++) { const t = k / 3, j = k < 3 ? (r() - .5) * 1.6 : 0; p.push([x0 + (x1 - x0) * t + j, y0 + (y1 - y0) * t + (k < 3 ? (r() - .5) * 1.6 : 0)]); } }
+  const L = p.length, left = [], right = [];
+  for (let i = 0; i < L; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(L - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], m = Math.hypot(tx, ty) || 1, nx = -ty / m, ny = tx / m, t = i / (L - 1);
+    const prof = branch ? Math.pow(1 - t, .75) : Math.pow(Math.sin(Math.PI * Math.min(.97, Math.max(.03, t))), .6);
+    const hw = Math.max(.18, W * prof) / 2; left.push([p[i][0] + nx * hw, p[i][1] + ny * hw]); right.push([p[i][0] - nx * hw, p[i][1] - ny * hw]);
+  }
+  const f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+  return 'M' + left.map(f).join('L') + 'L' + right.reverse().map(f).join('L') + 'Z';
+}
 function logoSVG(detail) {
   const n = ++_lg;
-  const scratch = detail ? '<g stroke="#d9c8ff" stroke-width=".6" opacity=".38" fill="none"><path d="M30 40L62 52M44 150L88 138M130 40L160 56M120 170L150 160M70 30L96 44M150 100L182 104M36 100L58 108M110 60L138 74M60 120L82 126M168 120L186 132"/></g><g stroke="#fff" stroke-width=".5" opacity=".28" fill="none"><path d="M54 62L80 66M138 150L170 146M100 36L126 40M24 130L50 136"/></g>' : '';
+  if (LOGO_PHOTO) return `<svg class="logo-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><clipPath id="lp${n}"><circle cx="100" cy="100" r="96"/></clipPath></defs><image href="assets/logo.jpg" x="-13" y="-13" width="226" height="226" clip-path="url(#lp${n})" preserveAspectRatio="xMidYMid slice"/></svg>`;
+  const r = _rng(7);
+  const cracks = [
+    [[[62, 24], [57, 40], [48, 58], [43, 70], [40, 82], [32, 96], [24, 110]], 4.6],
+    [[[43, 70], [30, 69], [19, 73]], 3, 1], [[[48, 58], [56, 52], [60, 54]], 2, 1],
+    [[[78, 87], [66, 78], [54, 73], [43, 70]], 3.6],
+    [[[125, 88], [142, 84], [160, 78], [177, 66]], 4.2], [[[160, 78], [168, 90], [182, 96]], 2.6, 1],
+    [[[90, 114], [91, 136], [96, 152], [103, 174], [102, 192]], 4.4], [[[96, 152], [88, 160], [84, 172]], 2.4, 1],
+    [[[95, 141], [114, 143], [141, 141], [163, 136], [178, 131]], 3.8],
+    [[[106, 105], [112, 109], [128, 119], [147, 128], [178, 135]], 3.6]
+  ];
+  const cd = cracks.map(([pts, w, br]) => ({ d: _crack(pts, r, w, br), w }));
+  let scratch = '';
+  if (detail) for (let i = 0; i < 70; i++) { const x = r() * 190 + 5, y = r() * 190 + 5, a = r() * Math.PI, l = 4 + r() * 22, o = (.12 + r() * .4).toFixed(2); scratch += `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`; if (i % 9 === 8) { scratch += `" stroke-opacity="${o}"/><path fill="none" stroke="#e3d8ff" stroke-width="${(.3 + r() * .4).toFixed(2)}" d="`; } }
   return `<svg class="logo-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-  <defs><radialGradient id="lg${n}" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#a77dff"/><stop offset=".55" stop-color="#5b2bdc"/><stop offset="1" stop-color="#220a6e"/></radialGradient><clipPath id="lc${n}"><circle cx="100" cy="100" r="92"/></clipPath></defs>
-  <g clip-path="url(#lc${n})">
-    <rect width="200" height="200" fill="url(#lg${n})"/>
-    <path d="M60 18L58 48 40 70 72 74 86 90 84 100 30 100 28 112 8 100 8 40z" fill="#fff" opacity=".07"/>
-    <path d="M116 94L142 86 172 70 192 60 200 60 200 150 150 128 118 112z" fill="#fff" opacity=".1"/>
-    <path d="M96 128L100 152 88 170 96 200 30 200 20 150 28 112z" fill="#000" opacity=".16"/>
-    <path d="M100 152L128 146 160 152 150 128 118 112 96 128z" fill="#fff" opacity=".06"/>
-    ${scratch}
-    <circle cx="100" cy="100" r="34" fill="#2b0f8f" opacity=".85"/>
-    <circle cx="100" cy="100" r="28" fill="#8d63ff"/>
-    <circle cx="100" cy="100" r="24" fill="#b99cff" opacity=".55"/>
-    <circle cx="102" cy="100" r="11.5" fill="#070310"/>
-    <g fill="none" stroke="#05020d" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M60 18L58 48 40 70 48 92 28 112" stroke-width="4.6"/>
-      <path d="M40 70L72 74 86 90 84 100 100 110 118 96" stroke-width="3.6"/>
-      <path d="M118 96L142 86 172 70 192 60" stroke-width="4.2"/>
-      <path d="M96 128L100 152 88 170 96 196" stroke-width="4.2"/>
-      <path d="M118 112L150 128 176 138 196 150" stroke-width="3.8"/>
-      <path d="M100 152L128 146 160 152" stroke-width="2.8"/>
+  <defs>
+    <radialGradient id="a${n}" cx=".42" cy=".36" r=".8"><stop offset="0" stop-color="#8f63ff"/><stop offset=".5" stop-color="#4b1fe0"/><stop offset="1" stop-color="#1b0766"/></radialGradient>
+    <radialGradient id="v${n}" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05010f" stop-opacity=".62"/></radialGradient>
+    <radialGradient id="h${n}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#d6c6ff"/><stop offset=".6" stop-color="#8c66ff"/><stop offset="1" stop-color="#4a24c8"/></radialGradient>
+    <clipPath id="c${n}"><circle cx="100" cy="100" r="93"/></clipPath>
+    <filter id="f${n}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="t"/><feColorMatrix in="t" values="0 0 0 0 .86  0 0 0 0 .78  0 0 0 0 1  0 0 0 11 -6.6"/></filter>
+  </defs>
+  <g clip-path="url(#c${n})">
+    <rect width="200" height="200" fill="url(#a${n})"/>
+    <path d="M62 24C57 40 48 58 43 70L19 73 4 60 4 30 30 8z" fill="#fff" opacity=".2"/>
+    <path d="M125 88C142 84 160 78 177 66L196 52 196 110 178 131 147 128 128 119 106 105z" fill="#e1d6ff" opacity=".22"/>
+    <path d="M43 70L78 87 90 114C91 136 96 152 103 174L102 196 30 196 12 150 24 110 40 82z" fill="#06011a" opacity=".42"/>
+    <path d="M90 114L106 105 128 119 147 128 178 135 163 136 141 141 114 143 95 141z" fill="#fff" opacity=".08"/>
+    <path d="M96 152L103 174 102 196 150 196 178 160 178 131 163 136 141 141 114 143 95 141z" fill="#0c0330" opacity=".4"/>
+    <rect width="200" height="200" filter="url(#f${n})" opacity="${detail ? .55 : .25}"/>
+    ${detail ? `<g fill="none" stroke="#e3d8ff" stroke-linecap="round" stroke-width=".5"><path fill="none" stroke="#e3d8ff" stroke-width=".5" d="${scratch}" stroke-opacity=".3"/></g>` : ''}
+    <circle cx="100" cy="100" r="31" fill="#14064a"/>
+    <circle cx="100" cy="100" r="27" fill="url(#h${n})"/>
+    <circle cx="100" cy="100" r="27" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width=".7"/>
+    <circle cx="101" cy="100" r="13.5" fill="#04010c" stroke="#6a45ff" stroke-width="1" stroke-opacity=".7"/>
+    <g stroke-linejoin="round">
+      ${cd.map(c => `<path d="${c.d}" fill="none" stroke="#d6c8ff" stroke-opacity=".5" stroke-width=".7" transform="translate(.8 -.8)"/>`).join('')}
+      ${cd.map(c => `<path d="${c.d}" fill="#02000a"/>`).join('')}
     </g>
-    <g fill="none" stroke="#c9b3ff" stroke-width=".7" opacity=".5"><path d="M61 19L59 49 41 71M119 97L143 87M97 129L101 153"/></g>
+    <path d="M121 42L128 37 113 74 111 70z" fill="#fff" opacity=".75"/><path d="M129 35L131 34 118 62z" fill="#fff" opacity=".5"/>
+    <rect width="200" height="200" fill="url(#v${n})"/>
   </g>
-  <circle cx="100" cy="100" r="92" fill="none" stroke="#b9a0ff" stroke-opacity=".45" stroke-width="1.4"/>
+  <circle cx="100" cy="100" r="93" fill="none" stroke="#b9a2ff" stroke-opacity=".55" stroke-width="1.2"/>
+  <circle cx="100" cy="100" r="95.5" fill="none" stroke="#7a52ff" stroke-opacity=".25" stroke-width="1.2"/>
 </svg>`;
 }
 

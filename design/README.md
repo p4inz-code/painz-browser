@@ -43,7 +43,7 @@ Still open (decide in review):
 - Tab close buttons are not in the tab order (Delete key closes a tab instead).
 
 ## Design language (2026-12-04, "Fracture")
-- **Logo:** a shattered violet disc with a hub and hole, redrawn as vector from the brand image (`prototype/assets/logo.svg`). The original image file is not in the repo yet; drop it in `design/brand/` and the SVG can be re-traced from it.
+- **Logo:** the official p4inz logo (a shattered violet disc), in `brand/p4inz-logo-original.jpe`. The prototype uses `prototype/assets/logo.jpg`, cropped to a circle, plus `logo.png`, `favicon.png` and `favicon.ico` made from it. If `logo.jpg` is missing, the prototype falls back to a vector redraw (`logo.svg`).
 - **Shape:** no rounded corners anywhere. Corners are cut at an angle (the "Cut size" setting, 0 to 16 px). Hairline edges, not shadows.
 - **Icons:** one angular set with mitred joins, drawn for this project.
 - **Fonts:** Bahnschrift (condensed display and headings), Segoe UI Variable (reading text), Cascadia Mono (labels and addresses). All ship with Windows, so nothing is downloaded. macOS and Linux fall back to system fonts. Before beta we bundle an open-licence font set so every platform looks the same (an M1 task).

@@ -14,3 +14,6 @@ The code is free under the GPLv3 (see [LICENSE](LICENSE)). The name is not part 
 
 ## Tor
 The Tor name and onion logo belong to The Tor Project, Inc. Painz Browser can route a window through the Tor network. It is not Tor Browser and is not made or endorsed by The Tor Project.
+
+## The p4inz logo
+The shattered-disc logo (`design/brand/`, `design/prototype/assets/`) is the personal brand of Atharva Patil (p4inz). It is not part of the GPLv3 grant. Do not use it for a fork or a different project.
