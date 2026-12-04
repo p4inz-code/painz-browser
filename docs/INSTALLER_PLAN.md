@@ -38,13 +38,17 @@ The Microsoft Store package is built in parallel from the same payload, using th
 
 Everything is per user. The default location is `%LOCALAPPDATA%\Programs\Painz`, or the first internal non-system drive if there is one, as kinoz does. No step needs administrator rights. This matters for Firefox's updater, which has to be able to write into its own install folder.
 
+## Look
+
+Taken from kinoz's own setup window and pushed further. A custom title bar with drawn minimise and close buttons. A tall artwork panel on the left with the logo, the name and one line, then a step rail whose connecting line is the crack motif and turns green as steps finish. A content panel on the right with a small step label, one heading and one short paragraph. Progress is drawn as a crack that fills, not a bar. The folder picker is drawn by Painz inside the setup window (breadcrumb, folder list, New folder), so no Windows file dialog ever appears. Messages are specific and calm, for example "Not enough free space on that drive (410 MB needed)". The welcome screen runs three honest checks (Windows version, free space, setup files against their SHA-256) before it lets you continue.
+
 ## Screens
 
 All of them are designed in `design/prototype/setup.html`.
 
 | Flow | Screens |
 |---|---|
-| Install | Welcome, licence, options, installing (with the real checksum log), done |
+| Install | Welcome (with three checks), licence, location (with the folder picker and live validation), options, installing (crack progress and the checksum log), done |
 | First run | Welcome, import, privacy level, look, search engine, summary |
 | Update | Shows the new version and what changed, installs in place, offers to restart |
 | Repair | Re-checks every file, replaces any that are damaged, keeps the profile |
