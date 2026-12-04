@@ -17,11 +17,12 @@ The most recent session. Read this before anything else.
 - Reduce motion switches off all animations, including those on pseudo-elements.
 - Every pref and policy name in `config/` was checked against the real ESR 153.8 source.
 - The overlay step runs against the real source tree, locally and in CI.
-- The cheap `check` CI job passes on every push.
+- The cheap `check` CI job passes on every push and now runs `scripts/validate.py`.
+- GitHub Pages serves the website at the repository homepage and the prototype at `/app.html`.
 
 ## What was not verified
 
-- A full Firefox build has not finished. The first attempt failed 17 minutes into the compile and its log was lost when the run hung in GitHub's cleanup step. A second attempt is running with full log capture.
+- A full Firefox build has not finished. The first attempt failed 17 minutes into the compile and its log was lost when the run hung in GitHub's cleanup step. The second attempt was also killed: GitHub reported that the hosted runner lost communication, which means the compile starved the runner of memory or CPU. The third attempt (run 47329847141) adds 16 GB of swap, leaves one core free (`-j3` with `nice`) and drops debug symbols. It was still running when this note was written.
 - Nothing has run inside a built browser: not the branding, not the privacy layer, not the config.
 - The screen-reader pass (NVDA and Narrator), the keyboard-only pass and the 200% and 400% zoom pass have not been done by a person. `design/TESTING.md` has the script.
 - Windows and macOS builds have not been tried.
@@ -42,6 +43,10 @@ The most recent session. Read this before anything else.
 - Tor window: a container plus a proxy extension, tested in a spike before committing.
 - Instagram: start now as "Design preview" posts that link to GitHub and never to a download.
 - The repository follows the Kanvaz standard, with the rules locked in `AGENTS.md` and checked by `scripts/validate.py`.
+
+## Repository setup done this session
+
+Rulesets protect `main` and `v*` tags. Topics, labels, six sprint milestones and the ten Sprint 1 issues (#5 to #14) exist. Secret scanning, push protection and Dependabot are on. A weekly check validates the repo and compares the pinned Firefox ESR with Mozilla's latest. Dependabot opened a pull request to bump `actions/cache` from 4 to 6: review it by hand, because a major version bump can change behaviour.
 
 ## Open items
 

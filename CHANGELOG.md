@@ -15,6 +15,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 
 ### Changed
 - Repository structure. The plan and roadmap moved into `docs/`. Added `AGENTS.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, a weekly check and a GitHub Pages site workflow, in the same shape as the Kanvaz repository.
+- Repository rules and settings. Branch and tag rulesets stop force pushes and deletion of `main` and of release tags. Topics, labels, six sprint milestones and the ten Sprint 1 issues are set up. The website is on GitHub Pages at https://p4inz-code.github.io/painz-browser/, with the prototype at `/app.html`.
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
 
 ### Fixed
@@ -22,6 +23,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - Reduce motion did not stop every animation. Animations on `::before` and `::after` kept running. They stop now.
 - Forms showed the browser's own validation bubble. They use an inline message in the Painz style.
 - Light-theme status colours and the Tor cyan failed contrast. Separate text-safe colours were added, and every palette is checked.
+- The Firefox build was killed by the runner. The compile starved the free runner of memory and CPU, so the build now adds swap, leaves one core free and drops debug symbols.
 - Two prefs did nothing. Pocket and the network predictor no longer exist in Firefox ESR 153, so they were removed from the config.
 - A hidden network call. Firefox downloads fingerprint overrides from Mozilla's servers. That setting is now locked off.
 
