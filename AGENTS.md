@@ -36,6 +36,8 @@ Honesty rules for a privacy product:
 
 - Say "resists fingerprinting", never "prevents" or "anonymous".
 - Never write "military-grade", "unhackable", "100% private" or "stops all tracking".
+- Never show a number or a result that was not measured. Design previews may show examples only when they are labelled "Example". See `design/WORDING.md`.
+- Errors follow `docs/ERROR_SYSTEM.md`: calm, specific, never an alarm, and "nothing was changed" only when it is true.
 - Anything that is only a design target says so ("planned", "design preview") until its proof exists.
 
 `scripts/validate.py` checks the mechanical rules (em dashes, stock words, bold lead-ins in bullets, native controls in the prototype). The rest is on you.

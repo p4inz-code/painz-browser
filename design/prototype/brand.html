@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painz Browser: brand sheet</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 <style>
 html,body{height:auto;overflow:auto}
 .bs{max-width:1080px;margin:0 auto;padding:56px 32px 120px}
@@ -95,12 +95,12 @@ footer.bs-f{border-top:1px solid var(--line);margin-top:90px;padding-top:24px;co
     <div class="voice"><div class="panel edge" style="align-items:flex-start;text-align:left"><b class="good">Say</b><ul><li>“Burn erases your tabs, history and cookies.”</li><li>“This site doesn't support HTTPS.”</li><li>“Resists fingerprinting.”</li><li>“Nothing is sent unless you choose to send it.”</li></ul></div>
     <div class="panel edge" style="align-items:flex-start;text-align:left"><b class="bad">Don't say</b><ul><li>“Military-grade protection.”</li><li>“100% anonymous.” (It isn't. Tor Browser's crowd is what makes anonymity.)</li><li>“Hackers can't touch you.”</li><li>“Unbreakable.”</li></ul></div></div></section>
 
-  <section><span class="k">08 · In use</span><h2>The browser, live</h2><p class="lead">The interactive prototype, running inside this page.</p><div class="frame edge"><iframe src="index.html?v=17" aria-label="Painz Browser prototype"></iframe></div></section>
+  <section><span class="k">08 · In use</span><h2>The browser, live</h2><p class="lead">The interactive prototype, running inside this page.</p><div class="frame edge"><iframe src="index.html?v=18" aria-label="Painz Browser prototype"></iframe></div></section>
 
   <footer class="bs-f">Painz Browser is free software under GPLv3. The p4inz logo is the personal brand of Atharva Patil and is not covered by that licence. Firefox is a trademark of the Mozilla Foundation; Painz is not affiliated with or endorsed by Mozilla. Design preview: no release exists yet.</footer>
 </main>
 <div id="veil" hidden></div><div id="tip" hidden></div>
-<script src="shim.js?v=17"></script><script src="widgets.js?v=17"></script>
+<script src="shim.js?v=18"></script><script src="widgets.js?v=18"></script>
 <script>
 const put=()=>{ $$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(parseInt(e.style.width)>30)); const h=$('#heroLogo'); h.innerHTML=logoSVG(true); };
 put(); const _o=window.renderAll; window.renderAll=put; // widgets.js re-calls renderAll when the photo logo is detected

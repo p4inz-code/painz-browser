@@ -27,6 +27,51 @@ Why this over the alternatives:
 
 The Microsoft Store package is built in parallel from the same payload, using the `msix` assets that the branding template already contains. The Store signs it. The setup wrapper is the channel for everyone else, and it is unsigned until donations pay for a certificate, so SmartScreen will warn. The release notes say so.
 
+## One setup for everything
+
+The same program installs, manages, repairs, updates and uninstalls Painz. It decides what to show from what it finds. With no install it shows the installer. With an install it shows Manage, which offers Doctor, Update and Uninstall. It runs only when the user opens it, and nothing stays resident.
+
+## Doctor
+
+Doctor compares what is installed with what should be there, and fixes what it safely can. It never touches the user's bookmarks, passwords or settings, and it only reads the profile.
+
+| Check | What it looks at | Fix |
+|---|---|---|
+| Program files | Every file against its published SHA-256 | Replace from the verified payload |
+| Install record | The record matches what is on disk | Rewrite the record |
+| Shortcuts | Start menu and desktop point to this install | Repoint them |
+| Default browser entry | Registration intact, if Painz is the default | Rewrite the entry |
+| Updater | The folder is writable, so updates can install | Report, with the folder |
+| Profile | Opens and reads cleanly | Report only, never change |
+| Free space | Room for the next update | Report |
+| Leftovers | Temp files from earlier setups | Remove them |
+
+The report lists only what Doctor checked. "Everything looks healthy" appears only when every check passed.
+
+## Uninstall: no trace
+
+Uninstall removes the program, its shortcuts, its registry entries (current user only), its cache and its temp files, every time. It asks only about the user's data, with three choices.
+
+- Keep my data: bookmarks, history, passwords, settings and extensions stay in the profile folder so a later install picks up where the user left off.
+- Let me choose: keep or remove bookmarks and history, passwords, settings and themes, and extensions and their data, one at a time.
+- Remove everything: erase the data too. The screen says it cannot be undone and suggests exporting first.
+
+Downloads are never touched.
+
+How "no trace" is made true:
+
+1. At install time setup writes an install record that lists every file, shortcut, registry key and scheduled item it created, with the user's options.
+2. Uninstall removes exactly what the record lists and nothing else. A review screen shows the list, grouped, before anything is removed.
+3. After removing, setup looks in each place again (the folder, the shortcuts, the registry keys, the cache and temp locations) and builds a receipt from what it found. The receipt says "none left" only for places it checked.
+4. A file that is still in use is scheduled for removal at the next restart, and the receipt says so plainly, without alarm (code PZ-LATER-07).
+5. The life-cycle test installs, uses Painz, uninstalls with "Remove everything", then scans the profile, the install folder, the shortcut folders, the current user's registry and the temp folders for anything named Painz. The release is blocked if it finds any.
+
+The registry key names are finalised in Sprint 4. The design shows them in general terms until then.
+
+## Artwork
+
+The panel on the left is a short looping animation (a GIF, with a still image for people who ask for less motion). It is generated from the official logo by `scripts/make-setup-art.py`, so nothing in it is invented.
+
 ## What the setup does
 
 1. Unpack the payload from the wrapper to a temp folder.
@@ -50,10 +95,11 @@ All of them are designed in `design/prototype/setup.html`.
 |---|---|
 | Install | Welcome (with three checks), licence, location (with the folder picker and live validation), options, installing (crack progress and the checksum log), done |
 | First run | Welcome, import, privacy level, look, search engine, summary |
-| Update | Shows the new version and what changed, installs in place, offers to restart |
-| Repair | Re-checks every file, replaces any that are damaged, keeps the profile |
-| Uninstall | Choose what to keep or erase (profile, bookmarks and passwords, downloads), then remove |
-| Errors | Disk full, a file in use, a damaged download, a newer version already installed, an unsupported Windows version |
+| Manage | The start screen when Painz is already installed: Doctor, Update, Uninstall |
+| Doctor | Eight checks, fixes what it safely can, reports only what it found |
+| Update | Shows the new version, installs in place, offers to restart |
+| Uninstall | Choose what happens to your data, review exactly what will be removed, remove, then read a receipt |
+| Errors | Eight calm messages, see [ERROR_SYSTEM.md](ERROR_SYSTEM.md) |
 
 Options on the install screen, all off by default except the first: a desktop shortcut, start with Windows, set as the default browser, and Onion and Tor features. Nothing is installed that was not asked for, and no third-party offers ever appear.
 

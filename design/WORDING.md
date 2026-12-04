@@ -19,6 +19,14 @@ Every claim the product, website or social posts make, and what has to be true b
 | "Desktop only" | A decision | Stated so nobody waits for a phone app. |
 | "Downloads open when the beta is ready" (site) | True now | No build exists. Do not show active download buttons until a signed or checksummed beta exists. |
 
+## Numbers and results: only what was measured
+
+Every number or result that Painz shows (sizes, counts, "files match", "no leftovers", trackers blocked) has to come from something the product measured. Never print a result that was not checked. If a value is not known, show nothing or say it is not known.
+
+In design previews and screenshots, example values are allowed only when they are labelled "Example". The prototype labels them (a tag on the setup screens, a note in the shield panel and the start-page panel). Marketing, social cards and the website never show invented statistics. The only numbers they may show are design facts that are true by construction, such as "ten milestones per sprint".
+
+The real setup, Doctor and uninstaller must follow the same rule. An uninstall receipt lists what setup checked after removing, and prints "none left" only for places it actually looked at.
+
 ## Words to avoid in all posts
 "Military-grade", "unhackable", "100% private", "100% anonymous", "bulletproof", "completely secure", "stops all tracking". Use: "blocks trackers", "resists fingerprinting", "private by default", "no telemetry".
 

@@ -11,6 +11,8 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The privacy layer. `config/policies.json` and `config/painz.cfg` turn off telemetry, studies, sponsored content and update checks, and turn on tracking protection and HTTPS-only. Every pref and policy name was checked against the real ESR 153.8 source.
 - Painz branding. `scripts/make-branding.py` generates every icon and installer image from the official logo, and `scripts/overlay-ui.sh` lays them over Mozilla's template. The build refuses to continue if a Nightly or Mozilla product name is left.
 - A validator. `python scripts/validate.py` checks the rules in `AGENTS.md`: required files, JSON, shell scripts, the patch series, the upstream pin, the writing rules, links, and the prototype's design rules. It runs in CI and every week.
+- One all-in-one setup. The design now covers install, Manage, Doctor (eight checks), update and a no-trace uninstall with a review screen, three data choices and a receipt. The artwork panel is a live GIF made from the logo, with a still for reduced motion. `docs/ERROR_SYSTEM.md` sets the rules for calm, specific errors, and the design has eight of them.
+- A rule against invented numbers. Anything shown as a result must have been measured. Design previews label examples as "Example".
 - Installer redesign. The setup window is fully custom, in the style of kinoz's own setup: a drawn title bar, an artwork panel with a step rail, crack-line progress, three checks on the welcome screen, an install-folder step with live validation and a folder picker drawn by Painz. No operating system dialogs or widgets.
 - Installer plan. `docs/INSTALLER_PLAN.md` decides the shape (a thin one-file wrapper that starts the browser's own setup page, like kinoz), the silent options, exit codes, safety rules and test. `design/prototype/setup.html` now has six flows: install, first run, update, repair, uninstall and five error screens.
 - Roadmap. Six sprints of ten milestones each, with an honest time to a stable build (about 60 weeks).
@@ -21,6 +23,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
 
 ### Fixed
+- Primary and danger buttons turned dark on hover. A generic hover rule was more specific than their own, so the fill went dark under dark text. They now keep their colour.
 - Keyboard focus was invisible on cut-corner controls. The corner cut hid the focus ring. The ring is now drawn inside the shape.
 - Reduce motion did not stop every animation. Animations on `::before` and `::after` kept running. They stop now.
 - Forms showed the browser's own validation bubble. They use an inline message in the Painz style.

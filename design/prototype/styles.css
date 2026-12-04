@@ -551,3 +551,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:400;op
 .tab:focus-visible{outline-offset:-3px}
 .field:focus-within,#omni:focus-within,.sbox:focus-within{outline:2px solid var(--accent-text);outline-offset:-3px}
 [data-theme=hc] .edge:focus-visible,[data-theme=hc] .btn:focus-visible,[data-theme=hc] .tab:focus-visible,[data-theme=hc] .tier:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+
+/* ---- button hover: primary and danger keep their own fill (the generic hover rule is more specific and used to turn them dark) ---- */
+.btn.primary:hover:not(:disabled){--fill:var(--accent);--edge:var(--accent);filter:brightness(1.1)}
+.btn.danger:hover:not(:disabled){--fill:var(--danger);--edge:var(--danger);filter:brightness(1.08)}
+.site .btn.primary:hover:not(:disabled){--fill:#1a56c4;--edge:#1a56c4}
+.site .cookie .btn:hover:not(:disabled){--fill:#fff;--edge:#fff}

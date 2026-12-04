@@ -2,17 +2,17 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painz Browser: installer and first run</title>
+<title>Painz Browser: setup, doctor and uninstall</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 <style>
 html,body{height:100%;overflow:auto}
 body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62%)}
-.top{display:flex;justify-content:center;padding:22px 0 8px}
-.top button{padding:9px 20px;border:1px solid var(--bstrong);color:var(--dim);font:500 13px/1 var(--ui)}
+.top{display:flex;justify-content:center;flex-wrap:wrap;padding:22px 12px 8px}
+.top button{padding:9px 18px;border:1px solid var(--bstrong);color:var(--dim);font:500 13px/1 var(--ui)}
 .top button+button{margin-left:-1px}.top button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .stage{display:grid;place-items:center;padding:12px 20px 60px}
-.hint{color:var(--dim);font-size:12px;text-align:center;margin:0 0 10px}
+.hint{color:var(--dim);font-size:12px;text-align:center;margin:0 12px 10px;line-height:1.6}
 
 /* the setup window: a custom frame, no OS chrome */
 .win{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);width:min(780px,96vw);height:500px;display:grid;grid-template-rows:34px 1fr;filter:drop-shadow(0 30px 70px rgba(0,0,0,.65))}
@@ -24,67 +24,95 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .body2{display:grid;grid-template-columns:236px 1fr;min-height:0}
 .win.wide .body2{grid-template-columns:1fr}
 
-/* the artwork panel, like kinoz's: logo, name, one line, then the step rail */
-.art{position:relative;padding:26px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(260px 220px at 50% 22%,#33208a 0%,#150c3a 45%,#07040f 100%);border-right:1px solid var(--line);overflow:hidden}
-.art::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.06;mix-blend-mode:overlay}
-.art .lg{width:112px;height:112px;margin-top:6px;filter:drop-shadow(0 0 28px rgba(130,80,255,.55))}
-.art h2{margin:14px 0 2px;font:600 26px/1.1 var(--ui);letter-spacing:-.02em}
-.art p{margin:0;color:#b9b1d6;font-size:12.5px;line-height:1.5}
+/* the artwork panel: a live GIF (a still for people who ask for less motion), then the name and the step rail */
+.art{position:relative;padding:206px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#07040f url(assets/setup-art.gif) no-repeat center top/236px 466px;border-right:1px solid var(--line);overflow:hidden}
+@media (prefers-reduced-motion:reduce){.art{background-image:url(assets/setup-art.png)}}
+.art h2{margin:0 0 2px;font:600 26px/1.1 var(--ui);letter-spacing:-.02em;text-shadow:0 2px 14px #07040f}
+.art p{margin:0;color:#cfc6ee;font-size:12.5px;line-height:1.5;text-shadow:0 2px 10px #07040f}
 .rail{margin-top:auto;align-self:stretch;text-align:left;list-style:none;padding:0;position:relative}
-.rail li{position:relative;display:flex;gap:12px;align-items:center;padding:6px 0;color:#9d95bd;font-size:12.5px}
+.rail li{position:relative;display:flex;gap:12px;align-items:center;padding:5px 0;color:#a79fc8;font-size:12.5px}
 .rail li::before{content:"";width:9px;height:9px;flex:none;background:#4a3f7a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);margin-left:1px;position:relative;z-index:1}
-.rail li:not(:last-child)::after{content:"";position:absolute;left:5px;top:20px;height:15px;width:2px;background:repeating-linear-gradient(#3a3060 0 3px,transparent 3px 6px)}
+.rail li:not(:last-child)::after{content:"";position:absolute;left:5px;top:19px;height:14px;width:2px;background:repeating-linear-gradient(#3a3060 0 3px,transparent 3px 6px)}
 .rail li.done{color:#cfc6ee}.rail li.done::before{background:var(--ok-text)}.rail li.done::after{background:var(--ok-text)!important}
 .rail li[aria-current=step]{color:#fff;font-weight:600}.rail li[aria-current=step]::before{background:var(--accent);box-shadow:0 0 12px var(--accent)}
 
 /* the content panel */
-.main{padding:24px 30px 20px;display:flex;flex-direction:column;gap:12px;min-height:0;background:var(--surface)}
-.kick{font:500 12px/1 var(--ui);color:var(--accent-text)}
-.main h1{margin:0;font:600 24px/1.2 var(--ui);letter-spacing:-.015em}
+.main{padding:22px 28px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;background:var(--surface)}
+.kick{font:500 12px/1 var(--ui);color:var(--accent-text);display:flex;gap:10px;align-items:center}
+.eg{font:600 10.5px/1 var(--ui);color:var(--warn-text);padding:3px 7px;border:1px solid currentColor}
+.main h1{margin:0;font:600 23px/1.2 var(--ui);letter-spacing:-.015em}
 .sub{margin:0;color:var(--dim);line-height:1.6;font-size:13.5px}
-.pane{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;animation:stepIn .32s cubic-bezier(.2,.8,.2,1) both}
+.pane{flex:1;display:flex;flex-direction:column;gap:11px;min-height:0;overflow:auto;padding-right:4px;animation:stepIn .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes stepIn{from{opacity:0;clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{opacity:1}}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--line);margin-top:auto}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:13px;border-top:1px solid var(--line);margin-top:auto}
 .foot .r{display:flex;gap:8px}
 .foot .meta{color:var(--dim);font-size:12px}
 .lic{height:208px;overflow:auto;padding:14px 16px;background:var(--surface2);font-size:12.5px;line-height:1.7;color:var(--dim)}.lic b{color:var(--text)}
-.opt{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.opt:first-of-type{border-top:0}.opt b{display:block;font-weight:600;font-size:13.5px}.opt span.d{color:var(--dim);font-size:12.5px}
+.opt{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.opt:first-of-type{border-top:0}.opt b{display:block;font-weight:600;font-size:13.5px}.opt span.d{color:var(--dim);font-size:12.5px}
+.opt.off{opacity:.55}
 
-/* checks on the welcome screen */
-.checks{display:flex;flex-direction:column;gap:2px;margin-top:6px}
-.ck{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.ck:first-child{border-top:0}
-.ck i{width:18px;height:18px;flex:none;display:grid;place-items:center;background:var(--surface3);color:var(--ok-text);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100% ,0 4px)}
-.ck i svg{width:12px;height:12px}.ck.wait i{color:var(--dim)}.ck.wait i::before{content:"";width:6px;height:6px;background:var(--dim);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:pulse 1s ease-in-out infinite}.ck.wait i svg{display:none}
+/* a list of checks (welcome, doctor) */
+.checks{display:flex;flex-direction:column;margin-top:2px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.ck:first-child{border-top:0}
+.ck i{width:18px;height:18px;margin-top:1px;flex:none;display:grid;place-items:center;background:var(--surface3);color:var(--ok-text);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.ck i svg{width:12px;height:12px}
+.ck.wait i,.ck.scan i{color:var(--dim)}.ck.wait i svg,.ck.scan i svg{display:none}
+.ck.wait{opacity:.5}
+.ck.scan i::before{content:"";width:6px;height:6px;background:var(--accent-text);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:pulse .9s ease-in-out infinite}
+.ck.fix i{color:var(--accent-text)}.ck.need i{color:var(--warn-text)}
 @keyframes pulse{50%{opacity:.25}}
-.ck span.r{margin-left:auto;color:var(--dim);font-size:12.5px}
+.ck .t{flex:1}.ck .t small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px;line-height:1.5}
+.ck .r{color:var(--dim);font-size:12.5px;white-space:nowrap}.ck.ok .r{color:var(--ok-text)}.ck.fix .r{color:var(--accent-text)}.ck.need .r{color:var(--warn-text)}
 
 /* location */
 .fld{display:flex;gap:8px}.fld .field{flex:1}
-.meter{height:8px;background:var(--surface3);position:relative;overflow:hidden;margin:8px 0 6px}.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--accent-text);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}.meter.bad i{background:var(--danger-text)}
-.say{font-size:13px;min-height:20px;color:var(--dim)}.say.bad{color:var(--danger-text)}.say.ok{color:var(--ok-text)}
+.meter{height:8px;background:var(--surface3);position:relative;overflow:hidden;margin:8px 0 6px}.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--accent-text);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}.meter.bad i{background:var(--warn-text)}
+.say{font-size:13px;min-height:20px;color:var(--dim)}.say.bad{color:var(--warn-text)}.say.ok{color:var(--ok-text)}
 
 /* progress drawn as a crack */
 .crk{width:100%;height:26px;display:block;overflow:visible}
 .crk path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:miter}
 .crk .tr{stroke:var(--bstrong);stroke-width:1.2;opacity:.45}.crk .fl{stroke:var(--accent-text);stroke-width:2.2;stroke-dasharray:1;transition:stroke-dashoffset .25s linear;filter:drop-shadow(0 0 5px var(--accent))}
 .stats{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px;margin-top:2px}.stats b{color:var(--text);font-weight:600}
-.logbox{height:136px;overflow:hidden;padding:12px 14px;background:#04020a;font:12px/1.75 var(--mono);color:#a9a1c8;display:flex;flex-direction:column;justify-content:flex-end}
+.logbox{height:124px;overflow:hidden;padding:12px 14px;background:#04020a;font:12px/1.75 var(--mono);color:#a9a1c8;display:flex;flex-direction:column;justify-content:flex-end}
 .logbox div{white-space:nowrap}.logbox .ok{color:var(--ok-text)}
 
-/* done */
+/* done and summaries */
 .hero1{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:14px 10px}
 .hero1 .lg{width:140px;height:140px;animation:float 8s ease-in-out infinite}.hero1 h1{font-size:28px}
-.sum{--cut:12px;--fill:var(--surface2);--edge:var(--line);padding:4px 18px;text-align:left;width:100%;max-width:440px}
-.sum .row{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.sum .row:first-child{border-top:0}.sum .row span:last-child{color:var(--accent-text);font-weight:600}
+.sum{--cut:12px;--fill:var(--surface2);--edge:var(--line);padding:4px 18px;text-align:left;width:100%}
+.sum .row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.sum .row:first-child{border-top:0}.sum .row span:last-child{color:var(--accent-text);font-weight:600;text-align:right}
 .cb{display:flex;gap:10px;align-items:center;font-size:13.5px}
 
-/* picker cards */
+/* choice cards */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards.two{grid-template-columns:1fr 1fr}.cards.four{grid-template-columns:repeat(4,1fr)}
-.pick{--cut:12px;--fill:var(--surface2);--edge:var(--line);padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
+.pick{--cut:12px;--fill:var(--surface2);--edge:var(--line);padding:15px;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
+.pick:hover:not(:disabled){--edge:var(--bstrong);--fill:var(--surface3)}
 .pick[aria-checked=true]{--edge:var(--accent-text);--fill:var(--surface3)}
 .pick b{font:600 14.5px/1.3 var(--ui)}.pick span{color:var(--dim);font-size:12.5px;line-height:1.5}.pick em{font:600 11.5px/1 var(--ui);font-style:normal;color:var(--accent-text)}
 .pick .sw8{height:46px;margin-bottom:6px;background:linear-gradient(115deg,var(--p1) 60%,var(--p2) 60%)}
+.pick svg{width:20px;height:20px;color:var(--accent-text);margin-bottom:2px}
 .prog3{display:flex;gap:6px;margin-bottom:4px}.prog3 i{height:4px;flex:1;background:var(--surface3)}.prog3 i.on{background:var(--accent-text)}
+
+/* uninstall: exactly what goes, grouped, from the install record */
+.grp{border-top:1px solid var(--line)}.grp:first-child{border-top:0}
+.gh{display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;text-align:left}
+.gh svg{width:16px;height:16px;color:var(--accent-text);flex:none}.gh .n{flex:1;font-weight:600;font-size:13.5px}.gh .c{color:var(--dim);font-size:12.5px}.gh .tg{font-size:12.5px;color:var(--ok-text)}.gh .tg.keep{color:var(--accent-text)}
+.gh .chv{transition:transform .15s;color:var(--dim)}.gh[aria-expanded=true] .chv{transform:rotate(180deg)}
+.gb{margin:0 0 10px 26px;padding:10px 12px;background:var(--surface2);font:12px/1.8 var(--mono);color:var(--dim);overflow:auto}
+.gb div{white-space:nowrap}
+
+/* the error system: calm, specific, never an alarm */
+.errc{display:flex;gap:14px;align-items:flex-start}
+.errc .mark{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1.5px solid var(--accent-text);color:var(--accent-text);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.errc.notice .mark{border-color:var(--warn-text);color:var(--warn-text)}
+.errc .mark svg{width:18px;height:18px}
+.safe{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ok-text)}.safe svg{width:14px;height:14px}
+.todo{margin:0;padding-left:18px;color:var(--text);font-size:13.5px;line-height:1.7}
+.dtl{border-top:1px solid var(--line);padding-top:6px}
+.dtl button.h{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--dim);padding:4px 0}.dtl button.h:hover{color:var(--text)}
+.dtl .cv{transition:transform .15s}.dtl button.h[aria-expanded=true] .cv{transform:rotate(180deg)}
+.dtl .db{margin-top:6px;padding:10px 12px;background:var(--surface2);font:12px/1.8 var(--mono);color:var(--dim)}
 
 /* the folder picker: our own, drawn inside the setup window */
 .scrim{position:absolute;inset:34px 0 0 0;background:rgba(3,1,10,.7);display:grid;place-items:center;z-index:5;animation:fade .18s both}
@@ -101,27 +129,31 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 </style>
 </head>
 <body>
-<div class="top" role="group" aria-label="Flow"><button data-flow="inst" aria-pressed="true">Installer</button><button data-flow="first" aria-pressed="false">First run</button><button data-flow="upd" aria-pressed="false">Update</button><button data-flow="rep" aria-pressed="false">Repair</button><button data-flow="unin" aria-pressed="false">Uninstall</button><button data-flow="err" aria-pressed="false">Errors</button></div>
-<p class="hint">Every control here is drawn by Painz. No Windows dialogs, buttons or file pickers.</p>
+<div class="top" role="group" aria-label="What Painz Setup is doing"><button data-flow="inst" aria-pressed="true">Install</button><button data-flow="man" aria-pressed="false">Manage</button><button data-flow="doc" aria-pressed="false">Doctor</button><button data-flow="upd" aria-pressed="false">Update</button><button data-flow="unin" aria-pressed="false">Uninstall</button><button data-flow="err" aria-pressed="false">Errors</button><button data-flow="first" aria-pressed="false">First run</button></div>
+<p class="hint">One setup does it all. Every control is drawn by Painz, with no Windows dialogs or file pickers.<br>Design preview: the sizes, counts and results on these screens are examples. The real setup shows only what it measured.</p>
 <div class="stage" id="stage"></div>
 <div id="veil" hidden></div><div id="tip" hidden></div>
-<script src="shim.js?v=17"></script><script src="widgets.js?v=17"></script>
+<script src="shim.js?v=18"></script><script src="widgets.js?v=18"></script>
 <script>
 const NEED=410, FREE={'C:':38000,'D:':212000,'E:':300};
 const FS={'This PC':['C:\\','D:\\','E:\\'],'C:\\':['Users','Windows','Program Files'],'C:\\Users':['Atharva'],'C:\\Users\\Atharva':['AppData','Documents','Downloads'],'D:\\':['Programs','Games','Work'],'D:\\Programs':['Tools','Painz'],'E:\\':[]};
-const KEYS={flow:'inst',i:0,f:0,u:0,r:0,x:0,pct:0,err:'disk',path:'D:\\Programs\\Painz',picker:null,launch:true,keep:{profile:true,dl:true,burn:false},pick:{priv:'standard',look:'painz',layout:'vertical',eng:'DuckDuckGo',imp:'chrome'},opt:{desk:true,start:false,def:false,onion:false},checks:0};
+const KEYS={flow:'inst',i:0,f:0,u:0,x:0,pct:0,err:'disk',path:'D:\\Programs\\Painz',picker:null,launch:true,
+  mode:'keep',data:{bm:true,pw:true,set:true,ext:true},open:{},
+  pick:{priv:'standard',look:'painz',layout:'vertical',eng:'DuckDuckGo',imp:'chrome'},opt:{desk:true,start:false,def:false,onion:false},checks:0,
+  doc:{s:0,i:0},dtl:{}};
 const INST=['Welcome','Licence','Location','Options','Installing','Done'], FIRST=['Welcome','Import','Privacy','Look','Search','Ready'];
-let timer=null, logs=[], ckTimer=null;
-const sw=(k,on,l)=>`<button type="button" class="sw" role="switch" aria-checked="${on}" data-opt="${k}" aria-label="${l}"></button>`;
-const pick=(g,v,on,h,s,extra='')=>`<button type="button" class="pick edge" role="radio" aria-checked="${on}" data-pick="${g}" data-v="${v}">${extra}<b>${h}</b>${s?`<span>${s}</span>`:''}</button>`;
+let timer=null, logs=[], ckTimer=null, docTimer=null;
+const sw=(k,on,l,dis)=>`<button type="button" class="sw" role="switch" aria-checked="${on}" data-opt="${k}" aria-label="${l}" ${dis?'disabled':''}></button>`;
+const pick=(g,v,on,h,s,extra='',icon='')=>`<button type="button" class="pick edge" role="radio" aria-checked="${on}" data-pick="${g}" data-v="${v}">${icon?ico(icon):''}${extra}<b>${h}</b>${s?`<span>${s}</span>`:''}</button>`;
 const cb=(k,on,l)=>`<div class="cb"><button type="button" class="chk edge" role="checkbox" aria-checked="${on}" data-cb="${k}" aria-label="${l}">${ico('check','sm')}</button><span>${l}</span></div>`;
 const drive=p=>(p.match(/^[A-Za-z]:/)||[''])[0].toUpperCase();
+const EG='<span class="eg">Example</span>';
 
 /* ---------- the frame ---------- */
 const bar=t=>`<div class="tbar"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="#9b72ff" stroke-width="1.6"/></svg><span><b>Painz</b> ${t}</span><span class="sp"></span><button data-act="min" aria-label="Minimize (prototype)">&#8211;</button><button class="x" data-act="close" aria-label="Close (prototype)">${ico('x','sm')}</button></div>`;
-const art=(list,idx)=>`<aside class="art"><div class="lg" data-logo></div><h2>Painz</h2><p>a browser that keeps quiet</p>${list?`<ol class="rail" aria-label="Steps">${list.map((s,n)=>`<li class="${n<idx?'done':''}" ${n===idx?'aria-current="step"':''}>${s}</li>`).join('')}</ol>`:''}</aside>`;
+const art=(list,idx)=>`<aside class="art" aria-label="Painz"><h2>Painz</h2><p>a browser that keeps quiet</p>${list?`<ol class="rail" aria-label="Steps">${list.map((s,n)=>`<li class="${n<idx?'done':''}" ${n===idx?'aria-current="step"':''}>${s}</li>`).join('')}</ol>`:''}</aside>`;
 const win=(t,list,idx,main,over='')=>`<div class="win edge" style="position:relative">${bar(t)}<div class="body2">${art(list,idx)}<section class="main">${main}</section></div>${over}</div>`;
-const head=(k,h,s)=>`<div class="kick">${k}</div><h1>${h}</h1>${s?`<p class="sub">${s}</p>`:''}`;
+const head=(k,h,s,eg)=>`<div class="kick">${k}${eg?EG:''}</div><h1>${h}</h1>${s?`<p class="sub">${s}</p>`:''}`;
 const foot=(back,next,label,dis,meta='')=>`<div class="foot"><button class="btn" data-go="-1" ${back?'':'disabled'}>Back</button><span class="meta">${meta}</span><div class="r"><button class="btn primary" data-go="1" ${dis?'disabled':''}>${label||'Next'}</button></div></div>`;
 const crack=(id,pct)=>`<svg class="crk" viewBox="0 0 600 26" preserveAspectRatio="none" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress"><path class="tr" pathLength="1" d="M0 13L90 13 106 4 122 22 140 13 300 13 318 3 336 23 356 13 470 13 486 5 502 21 520 13 600 13"/><path class="fl" id="${id}" pathLength="1" style="stroke-dashoffset:${1-pct/100}" d="M0 13L90 13 106 4 122 22 140 13 300 13 318 3 336 23 356 13 470 13 486 5 502 21 520 13 600 13"/></svg>`;
 
@@ -137,76 +169,129 @@ function check(path){
 function pickerHTML(){ const p=KEYS.picker; if(!p) return ''; const parts=p.cwd==='This PC'?[]:p.cwd.split('\\').filter(Boolean); let acc='';
   const crumbs=`<button data-fp="This PC">This PC</button>`+parts.map((x,i)=>{acc+=(i===0?x+'\\':(acc.endsWith('\\')?'':'\\')+x); const t=acc; return `<span>›</span><button data-fp="${esc(t.replace(/\\$/,i===0?'\\':''))}">${esc(x)}</button>`}).join('');
   const items=FS[p.cwd]||[];
-  return `<div class="scrim"><div class="fp edge" role="dialog" aria-modal="true" aria-label="Choose a folder"><h3>Choose a folder</h3><div class="crumbs">${crumbs}</div><ul class="flist" role="listbox" aria-label="Folders">${items.map((n,i)=>{const full=p.cwd==='This PC'?n:(p.cwd.endsWith('\\')?p.cwd+n:p.cwd+'\\'+n); return `<li role="option" tabindex="0" data-fpi="${esc(full)}" aria-selected="${p.sel===full}">${ico('folder','sm')}<span>${esc(n)}</span>${p.cwd==='This PC'?`<small>${((FREE[n.slice(0,2)]||0)/1000).toFixed(1)} GB free</small>`:''}</li>`}).join('')||'<li style="cursor:default;opacity:.7">This folder is empty</li>'}</ul><div class="foot" style="margin-top:4px"><button class="btn sm" data-fp-act="new">New folder</button><div class="r"><button class="btn sm" data-fp-act="cancel">Cancel</button><button class="btn sm primary" data-fp-act="ok" ${p.cwd==='This PC'?'disabled':''}>Choose this folder</button></div></div></div></div>`; }
+  return `<div class="scrim"><div class="fp edge" role="dialog" aria-modal="true" aria-label="Choose a folder"><h3>Choose a folder</h3><div class="crumbs">${crumbs}</div><ul class="flist" role="listbox" aria-label="Folders">${items.map(n=>{const full=p.cwd==='This PC'?n:(p.cwd.endsWith('\\')?p.cwd+n:p.cwd+'\\'+n); return `<li role="option" tabindex="0" data-fpi="${esc(full)}" aria-selected="${p.sel===full}">${ico('folder','sm')}<span>${esc(n)}</span>${p.cwd==='This PC'?`<small>${((FREE[n.slice(0,2)]||0)/1000).toFixed(1)} GB free</small>`:''}</li>`}).join('')||'<li style="cursor:default;opacity:.7">This folder is empty</li>'}</ul><div class="foot" style="margin-top:4px"><button class="btn sm" data-fp-act="new">New folder</button><div class="r"><button class="btn sm" data-fp-act="cancel">Cancel</button><button class="btn sm primary" data-fp-act="ok" ${p.cwd==='This PC'?'disabled':''}>Choose this folder</button></div></div></div></div>`; }
 
-/* ---------- installer ---------- */
+/* ---------- install ---------- */
 function inst(){ const i=KEYS.i; let m='', over='';
-  if(i===0){ const c=KEYS.checks; m=`<div class="pane">${head('Welcome','Install Painz Browser','A private, accessible browser built on Firefox. It takes about a minute, needs no administrator rights and sends nothing anywhere.')}<div class="checks"><div class="ck ${c>0?'':'wait'}"><i>${ico('check')}</i>Windows 11, version 23H2<span class="r">${c>0?'Supported':'Checking'}</span></div><div class="ck ${c>1?'':'wait'}"><i>${ico('check')}</i>Free space for 410 MB<span class="r">${c>1?'D: has 212 GB':'Checking'}</span></div><div class="ck ${c>2?'':'wait'}"><i>${ico('check')}</i>Setup files<span class="r">${c>2?'412 of 412 match their SHA-256':'Checking'}</span></div></div></div>${foot(false,1,'Next',c<3,'Version 0.1.0 (pre-release)')}`; }
+  if(i===0){ const c=KEYS.checks; const row=(n,t,r,w)=>`<div class="ck ${c>n?'ok':'wait'}"><i>${ico('check')}</i><span class="t">${t}</span><span class="r">${c>n?r:'Checking'}</span></div>`; m=`<div class="pane">${head('Welcome','Install Painz Browser','A private, accessible browser built on Firefox. It takes about a minute, needs no administrator rights and sends nothing anywhere.',true)}<div class="checks">${row(0,'Your version of Windows','Supported')}${row(1,'Free space for the install','D: has enough')}${row(2,'The setup files','All match their SHA-256')}</div></div>${foot(false,1,'Next',c<3,'Version 0.1.0 (pre-release)')}`; }
   if(i===1) m=`<div class="pane">${head('Licence','Free software','You can use, study, change and share Painz.')}<div class="lic edge" tabindex="0" role="region" aria-label="Licence text"><b>GNU General Public License, version 3</b><br>Painz Browser is free software under the GPLv3. It contains code from Mozilla Firefox under the Mozilla Public License 2.0.<br><br>In plain words: you may run it for any purpose, read and change the source, and share your changes under the same licence. There is no warranty.<br><br>The Painz name and the p4inz logo are not part of this grant. Firefox and Tor belong to their owners. Painz is not affiliated with Mozilla or The Tor Project.<br><br>Full text: github.com/p4inz-code/painz-browser/blob/main/LICENSE</div></div>${foot(true,1,'I agree, continue')}`;
-  if(i===2){ const [st,msg]=check(KEYS.path), pct=Math.min(100,NEED/(FREE[drive(KEYS.path)]||1000)*100*40); m=`<div class="pane">${head('Location','Install folder','Painz installs for your user only. Pick a drive with room, since Firefox updates itself into this folder.')}<div class="fld"><span class="field edge"><input id="pathin" value="${esc(KEYS.path)}" aria-label="Install folder" spellcheck="false" autocomplete="off"></span><button class="btn" data-act="browse">${ico('folder','sm')} Browse</button></div><div class="meter ${st==='bad'?'bad':''}" aria-hidden="true"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></div><div class="say ${st}" role="status" aria-live="polite">${esc(msg)}</div><p class="muted" style="font-size:12.5px;margin:0">Needs ${NEED} MB. Never a network folder, a whole drive, Windows or Program Files.</p></div>${foot(true,1,'Next',st==='bad')}`; over=pickerHTML(); }
-  if(i===3) m=`<div class="pane">${head('Options','Choose what to add','Only the first is on. Painz never adds anything you did not ask for, and no offers ever appear.')}<div>${[['desk','Desktop shortcut','An icon on your desktop.'],['start','Start with Windows','Painz never starts on its own unless you ask.'],['def','Make Painz my default browser','You can change this later in Settings.'],['onion','Enable Onion and Tor features','Adds the Tor window. Off by default.']].map(o=>`<div class="opt"><div><b>${o[1]}</b><span class="d">${o[2]}</span></div>${sw(o[0],KEYS.opt[o[0]],o[1])}</div>`).join('')}</div></div>${foot(true,1,'Install',false,esc(KEYS.path))}`;
-  if(i===4){ const p=KEYS.pct, n=Math.round(412*p/100); m=`<div class="pane">${head('Installing','Putting Painz in place','Every file is checked against its published SHA-256 before it is copied. If anything goes wrong, nothing is changed.')}<div>${crack('ip',p)}<div class="stats"><span id="ipf"><b>${n}</b> of 412 files</span><span id="ipt">${p}%</span></div></div><div class="logbox edge" id="lg" aria-hidden="true">${logs.map(l=>`<div class="${/ok/.test(l)?'ok':''}">${esc(l)}</div>`).join('')}</div></div><div class="foot"><span class="meta">${esc(KEYS.path)}</span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`; }
-  if(i===5) m=`<div class="pane"><div class="hero1"><div class="lg" data-logo></div><h1>Painz is installed</h1><p class="sub">Nothing was sent anywhere during setup. Your first launch helps you choose how private you want to be.</p><div class="sum"><div class="row"><span>Version</span><span>0.1.0 (pre-release)</span></div><div class="row"><span>Folder</span><span>${esc(KEYS.path)}</span></div><div class="row"><span>Verified</span><span>412 files, SHA-256</span></div></div>${cb('launch',KEYS.launch,'Open Painz now')}</div></div><div class="foot"><button class="btn" data-go="restart">Close</button><span></span><div class="r"><button class="btn primary" data-flow-go="first">Finish</button></div></div>`;
+  if(i===2){ const [st,msg]=check(KEYS.path), pct=Math.min(100,NEED/(FREE[drive(KEYS.path)]||1000)*100*40); m=`<div class="pane">${head('Location','Install folder','Painz installs for your user only. Pick a drive with room, since Firefox updates itself into this folder.')}<div class="fld"><span class="field edge"><input id="pathin" value="${esc(KEYS.path)}" aria-label="Install folder" spellcheck="false" autocomplete="off"></span><button class="btn" data-act="browse">${ico('folder','sm')} Browse</button></div><div class="meter ${st==='bad'?'bad':''}" aria-hidden="true"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></div><div class="say ${st}" role="status" aria-live="polite">${esc(msg)}</div><p class="muted" style="font-size:12.5px;margin:0">Never a network folder, a whole drive, Windows or Program Files.</p></div>${foot(true,1,'Next',st==='bad')}`; over=pickerHTML(); }
+  if(i===3) m=`<div class="pane">${head('Options','Choose what to add','Only the first is on. Painz never adds anything you did not ask for, and no offers ever appear.')}<div>${[['desk','Desktop shortcut','An icon on your desktop.'],['start','Start with Windows','Painz never starts on its own unless you ask.'],['def','Make Painz my default browser','You can change this later in Settings.'],['onion','Enable Onion and Tor features','Adds the Tor window. Off by default.']].map(o=>`<div class="opt"><div><b>${o[1]}</b><span class="d">${o[2]}</span></div>${sw(o[0],KEYS.opt[o[0]],o[1])}</div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:0">Everything you choose is written to an install record. That record is what makes a clean uninstall possible later.</p></div>${foot(true,1,'Install',false,esc(KEYS.path))}`;
+  if(i===4){ const p=KEYS.pct; m=`<div class="pane">${head('Installing','Putting Painz in place','Every file is checked against its published SHA-256 before it is copied. If anything goes wrong, nothing is changed.',true)}<div>${crack('ip',p)}<div class="stats"><span id="ipf">Checking and copying files</span><span id="ipt">${p}%</span></div></div><div class="logbox edge" id="lg" aria-hidden="true">${logs.map(l=>`<div class="${/ok/.test(l)?'ok':''}">${esc(l)}</div>`).join('')}</div></div><div class="foot"><span class="meta">${esc(KEYS.path)}</span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`; }
+  if(i===5) m=`<div class="pane"><div class="hero1"><h1>Painz is installed</h1><p class="sub">Nothing was sent anywhere during setup. Your first launch helps you choose how private you want to be.</p><div class="sum"><div class="row"><span>Version</span><span>0.1.0 (pre-release)</span></div><div class="row"><span>Folder</span><span>${esc(KEYS.path)}</span></div><div class="row"><span>Install record</span><span>Written, for a clean uninstall</span></div></div>${cb('launch',KEYS.launch,'Open Painz now')}</div></div><div class="foot"><button class="btn" data-go="restart">Close</button><span></span><div class="r"><button class="btn primary" data-flow-go="first">Finish</button></div></div>`;
   return win('Setup 0.1.0',INST,i,m,over)}
 
-/* ---------- first run: this is a page inside the browser, so it has no installer chrome ---------- */
+/* ---------- manage: what you see when Painz is already installed ---------- */
+function man(){ const b=`<div class="pane">${head('Painz Setup','Painz 0.1.0 is installed','Everything about this installation is in one place.',true)}<div class="sum"><div class="row"><span>Folder</span><span>${esc(KEYS.path)}</span></div><div class="row"><span>Version</span><span>0.1.0 (pre-release)</span></div><div class="row"><span>Your data</span><span>Profile folder, kept separate</span></div></div><div class="cards">${[['doc','Doctor','shield','Checks the installation and fixes what it can.'],['upd','Update','dl','Looks for a newer version.'],['unin','Uninstall','trash','Removes Painz, leaving no trace.']].map(c=>`<button type="button" class="pick edge" data-flow="${c[0]}">${ico(c[2])}<b>${c[1]}</b><span>${c[3]}</span></button>`).join('')}</div></div><div class="foot"><span class="meta">Painz Setup runs only when you open it</span><span></span><div class="r"><button class="btn primary">Open Painz</button></div></div>`;
+  return win('Setup 0.1.0',null,0,b)}
+
+/* ---------- doctor: checks, fixes, and only reports what it found ---------- */
+const DOC=[
+ ['Program files','Every file is compared with its published SHA-256.',['fix','Fixed','One file had changed and was replaced from the verified copy.']],
+ ['Install record','The list of what setup installed matches what is on disk.',['ok','Matches','']],
+ ['Shortcuts','Start menu and desktop shortcuts point to this installation.',['fix','Fixed','A shortcut pointed to an old folder. It now points here.']],
+ ['Default browser entry','If Painz is your default browser, its registration is intact.',['ok','Intact','']],
+ ['Updater','The folder can be written to, so updates can install.',['ok','Ready','']],
+ ['Your profile','Opens and reads cleanly. Doctor only looks, it never changes your data.',['need','Needs you','The profile folder is on a drive that is not connected. Reconnect it, or choose another folder.']],
+ ['Free space','Room for the next update.',['ok','Enough','']],
+ ['Leftovers','Temp files from earlier setups.',['fix','Cleared','Old setup files were removed from the temp folder.']]];
+function doc(){ const d=KEYS.doc, n=DOC.length; let b='';
+  if(d.s===0) b=`<div class="pane">${head('Doctor','Check this installation','Doctor compares what is installed with what should be there, and fixes what it safely can. It never changes your bookmarks, passwords or settings.')}<div class="checks">${DOC.map(r=>`<div class="ck"><i>${ico('check')}</i><span class="t">${r[0]}<small>${r[1]}</small></span></div>`).join('')}</div></div><div class="foot"><button class="btn" data-flow="man">Back</button><span class="meta">${n} checks</span><div class="r"><button class="btn primary" data-act="doc-go">Check now</button></div></div>`;
+  if(d.s>=1){ const done=d.s===2; const fixed=DOC.filter(r=>r[2][0]==='fix').length, need=DOC.filter(r=>r[2][0]==='need').length;
+    const rows=DOC.map((r,i)=>{ const st=i<d.i?r[2][0]:(i===d.i&&!done?'scan':'wait'); const res=i<d.i?r[2][1]:(st==='scan'?'Checking':''); return `<div class="ck ${st}"><i>${ico('check')}</i><span class="t">${r[0]}${i<d.i&&r[2][2]?`<small>${r[2][2]}</small>`:''}</span><span class="r">${res}</span></div>`}).join('');
+    const title=!done?'Checking':(need?`Fixed ${fixed}, ${need} needs you`:'Everything looks healthy');
+    const sub=!done?'Looking at each part in turn.':(need?'Doctor fixed what it safely could. One thing needs a decision from you.':`Fixed ${fixed} things.`);
+    b=`<div class="pane">${head('Doctor',title,sub,true)}${done?'':`<div>${crack('dc',Math.round(d.i/n*100))}<div class="stats"><span>${Math.min(d.i+1,n)} of ${n}</span><span></span></div></div>`}<div class="checks">${rows}</div></div><div class="foot"><button class="btn" data-flow="man" ${done?'':'disabled'}>Back</button><span class="meta">${done?'Read-only checks never change your data':''}</span><div class="r">${done?`<button class="btn" data-act="copy" data-what="report">Copy report</button><button class="btn primary" data-flow="man">Done</button>`:`<button class="btn" disabled>Cancel</button>`}</div></div>`; }
+  return win('Doctor',null,0,b)}
+function runDoctor(){ clearInterval(docTimer); KEYS.doc={s:1,i:0}; render(); docTimer=setInterval(()=>{ KEYS.doc.i++; if(KEYS.doc.i>=DOC.length){ clearInterval(docTimer); KEYS.doc.s=2; } render(true); },520); }
+
+/* ---------- update ---------- */
+function upd(){ const u=KEYS.u; let b='';
+  if(u===0) b=`<div class="pane">${head('Update','Painz 0.1.1 is ready','You have 0.1.0. The update was checked against its published SHA-256 before it was kept.',true)}<div class="sum"><div class="row"><span>Installed</span><span>0.1.0</span></div><div class="row"><span>New</span><span>0.1.1</span></div><div class="row"><span>Firefox base</span><span>ESR 153.8.1</span></div></div><p class="sub">Your tabs, bookmarks and settings are kept. If anything goes wrong, the old version comes back.</p></div><div class="foot"><button class="btn" data-flow="man">Not now</button><span></span><div class="r"><button class="btn primary" data-act="upd-go">Update and restart</button></div></div>`;
+  if(u===1) b=`<div class="pane">${head('Updating','Swapping the files','Painz closes, swaps the files and opens again.')}<div>${crack('up',KEYS.pct)}<div class="stats"><span>Copying to a side folder, then checking the copy</span><span id="upt">${KEYS.pct}%</span></div></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`;
+  if(u===2) b=`<div class="pane"><div class="hero1"><h1>Painz 0.1.1 is installed</h1><p class="sub">Your tabs, bookmarks and settings are exactly as you left them.</p></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn primary" data-flow="man">Done</button></div></div>`;
+  return win('Update',null,0,b)}
+
+/* ---------- uninstall: no trace, and you choose what happens to your data ---------- */
+const GROUPS=()=>{ const d=KEYS.data, all=KEYS.mode==='all', k=n=>all?false:(KEYS.mode==='keep'?true:d[n]);
+  const keptAny=!all&&(KEYS.mode==='keep'||d.bm||d.pw||d.set||d.ext);
+  return [
+  ['folder','Program files','From the install record',['D:\\Programs\\Painz\\  (the program and its files)','D:\\Programs\\Painz\\uninstall  (this setup)'],'Removed',true],
+  ['pin','Shortcuts','Start menu and desktop',['Start menu: Painz','Desktop: Painz  (if you added it)'],'Removed',true],
+  ['key','Registry, current user only','Keys setup wrote',['Uninstall entry for Painz','App registration and default-browser entries (if you set them)','File and link handlers set by Painz'],'Removed',true],
+  ['trash','Cache and temp','Always removed',['Browser cache and offline storage','Crash and update scratch files','Setup temp folder'],'Removed',true],
+  ['user','Your data','You choose',[`Bookmarks and history: ${k('bm')?'kept':'removed'}`,`Passwords: ${k('pw')?'kept':'removed'}`,`Settings and themes: ${k('set')?'kept':'removed'}`,`Extensions and their data: ${k('ext')?'kept':'removed'}`,'Downloads: never touched'],keptAny?'Partly kept':'Removed',!keptAny]];};
+function unin(){ const x=KEYS.x, m=KEYS.mode, d=KEYS.data; let b='';
+  const mods=`<div class="cards" role="radiogroup" aria-label="What happens to your data" style="grid-template-columns:repeat(3,1fr)">${[['keep','Keep my data','Remove Painz, keep bookmarks, passwords and settings so a later install picks up where you left off.'],['custom','Let me choose','Pick what to keep: bookmarks, passwords, settings, extensions.'],['all','Remove everything','Erase my data too. Nothing of Painz is left on this computer.']].map(c=>pick('mode',c[0],m===c[0],c[1],c[2])).join('')}</div>`;
+  const tog=m==='custom'?`<div>${[['bm','Bookmarks and history','Keep them for a later install.'],['pw','Passwords','Encrypted, stay on this computer.'],['set','Settings and themes','Your look and your choices.'],['ext','Extensions and their data','Including uBlock Origin settings.']].map(o=>`<div class="opt"><div><b>${o[1]}</b><span class="d">${o[2]}</span></div>${sw('d-'+o[0],d[o[0]],o[1])}</div>`).join('')}</div>`:'';
+  if(x===0) b=`<div class="pane">${head('Uninstall','Remove Painz','Choose what happens to your data. Setup removes the program, its shortcuts, its registry entries, its cache and its temp files either way.')}${mods}${tog}${m==='all'?`<p class="sub">This erases your bookmarks, passwords and settings from this computer. It cannot be undone. Export anything you want first.</p>`:''}</div><div class="foot"><button class="btn" data-flow="man">Cancel</button><span></span><div class="r"><button class="btn primary" data-act="unin-review">See what will be removed</button></div></div>`;
+  if(x===1) b=`<div class="pane">${head('Review','Exactly what will be removed','Taken from the install record that setup wrote when Painz was installed. Setup removes only what is on this list.',true)}<div>${GROUPS().map((g,i)=>`<div class="grp"><button class="gh" aria-expanded="${!!KEYS.open[i]}" data-grp="${i}">${ico(g[0]==='user'?'eye':g[0])}<span class="n">${g[1]}<span class="c"> · ${g[2]}</span></span><span class="tg ${g[4]!=='Removed'?'keep':''}">${g[4]}</span>${ico('chev','sm chv')}</button>${KEYS.open[i]?`<div class="gb">${g[3].map(r=>`<div>${esc(r)}</div>`).join('')}</div>`:''}</div>`).join('')}</div></div><div class="foot"><button class="btn" data-act="unin-back">Back</button><span class="meta">${m==='all'?'Your data will be erased':'Your data choices are respected'}</span><div class="r"><button class="btn danger" data-act="unin-go">Remove Painz</button></div></div>`;
+  if(x===2) b=`<div class="pane">${head('Removing','Taking Painz away','Closing Painz, then removing in this order: files, shortcuts, registry, cache and temp.')}<div>${crack('un',KEYS.pct)}<div class="stats"><span id="uns">Reading the install record</span><span id="unt">${KEYS.pct}%</span></div></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`;
+  if(x===3){ const all=m==='all', kept=!all&&(m==='keep'||d.bm||d.pw||d.set||d.ext);
+    b=`<div class="pane">${head('Done','Painz was removed',kept?'Your chosen data was kept, so a later install picks up where you left off.':'Nothing of Painz is left on this computer.',true)}<div class="sum"><div class="row"><span>Program folder</span><span>Gone</span></div><div class="row"><span>Shortcuts</span><span>Gone</span></div><div class="row"><span>Registry (current user)</span><span>None left</span></div><div class="row"><span>Cache and temp</span><span>Gone</span></div><div class="row"><span>Your data</span><span>${kept?'Kept in your profile folder':'Removed'}</span></div></div><p class="sub">Setup checked each place after removing and lists only what it found. Nothing is left running, scheduled or hidden.</p></div><div class="foot"><span class="meta">Receipt saved to your Documents folder</span><span></span><div class="r"><button class="btn" data-act="copy" data-what="receipt">Copy receipt</button><button class="btn primary" data-go="restart">Close</button></div></div>`; }
+  return win('Uninstall',null,0,b)}
+
+/* ---------- errors: calm, specific, never an alarm ---------- */
+const ERRS={
+ disk:{sev:'notice',t:'There is not enough space on that drive',what:'Painz needs 410 MB free on D: and there is 120 MB.',safe:'Nothing was changed.',todo:['Free some space on D:, or','Choose another drive.'],p:'Choose another drive',s:'Try again',code:'PZ-SPACE-410',exit:4,det:['Needed: 410 MB','Free: 120 MB','Drive: D:']},
+ use:{sev:'info',t:'Painz is still open',what:'Some files cannot be replaced while Painz is running.',safe:'Nothing was changed.',todo:['Setup can close Painz for you. Your tabs are saved and come back next time.'],p:'Close Painz for me',s:'Try again',code:'PZ-BUSY-02',exit:2,det:['Process: painz.exe','Files in use: 3']},
+ bad:{sev:'notice',t:'The setup file looks damaged',what:'One file does not match its published SHA-256, so setup stopped before copying anything.',safe:'Nothing was installed or changed.',todo:['Download the file again from the releases page.','Check its hash against the one listed there.'],p:'Open the releases page',s:'Close',code:'PZ-HASH-05',exit:5,det:['Expected and found hashes are shown here, so you can compare them.']},
+ newer:{sev:'info',t:'A newer Painz is already installed',what:'You have 0.2.0 and this setup is 0.1.0. Installing it would take you back a version.',safe:'Nothing was changed.',todo:['Keep the newer version, or install the older one on purpose.'],p:'Keep the newer version',s:'Install 0.1.0 anyway',code:'PZ-NEWER-03',exit:3,det:['Installed: 0.2.0','This setup: 0.1.0']},
+ os:{sev:'notice',t:"This version of Windows isn't supported",what:'Painz needs Windows 10 (version 1809 or newer) or Windows 11.',safe:'Nothing was installed.',todo:['Update Windows, then run setup again.'],p:'Close',s:'',code:'PZ-OS-01',exit:1,det:['Found: Windows 10 version 1703']},
+ write:{sev:'info',t:"Setup can't write to that folder",what:'Windows did not allow setup to create files in D:\\Programs\\Painz.',safe:'Nothing was changed.',todo:['Choose a folder in your user area, or','Pick a different drive.'],p:'Choose another folder',s:'Try again',code:'PZ-WRITE-06',exit:1,det:['Folder: D:\\Programs\\Painz','Reason: access denied']},
+ later:{sev:'info',t:'A few files will go on the next restart',what:'Three files were still in use, so Windows will remove them the next time it starts. Everything else is already gone.',safe:'Your data is as you chose.',todo:['You do not need to do anything.'],p:'Close',s:'',code:'PZ-LATER-07',exit:0,det:['Pending removal: 3 files','Done by Windows at next start']},
+ twice:{sev:'info',t:'Setup is already running',what:'Another Painz Setup window is open.',safe:'Nothing was changed.',todo:['Switch to the other window, or close it and try again.'],p:'Close',s:'',code:'PZ-RUN-02',exit:2,det:[]}};
+function err(){ const e=ERRS[KEYS.err], open=!!KEYS.dtl[KEYS.err];
+  const tabs=Object.keys(ERRS).map(k=>`<button type="button" class="pick edge" role="radio" aria-checked="${KEYS.err===k}" data-errk="${k}" style="padding:9px 12px"><b style="font-size:12.5px">${ERRS[k].t}</b></button>`).join('');
+  const b=`<div class="pane"><div class="errc ${e.sev}"><div class="mark">${ico(e.sev==='notice'?'info':'info')}</div><div><h1 style="margin-bottom:4px">${e.t}</h1><p class="sub">${e.what}</p></div></div><div class="safe">${ico('check')}<span>${e.safe}</span></div><ul class="todo">${e.todo.map(t=>`<li>${t}</li>`).join('')}</ul><div class="dtl"><button class="h" aria-expanded="${open}" data-dtl="${KEYS.err}">Details ${ico('chev','sm cv')}</button>${open?`<div class="db"><div>Code ${e.code}</div>${e.det.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`:''}</div></div><div class="foot"><span class="meta">Code ${e.code} · exit ${e.exit}</span><span></span><div class="r"><button class="btn" data-act="copy" data-what="details">Copy details</button>${e.s?`<button class="btn">${e.s}</button>`:''}<button class="btn primary">${e.p}</button></div></div>`;
+  return `<div class="cards" style="grid-template-columns:repeat(4,1fr);width:min(980px,96vw);margin-bottom:16px" role="radiogroup" aria-label="Error">${tabs}</div>`+win('Setup',null,0,b)}
+
+/* ---------- first run: a page inside the browser, so it has no setup chrome ---------- */
 function first(){ const f=KEYS.f, P=KEYS.pick; let b='';
   const bar2=`<div class="prog3" aria-hidden="true">${FIRST.map((_,n)=>`<i class="${n<=f?'on':''}"></i>`).join('')}</div>`;
-  const ft=(back,next,l)=>`<div class="foot"><button class="btn" data-go="-1" ${back?'':'disabled'}>Back</button><span></span><div class="r"><button class="btn primary" data-go="1">${l||'Next'}</button></div></div>`;
-  if(f===0) b=`<div class="hero1"><div class="lg" data-logo></div><h1>Welcome to Painz</h1><p class="sub" style="max-width:46ch">Let's set up four things. It takes under a minute, and you can change every answer later.</p></div>${ft(false,1,'Get started')}`;
-  if(f===1) b=`${bar2}<h1>Bring your things</h1><p class="sub">Import from another browser. This is read on your device and never uploaded. You can skip it.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Import from">${[['chrome','Chrome'],['firefox','Firefox'],['brave','Brave'],['none','Skip for now']].map(x=>pick('imp',x[0],P.imp===x[0],x[1],'')).join('')}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Bookmarks, history and logins. Cookies are not imported, so trackers don't follow you.</p></div>${ft(true,1,P.imp==='none'?'Skip':'Import and continue')}`;
-  if(f===2) b=`${bar2}<h1>How private?</h1><p class="sub">This sets how much your browser hides about your device. Higher levels break more websites, and you can lower them for a single site.</p><div class="pane"><div class="cards" role="radiogroup" aria-label="Privacy level">${[['standard','Standard','Blocks known trackers and fingerprinting scripts. Sites work normally.','Recommended'],['strict','Strict','Also hides canvas, fonts and hardware details. A few sites may ask you to verify.',''],['torlevel','Tor-level','Every user looks the same. Breaks many sites.','']].map(x=>pick('priv',x[0],P.priv===x[0],x[1],x[2],x[3]?`<em>${x[3]}</em>`:'')).join('')}</div></div>${ft(true,1)}`;
-  if(f===3) b=`${bar2}<h1>Pick a look</h1><p class="sub">Colours and tab layout. Both can be changed any time, and you can make your own theme.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Theme">${[['painz','Fracture','#0d0a18','#9b72ff'],['paper','Bone','#f7f5fb','#5b2fd0'],['mocha','Mocha','#181825','#cba6f7'],['nord','Nord','#2e3440','#88c0d0']].map(x=>`<button type="button" class="pick edge" role="radio" aria-checked="${P.look===x[0]}" data-pick="look" data-v="${x[0]}"><div class="sw8" style="--p1:${x[2]};--p2:${x[3]}"></div><b>${x[1]}</b></button>`).join('')}</div><div class="cards two" role="radiogroup" aria-label="Tab layout">${pick('layout','vertical',P.layout==='vertical','Vertical tabs','A sidebar. Good for many tabs.')}${pick('layout','horizontal',P.layout==='horizontal','Horizontal tabs','The classic strip along the top.')}</div></div>${ft(true,1)}`;
-  if(f===4) b=`${bar2}<h1>Choose a search engine</h1><p class="sub">Suggestions come from your own history only. Nothing is sent while you type.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Search engine">${['DuckDuckGo','Startpage','Brave Search','Google'].map(x=>pick('eng',x,P.eng===x,x,'')).join('')}</div></div>${ft(true,1)}`;
-  if(f===5) b=`${bar2}<div class="hero1"><h1>You're set</h1><p class="sub">Here is what you chose.</p><div class="sum"><div class="row"><span>Privacy</span><span>${{standard:'Standard',strict:'Strict',torlevel:'Tor-level'}[P.priv]}</span></div><div class="row"><span>Look</span><span>${{painz:'Fracture',paper:'Bone',mocha:'Mocha',nord:'Nord'}[P.look]}, ${P.layout} tabs</span></div><div class="row"><span>Search</span><span>${P.eng}</span></div><div class="row"><span>Telemetry</span><span>None, ever</span></div></div></div><div class="foot"><button class="btn" data-go="-1">Back</button><span></span><div class="r"><button class="btn primary" data-go="restart">Start browsing</button></div></div>`;
-  return `<div class="win wide edge"><div class="tbar" style="background:#0a0716"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="#9b72ff" stroke-width="1.6"/></svg><span><b>Painz</b> Welcome</span><span class="sp"></span></div><div class="body2"><section class="main">${b}</section></div></div>`}
+  const ft=(back,l)=>`<div class="foot"><button class="btn" data-go="-1" ${back?'':'disabled'}>Back</button><span></span><div class="r"><button class="btn primary" data-go="1">${l||'Next'}</button></div></div>`;
+  if(f===0) b=`<div class="hero1"><div class="lg" data-logo></div><h1>Welcome to Painz</h1><p class="sub" style="max-width:46ch">Let's set up four things. It takes under a minute, and you can change every answer later.</p></div>${ft(false,'Get started')}`;
+  if(f===1) b=`${bar2}<h1>Bring your things</h1><p class="sub">Import from another browser. This is read on your device and never uploaded. You can skip it.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Import from">${[['chrome','Chrome'],['firefox','Firefox'],['brave','Brave'],['none','Skip for now']].map(x=>pick('imp',x[0],P.imp===x[0],x[1],'')).join('')}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Bookmarks, history and logins. Cookies are not imported, so trackers don't follow you.</p></div>${ft(true,P.imp==='none'?'Skip':'Import and continue')}`;
+  if(f===2) b=`${bar2}<h1>How private?</h1><p class="sub">This sets how much your browser hides about your device. Higher levels break more websites, and you can lower them for a single site.</p><div class="pane"><div class="cards" role="radiogroup" aria-label="Privacy level">${[['standard','Standard','Blocks known trackers and fingerprinting scripts. Sites work normally.','Recommended'],['strict','Strict','Also hides canvas, fonts and hardware details. A few sites may ask you to verify.',''],['torlevel','Tor-level','Every user looks the same. Breaks many sites.','']].map(x=>pick('priv',x[0],P.priv===x[0],x[1],x[2],x[3]?`<em>${x[3]}</em>`:'')).join('')}</div></div>${ft(true)}`;
+  if(f===3) b=`${bar2}<h1>Pick a look</h1><p class="sub">Colours and tab layout. Both can be changed any time, and you can make your own theme.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Theme">${[['painz','Fracture','#0d0a18','#9b72ff'],['paper','Bone','#f7f5fb','#5b2fd0'],['mocha','Mocha','#181825','#cba6f7'],['nord','Nord','#2e3440','#88c0d0']].map(x=>`<button type="button" class="pick edge" role="radio" aria-checked="${P.look===x[0]}" data-pick="look" data-v="${x[0]}"><div class="sw8" style="--p1:${x[2]};--p2:${x[3]}"></div><b>${x[1]}</b></button>`).join('')}</div><div class="cards two" role="radiogroup" aria-label="Tab layout">${pick('layout','vertical',P.layout==='vertical','Vertical tabs','A sidebar. Good for many tabs.')}${pick('layout','horizontal',P.layout==='horizontal','Horizontal tabs','The classic strip along the top.')}</div></div>${ft(true)}`;
+  if(f===4) b=`${bar2}<h1>Choose a search engine</h1><p class="sub">Suggestions come from your own history only. Nothing is sent while you type.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Search engine">${['DuckDuckGo','Startpage','Brave Search','Google'].map(x=>pick('eng',x,P.eng===x,x,'')).join('')}</div></div>${ft(true)}`;
+  if(f===5) b=`${bar2}<div class="hero1"><h1>You're set</h1><p class="sub">Here is what you chose.</p><div class="sum" style="max-width:440px"><div class="row"><span>Privacy</span><span>${{standard:'Standard',strict:'Strict',torlevel:'Tor-level'}[P.priv]}</span></div><div class="row"><span>Look</span><span>${{painz:'Fracture',paper:'Bone',mocha:'Mocha',nord:'Nord'}[P.look]}, ${P.layout} tabs</span></div><div class="row"><span>Search</span><span>${P.eng}</span></div></div></div><div class="foot"><button class="btn" data-go="-1">Back</button><span></span><div class="r"><button class="btn primary" data-go="restart">Start browsing</button></div></div>`;
+  return `<div class="win wide edge"><div class="tbar"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="#9b72ff" stroke-width="1.6"/></svg><span><b>Painz</b> Welcome</span><span class="sp"></span></div><div class="body2"><section class="main">${b}</section></div></div>`}
 
-/* ---------- update, repair, uninstall, errors ---------- */
-function upd(){ const u=KEYS.u; let b='';
-  if(u===0) b=`<div class="pane">${head('Update','Painz 0.1.1 is ready','You have 0.1.0. The update was checked against its published SHA-256 before it was kept.')}<div class="sum" style="max-width:none"><div class="row"><span>Installed</span><span>0.1.0</span></div><div class="row"><span>New</span><span>0.1.1</span></div><div class="row"><span>Firefox base</span><span>ESR 153.8.1</span></div><div class="row"><span>Size</span><span>96 MB</span></div></div><p class="sub">Security fixes from Mozilla, plus two fixes for the Burn dialog. Your tabs come back after the restart.</p></div><div class="foot"><button class="btn" data-go="restart">Not now</button><span></span><div class="r"><button class="btn primary" data-act="upd-go">Update and restart</button></div></div>`;
-  if(u===1) b=`<div class="pane">${head('Updating','Swapping the files','Painz closes, swaps the files and opens again. If anything goes wrong, the old version comes back.')}<div>${crack('up',KEYS.pct)}<div class="stats"><span>Copying to a side folder, then checking the copy</span><span id="upt">${KEYS.pct}%</span></div></div><div class="logbox edge" aria-hidden="true"><div class="ok">Checked 412 files, SHA-256 ok</div><div>Copying to a side folder</div><div>Checking the copy</div></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`;
-  if(u===2) b=`<div class="pane"><div class="hero1"><div class="lg" data-logo></div><h1>Painz 0.1.1 is installed</h1><p class="sub">Your tabs, bookmarks and settings are exactly as you left them.</p></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn primary" data-go="restart">Reopen Painz</button></div></div>`;
-  return win('Update',null,0,b)}
-function rep(){ const r=KEYS.r; let b='';
-  if(r===0) b=`<div class="pane">${head('Repair','Check this installation','Checks every installed file against its published checksum and replaces any that changed or went missing. Your profile is not touched.')}</div><div class="foot"><button class="btn" data-go="restart">Cancel</button><span></span><div class="r"><button class="btn primary" data-act="rep-go">Check and repair</button></div></div>`;
-  if(r===1) b=`<div class="pane">${head('Checking','412 files')}<div>${crack('rp',KEYS.pct)}<div class="stats"><span>Comparing each file with its checksum</span><span id="rpt">${KEYS.pct}%</span></div></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`;
-  if(r===2) b=`<div class="pane">${head('Done','Repair finished','Two files had changed. Both were replaced from the verified copy.')}<div class="logbox edge" aria-hidden="true"><div class="ok">410 files match</div><div>omni.ja  changed, replaced</div><div>libxul.so  missing, replaced</div><div class="ok">Profile untouched</div></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn primary" data-go="restart">Done</button></div></div>`;
-  return win('Repair',null,0,b)}
-function unin(){ const x=KEYS.x, k=KEYS.keep; let b='';
-  const row=(key,l,d)=>`<div class="opt"><div><b>${l}</b><span class="d">${d}</span></div>${sw('k-'+key,k[key],l)}</div>`;
-  if(x===0) b=`<div class="pane">${head('Uninstall','Remove Painz','Choose what stays on this computer.')}<div>${row('profile','Keep my profile','Bookmarks, history, passwords and settings stay in your profile folder.')}${row('dl','Keep my downloads','Files you saved are never deleted by Painz.')}${row('burn','Burn first','Erase tabs, history, cookies and cache before removing. Cannot be undone.')}</div></div><div class="foot"><button class="btn" data-go="restart">Cancel</button><span></span><div class="r"><button class="btn danger" data-act="unin-go">Remove Painz</button></div></div>`;
-  if(x===1) b=`<div class="pane">${head('Removing','Taking Painz away','Only files listed in the install record are removed.')}<div>${crack('un',KEYS.pct)}<div class="stats"><span>Reading the install record</span><span id="unt">${KEYS.pct}%</span></div></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn" disabled>Cancel</button></div></div>`;
-  if(x===2) b=`<div class="pane"><div class="hero1"><div class="lg" data-logo></div><h1>Painz was removed</h1><p class="sub">${k.profile?'Your profile was kept, so a later install picks up where you left off.':'Your profile was erased too.'} Nothing is left running, scheduled or hidden.</p></div></div><div class="foot"><span></span><span></span><div class="r"><button class="btn primary" data-go="restart">Close</button></div></div>`;
-  return win('Uninstall',null,0,b)}
-const ERRS={disk:['There is not enough space','Painz needs 410 MB free on D: and there is 120 MB.','Free some space, or choose another drive.',['Choose another drive','Try again'],4],use:['A file is in use','Painz is still running, so some files cannot be replaced.','Close all Painz windows, then try again. Nothing was changed.',['Close Painz for me','Try again'],2],bad:['The download is damaged','One file does not match its published SHA-256, so setup stopped before copying anything.','Download the file again from the releases page and check its hash. Your computer is untouched.',['Open the releases page','Close'],5],newer:['A newer Painz is installed','You have 0.2.0 and this setup is 0.1.0. Installing it would downgrade you.','Keep the newer version, or choose to install the older one on purpose.',['Keep the newer version','Install 0.1.0 anyway'],3],os:['This Windows is too old','Painz needs Windows 10 version 1809 or newer, or Windows 11.','Update Windows, or use a different browser until you can.',['Close',''],1]};
-function err(){ const e=ERRS[KEYS.err];
-  const tabs=Object.keys(ERRS).map(k=>`<button type="button" class="pick edge" role="radio" aria-checked="${KEYS.err===k}" data-errk="${k}" style="padding:10px 14px"><b>${ERRS[k][0]}</b></button>`).join('');
-  const b=`<div class="pane">${head('Something went wrong',e[0],e[1])}<p style="margin:4px 0 0;line-height:1.6">${e[2]}</p></div><div class="foot"><span class="meta">Exit code ${e[4]}</span><span></span><div class="r">${e[3][1]?`<button class="btn">${e[3][1]}</button>`:''}<button class="btn primary">${e[3][0]}</button></div></div>`;
-  return `<div class="cards" style="grid-template-columns:repeat(5,1fr);width:min(980px,96vw);margin-bottom:16px" role="radiogroup" aria-label="Error">${tabs}</div>`+win('Setup',null,0,b)}
-function runTimer(sel,done){ clearInterval(timer); KEYS.pct=0; timer=setInterval(()=>{ KEYS.pct=Math.min(100,KEYS.pct+4+Math.floor(Math.random()*8)); const f=$('#'+sel); if(f){f.style.strokeDashoffset=1-KEYS.pct/100; f.parentNode.setAttribute('aria-valuenow',KEYS.pct); const t=$('#'+sel+'t'); if(t) t.textContent=KEYS.pct+'%'; const c=$('#ipf'); if(c) c.innerHTML='<b>'+Math.round(412*KEYS.pct/100)+'</b> of 412 files';} if(sel==='ip'){const L=['Verifying 412 files, SHA-256 ok','Creating the install folder','Copying the browser files','Checking the copy, SHA-256 ok','Writing the install record','Adding the uninstall entry','Cleaning up the temp folder']; const k=Math.floor(KEYS.pct/15); while(logs.length<Math.min(k,L.length)) logs.push(L[logs.length]); const lg=$('#lg'); if(lg) lg.innerHTML=logs.slice(-6).map(l=>`<div class="${/ok/.test(l)?'ok':''}">${esc(l)}</div>`).join('');} if(KEYS.pct>=100){clearInterval(timer); done();} },230); }
+/* ---------- plumbing ---------- */
+function runTimer(sel,done){ clearInterval(timer); KEYS.pct=0; timer=setInterval(()=>{ KEYS.pct=Math.min(100,KEYS.pct+4+Math.floor(Math.random()*8)); const f=$('#'+sel); if(f){f.style.strokeDashoffset=1-KEYS.pct/100; f.parentNode.setAttribute('aria-valuenow',KEYS.pct); const t=$('#'+sel+'t'); if(t) t.textContent=KEYS.pct+'%';}
+  if(sel==='ip'){const L=['Checking every file against its SHA-256: ok','Creating the install folder','Copying the browser files','Checking the copy: ok','Writing the install record','Adding the uninstall entry','Cleaning up the temp folder']; const k=Math.floor(KEYS.pct/15); while(logs.length<Math.min(k,L.length)) logs.push(L[logs.length]); const lg=$('#lg'); if(lg) lg.innerHTML=logs.slice(-5).map(l=>`<div class="${/ok/.test(l)?'ok':''}">${esc(l)}</div>`).join('');}
+  if(sel==='un'){const L=['Closing Painz','Removing program files','Removing shortcuts','Removing registry entries','Removing cache and temp files','Checking for leftovers','Writing the receipt']; const s=$('#uns'); if(s) s.textContent=L[Math.min(L.length-1,Math.floor(KEYS.pct/15))];}
+  if(KEYS.pct>=100){clearInterval(timer); done();} },230); }
 function startWelcome(){ clearInterval(ckTimer); KEYS.checks=0; ckTimer=setInterval(()=>{ KEYS.checks++; if(KEYS.flow==='inst'&&KEYS.i===0) render(true); if(KEYS.checks>=3) clearInterval(ckTimer); },600); }
-function render(keep){ $('#stage').innerHTML=({inst,first,upd,rep,unin,err})[KEYS.flow](); $$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); $$('.top button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.flow===KEYS.flow)); const h=$('#stage h1'); if(h) h.setAttribute('tabindex','-1'); if(keep) $$('.pane').forEach(p=>p.style.animation='none'); }
+function render(keep){ $('#stage').innerHTML=({inst,man,doc,upd,unin,err,first})[KEYS.flow](); $$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); $$('.top button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.flow===KEYS.flow)); const h=$('#stage h1'); if(h) h.setAttribute('tabindex','-1'); if(keep) $$('.pane').forEach(p=>p.style.animation='none'); }
+function reset(){ clearInterval(timer); clearInterval(docTimer); KEYS.i=0;KEYS.f=0;KEYS.u=0;KEYS.x=0;KEYS.picker=null;KEYS.doc={s:0,i:0};KEYS.open={}; }
 document.addEventListener('click',e=>{ const t=e.target.closest('button,li[data-fpi]'); if(!t) return;
   if(t.dataset.fpi!==undefined){ KEYS.picker.sel=t.dataset.fpi; const full=t.dataset.fpi; if(e.detail>1||(FS[full]&&KEYS.picker.cwd==='This PC')){ KEYS.picker.cwd=full; KEYS.picker.sel=null; } render(true); return; }
   if(t.dataset.fp){ KEYS.picker.cwd=t.dataset.fp; KEYS.picker.sel=null; render(true); return; }
   if(t.dataset.fpAct){ const a=t.dataset.fpAct; if(a==='cancel') KEYS.picker=null; if(a==='ok'){ KEYS.path=KEYS.picker.sel||KEYS.picker.cwd; KEYS.picker=null; } if(a==='new'){ const base=KEYS.picker.cwd, nm='Painz'; const full=(base.endsWith('\\')?base:base+'\\')+nm; FS[base]=(FS[base]||[]).concat(nm); FS[full]=[]; KEYS.picker.sel=full; } render(true); return; }
   if(t.dataset.act==='browse'){ KEYS.picker={cwd:KEYS.path.includes('\\')?KEYS.path.slice(0,KEYS.path.lastIndexOf('\\')):'This PC',sel:null}; if(!FS[KEYS.picker.cwd]) KEYS.picker.cwd='This PC'; render(true); const f=$('.flist li'); if(f) f.focus(); return; }
   if(t.dataset.act==='min'||t.dataset.act==='close'){ return; }
+  if(t.dataset.act==='copy'){ const o=t.textContent; t.textContent='Copied'; setTimeout(()=>{ if(t.isConnected) t.textContent=o; },1400); return; }
+  if(t.dataset.dtl){ KEYS.dtl[t.dataset.dtl]=!KEYS.dtl[t.dataset.dtl]; render(true); $(`[data-dtl="${t.dataset.dtl}"]`).focus(); return; }
+  if(t.dataset.grp!==undefined){ KEYS.open[t.dataset.grp]=!KEYS.open[t.dataset.grp]; render(true); $(`[data-grp="${t.dataset.grp}"]`).focus(); return; }
   if(t.dataset.cb){ KEYS[t.dataset.cb]=!KEYS[t.dataset.cb]; render(true); $(`[data-cb="${t.dataset.cb}"]`).focus(); return; }
-  if(t.dataset.errk){KEYS.err=t.dataset.errk;render();$(`[data-errk="${t.dataset.errk}"]`).focus();return}
-  if(t.dataset.opt&&t.dataset.opt.startsWith('k-')){const k=t.dataset.opt.slice(2);KEYS.keep[k]=!KEYS.keep[k];render(true);$(`[data-opt="${t.dataset.opt}"]`).focus();return}
+  if(t.dataset.errk){KEYS.err=t.dataset.errk;render(true);$(`[data-errk="${t.dataset.errk}"]`).focus();return}
+  if(t.dataset.act==='doc-go'){runDoctor();return}
   if(t.dataset.act==='upd-go'){KEYS.u=1;render();runTimer('up',()=>{KEYS.u=2;render()});return}
-  if(t.dataset.act==='rep-go'){KEYS.r=1;render();runTimer('rp',()=>{KEYS.r=2;render()});return}
-  if(t.dataset.act==='unin-go'){KEYS.x=1;render();runTimer('un',()=>{KEYS.x=2;render()});return}
-  if(t.dataset.flow){KEYS.flow=t.dataset.flow;clearInterval(timer);KEYS.i=0;KEYS.f=0;KEYS.u=0;KEYS.r=0;KEYS.x=0;KEYS.picker=null;render(); if(t.dataset.flow==='inst') startWelcome(); return}
+  if(t.dataset.act==='unin-review'){KEYS.x=1;render();return}
+  if(t.dataset.act==='unin-back'){KEYS.x=0;render();return}
+  if(t.dataset.act==='unin-go'){KEYS.x=2;render();runTimer('un',()=>{KEYS.x=3;render()});return}
+  if(t.dataset.opt&&t.dataset.opt.startsWith('d-')){const k=t.dataset.opt.slice(2);KEYS.data[k]=!KEYS.data[k];render(true);$(`[data-opt="${t.dataset.opt}"]`).focus();return}
+  if(t.dataset.flow){KEYS.flow=t.dataset.flow;reset();render(); if(t.dataset.flow==='inst') startWelcome(); const h=$('#stage h1'); if(h&&e.detail===0) h.focus(); return}
   if(t.dataset.flowGo){KEYS.flow='first';KEYS.f=0;render();return}
   if(t.dataset.opt){KEYS.opt[t.dataset.opt]=!KEYS.opt[t.dataset.opt];render(true);$(`[data-opt="${t.dataset.opt}"]`).focus();return}
-  if(t.dataset.pick){KEYS.pick[t.dataset.pick]=t.dataset.v;render(true);$(`[data-pick="${t.dataset.pick}"][data-v="${t.dataset.v}"]`).focus();return}
-  if(t.dataset.go){ if(t.dataset.go==='restart'){KEYS.i=0;KEYS.f=0;KEYS.u=0;KEYS.r=0;KEYS.x=0;render(); if(KEYS.flow==='inst') startWelcome(); return}
+  if(t.dataset.pick){ if(t.dataset.pick==='mode'){KEYS.mode=t.dataset.v;} else KEYS.pick[t.dataset.pick]=t.dataset.v; render(true);$(`[data-pick="${t.dataset.pick}"][data-v="${t.dataset.v}"]`).focus();return}
+  if(t.dataset.go){ if(t.dataset.go==='restart'){reset();render(); if(KEYS.flow==='inst') startWelcome(); return}
     const d=+t.dataset.go; if(KEYS.flow==='inst'){KEYS.i+=d; render(); if(KEYS.i===0) startWelcome(); if(KEYS.i===4){ logs=[]; runTimer('ip',()=>{KEYS.i=5;render()}); } } else {KEYS.f+=d; render();} const h=$('#stage h1'); if(h) h.focus(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='pathin'){ KEYS.path=e.target.value; const [st,msg]=check(KEYS.path); const s=$('.say'); if(s){ s.className='say '+st; s.textContent=msg; } const n=$('.foot .btn.primary'); if(n) n.disabled=(st==='bad'); const m=$('.meter'); if(m) m.classList.toggle('bad',st==='bad'); } });
 document.addEventListener('keydown',e=>{
-  const r=e.target.closest&&e.target.closest('[role=radio][data-pick]'); if(r&&['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){ const g=$$(`[data-pick="${r.dataset.pick}"]`),i=g.indexOf(r),n=g[(i+(/Right|Down/.test(e.key)?1:-1)+g.length)%g.length]; e.preventDefault(); n.click(); }
+  const r=e.target.closest&&e.target.closest('[role=radio][data-pick],[role=radio][data-errk]'); if(r&&['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){ const g=$$('[role=radio]',r.parentNode),i=g.indexOf(r),n=g[(i+(/Right|Down/.test(e.key)?1:-1)+g.length)%g.length]; e.preventDefault(); n.click(); }
   if(KEYS.picker){ if(e.key==='Escape'){ KEYS.picker=null; render(true); return; } const li=e.target.closest&&e.target.closest('li[data-fpi]'); if(li){ const all=$$('li[data-fpi]'),i=all.indexOf(li); if(e.key==='ArrowDown'){e.preventDefault();(all[i+1]||li).focus();} if(e.key==='ArrowUp'){e.preventDefault();(all[i-1]||li).focus();} if(e.key==='Enter'){e.preventDefault(); li.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:2}));} } } });
 window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); render(); startWelcome();
 </script>

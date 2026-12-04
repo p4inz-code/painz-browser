@@ -266,8 +266,8 @@ function startPage(w) {
 }
 function fetchBlock(w) {
   const tor = w.kind === 'tor', net = curWs(w).proxy !== 'direct' || S.netMode === 'proxy' ? 'proxy' : 'direct';
-  const rows = tor ? [['mode', 'tor · 3 relays'], ['saved', 'nothing'], ['storage', 'none, ever'], ['telemetry', '0 sent']]
-    : [['engine', 'gecko · esr 153.8'], ['base', 'firefox esr, forked'], ['net', net], ['trackers', stats.blocked.toLocaleString() + ' blocked'], ['telemetry', '0 sent, ever'], ['theme', (PRESETS[S.preset] || { name: 'custom' }).name.toLowerCase()], ['tabs', w.tabs.length + ' · ' + curWs(w).name.toLowerCase()]];
+  const rows = tor ? [['mode', 'tor · 3 relays'], ['saved', 'nothing'], ['storage', 'none, ever'], ['telemetry', 'none, by design']]
+    : [['engine', 'gecko · esr 153.8'], ['base', 'firefox esr, forked'], ['net', net], ['trackers', stats.blocked.toLocaleString() + ' (example)'], ['telemetry', 'none, by design'], ['theme', (PRESETS[S.preset] || { name: 'custom' }).name.toLowerCase()], ['tabs', w.tabs.length + ' · ' + curWs(w).name.toLowerCase()]];
   const pal = ['--accent-text', '--danger-text', '--warn-text', '--ok-text', '--tor', '--text', '--dim', '--bstrong'];
   return `<div class="fetch edge" role="group" aria-label="Browser summary"><div class="logo">${logoSVG()}</div><div><div class="hd">painz@${tor ? 'tor' : 'browser'}</div><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class="pal" aria-hidden="true">${pal.map(c => `<i style="--c:var(${c})"></i>`).join('')}</div></div></div>`;
 }
@@ -370,7 +370,7 @@ function shieldPopHTML() {
   const s = SITES[i.host], on = protOn(w, i.host), tier = tierFor(w, i.host), lock = w.kind === 'tor';
   const trk = s && on ? s.trackers : [];
   return `<h3>${esc(i.host)}</h3>
-    <div class="row"><span class="big">${t.blocked}</span><span class="muted">trackers and ads blocked on this page</span></div>
+    <div class="row"><span class="big">${t.blocked}</span><span class="muted">trackers and ads blocked on this page (example numbers in this preview)</span></div>
     ${trk.length ? trk.map(x => `<div class="trk"><span>${esc(x[0])} <span class="muted">· ${x[1]}</span></span><b>${x[2]}</b></div>`).join('') : `<p class="muted">${on ? 'No trackers found on this page.' : 'Protections are off for this site.'}</p>`}
     <div class="sep"></div>
     <div class="row" style="justify-content:space-between"><b id="fpl">Fingerprint protection</b>${lock ? `<span class="pill-lock">${ico('lock', 'sm')} Locked</span>` : ''}</div>
