@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New tab</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{height:100%;overflow:auto}
+body{display:grid;place-items:center;background:var(--bg)}
+main{width:min(640px,92vw);display:flex;flex-direction:column;align-items:center;gap:22px;padding:40px 0}
+.mark{width:88px;height:88px}
+h1{font:600 32px/1.1 var(--ui);letter-spacing:-.015em;margin:0}
+form{display:flex;gap:10px;width:100%}
+form .field{flex:1}
+form input{width:100%}
+.note{color:var(--dim);font-size:13px;margin:0;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" data-logo></div>
+  <h1>Painz</h1>
+  <form id="f" role="search" aria-label="Search">
+    <span class="field edge"><input id="q" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false" autofocus></span>
+    <button class="btn primary" type="submit">Search</button>
+  </form>
+  <p class="note">Nothing on this page comes from the internet.</p>
+</main>
+<script src="shim.js"></script>
+<script>
+$$('[data-logo]').forEach(e => e.innerHTML = logoSVG(true));
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = document.getElementById('q').value.trim();
+  if (!text) return;
+  await Services.search.init();
+  const engine = await Services.search.getDefault();
+  location.href = engine.getSubmission(text).uri.spec;
+});
+</script>
+</body>
+</html>

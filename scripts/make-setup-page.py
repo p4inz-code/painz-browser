@@ -75,6 +75,10 @@ for f in (PROTO / "assets" / "fonts").glob("*.woff2"):
     shutil.copy(f, dest / "fonts" / f.name)
 for name in ("setup-art.gif", "setup-art.png", "favicon.png", "logo.jpg"):
     shutil.copy(PROTO / "assets" / name, dest / name)
+# The local start page (new tab), from ui/painz/start/.
+for f in (ROOT / "ui" / "painz" / "start").glob("*"):
+    shutil.copy(f, dest / f.name)
+
 # jar.mn: every file above, registered under chrome://browser/content/painz/ (the browser's own package).
 files = sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file())
 NL = chr(10)

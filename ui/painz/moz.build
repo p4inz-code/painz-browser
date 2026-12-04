@@ -10,6 +10,7 @@ JAR_MANIFESTS += ["jar.mn"]
 EXTRA_JS_MODULES.painz += [
     "PainzCommandLine.sys.mjs",
     "PainzSetup.sys.mjs",
+    "PainzStartup.sys.mjs",
 ]
 
 XPCOM_MANIFESTS += [
