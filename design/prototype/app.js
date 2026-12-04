@@ -143,7 +143,7 @@ wins.normal = mkWin('normal');
 const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function favHTML(t) {
   const i = info(t.url);
-  if (i.internal) return `<span class="fav" style="--fc:var(--accent);color:var(--accent-ink)" aria-hidden="true">${i.host === 'settings' ? '⚙' : 'P'}</span>`;
+  if (i.internal) return `<span class="fav" style="--fc:var(--accent);color:var(--accent-ink)" aria-hidden="true">${i.host === 'settings' ? 'S' : 'P'}</span>`;
   const s = SITES[i.host];
   return `<span class="fav" style="--fc:${s ? s.color : '#667'}" aria-hidden="true">${esc((s ? s.title : '?')[0])}</span>`;
 }
@@ -181,7 +181,7 @@ function renderToolbar() {
     <div id="omni">
       <button class="chip ${mode === 'tor' ? 'torchip' : ''}" data-pop="conn" data-action="conn-pop" aria-haspopup="dialog" aria-label="Connection: ${{ tor: 'through Tor', proxy: 'through a proxy', direct: 'direct' }[mode]}">${ico(mode === 'tor' ? 'onion' : mode === 'proxy' ? 'net' : 'globe', 'sm')}<span class="lbl">${{ tor: 'Tor', proxy: 'Proxy', direct: 'Direct' }[mode]}</span></button>
       <button class="chip ${secure[0] === 'warn' ? 'warn' : ''}" data-pop="site" data-action="shield-pop" aria-haspopup="dialog" aria-label="Site information: ${secure[1]}">${ico(secure[0] === 'painz' ? 'info' : 'lock', 'sm')}<span class="lbl">${secure[1]}</span></button>
-      <span class="ps1" aria-hidden="true">❯</span><input id="omnibox" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and search bar" placeholder="Search with ${esc(S.engine)} or enter address" value="${esc(dispURL(t))}">
+      <span class="ps1" aria-hidden="true">${ico('chev', 'sm')}</span><input id="omnibox" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and search bar" placeholder="Search with ${esc(S.engine)} or enter address" value="${esc(dispURL(t))}">
       <div id="sug" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
     </div>
     <button class="tb" data-pop="shield" data-action="shield-pop" aria-haspopup="dialog" aria-label="Protection panel, ${t.blocked} trackers blocked on this page" style="color:${on ? 'var(--accent-text)' : 'var(--warn-text)'}">${ico('shield')}${t.blocked ? `<span class="badge" aria-hidden="true">${t.blocked}</span>` : ''}</button>
@@ -236,7 +236,7 @@ function pageHTML(w, t) {
   if (i.host.endsWith('.onion') && w.kind !== 'tor') return onionBlocked();
   const s = SITES[i.host];
   if (!s) return errorPage(`We can't find ${esc(i.host)}`, true);
-  if (s.fragile && tierFor(w, i.host) === 'torlevel') return `<div class="site"><div class="broken"><div class="e">&#9888;</div><h1>We couldn't verify your browser</h1><p>This bank checks your screen size, time zone and fonts. Your protection level hides them, so the site thinks something is wrong.</p><p><small>Error 4031, ${esc(i.host)} (demo of a site broken by strong fingerprint protection)</small></p></div></div>`;
+  if (s.fragile && tierFor(w, i.host) === 'torlevel') return `<div class="site"><div class="broken"><div class="e">${ico('info')}</div><h1>We couldn't verify your browser</h1><p>This bank checks your screen size, time zone and fonts. Your protection level hides them, so the site thinks something is wrong.</p><p><small>Error 4031, ${esc(i.host)} (demo of a site broken by strong fingerprint protection)</small></p></div></div>`;
   return siteHTML(s, i.host);
 }
 const nav = (u, txt) => `<a href="#" data-nav="${u}">${txt}</a>`;
@@ -250,7 +250,7 @@ function siteHTML(s, host) {
   return wrap(`<h1>Demo Library</h1><p>An onion service. You reached it without any exit node, and this site cannot see your IP address.</p><p>Collection: ${nav('https://wiki.example/', 'public domain books')} (links back to the normal web).</p>`);
 }
 function errorPage(msg, sites) {
-  return `<div class="err"><div class="big">&#128269;</div><h1>${msg}</h1><p class="muted">This prototype only knows a few demo sites.</p>${sites ? `<p>${Object.keys(SITES).filter(h => !h.endsWith('.onion')).map(h => nav('https://' + h + '/', h)).join(' · ')}</p>` : ''}</div>`;
+  return `<div class="err"><div class="big">${ico('search')}</div><h1>${msg}</h1><p class="muted">This prototype only knows a few demo sites.</p>${sites ? `<p>${Object.keys(SITES).filter(h => !h.endsWith('.onion')).map(h => nav('https://' + h + '/', h)).join(' · ')}</p>` : ''}</div>`;
 }
 function onionBlocked() {
   return `<div class="err"><div class="big">${ico('onion')}</div><h1>This is an onion address</h1><p class="muted">Onion sites only open in a Tor window. Your normal window sends nothing to the Tor network.</p>${S.onion ? '<button class="btn primary" data-action="newtor">Open a Tor window</button>' : '<p>Onion and Tor features are switched off.</p><button class="btn primary" data-nav="painz://settings#network">Turn them on in Settings</button>'}</div>`;
@@ -261,7 +261,7 @@ function startPage(w) {
   if (tor && S.onion) tiles.push(['demolibrary3q9x.onion', 'Demo Library', 'L', '#8b5cf6']);
   return `<div class="start"><div class="logo big">${logoSVG(true)}</div><h1>${tor ? 'Tor window' : 'Painz'}</h1><p class="sub">${tor ? 'Nothing here is saved. Your traffic goes through three Tor relays.' : 'Private by default. Nothing on this page comes from the internet.'}</p>
     <form class="sbox" data-form="search" role="search">${ico('search')}<input name="q" aria-label="Search the web" placeholder="Search with ${esc(S.engine)}" autocomplete="off">${ddBtn('startEng', engs, S.engine, v => { S.engine = v; save(); renderToolbar(); renderViewport(); }, 'Search engine')}<button class="btn primary" type="submit">Search</button></form>
-    <div class="tiles">${tiles.map(x => `<a class="tile" href="#" data-nav="${x[0].endsWith('.onion') ? 'http://' : 'https://'}${x[0]}/"><span class="fav" style="--fc:${x[3]}">${x[2]}</span><span>${x[1]}</span></a>`).join('')}<a class="tile" href="#" data-nav="painz://settings"><span class="fav" style="--fc:var(--accent);color:var(--accent-ink)">&#9881;</span><span>Settings</span></a></div>
+    <div class="tiles">${tiles.map(x => `<a class="tile" href="#" data-nav="${x[0].endsWith('.onion') ? 'http://' : 'https://'}${x[0]}/"><span class="fav" style="--fc:${x[3]}">${x[2]}</span><span>${x[1]}</span></a>`).join('')}<a class="tile" href="#" data-nav="painz://settings"><span class="fav" style="--fc:var(--accent);color:var(--accent-ink)">S</span><span>Settings</span></a></div>
     ${fetchBlock(w)}</div>`;
 }
 function fetchBlock(w) {
@@ -303,7 +303,7 @@ const rngRow = (k, l, d, min, max, step, unit) => `<div class="setrow"><div clas
 function ratiosHTML() {
   const th = resolvedTheme(); if (th === 'hc') return '<span class="ratio ok">High contrast: colours are fixed to meet AAA</span>';
   const surf = surf3(), ink = inkFor(S.accent), a = contrast(S.accent, ink), b = contrast(ensure(S.accent, surf, 4.5), surf), c = contrast(S.accent, surf);
-  const r = (n, v, min) => `<span class="ratio ${v >= min ? 'ok' : 'bad'}">${v >= min ? '&#10003;' : '&#9888;'} ${n} ${v.toFixed(1)}:1</span>`;
+  const r = (n, v, min) => `<span class="ratio ${v >= min ? 'ok' : 'bad'}">${v >= min ? ico('check', 'sm') : ico('info', 'sm')} ${n} ${v.toFixed(1)}:1</span>`;
   return `${r('Button text', a, 4.5)} ${r('Accent text (auto-adjusted)', b, 4.5)} ${r('Accent shape vs background', c, 3)}`;
 }
 function themeJSON() { return JSON.stringify({ name: 'My theme', base: S.theme, accent: S.accent, radius: S.radius, density: S.density, fontSize: S.fs }, null, 2); }
@@ -316,7 +316,7 @@ function settingsPage(sec) {
       <div class="tiers" role="radiogroup" aria-label="Fingerprint protection level">${[['standard', 'Standard', 'Blocks known fingerprinting scripts. Sites work normally.', 'Recommended'], ['strict', 'Strict', 'Also hides canvas, fonts and hardware details. Some sites ask you to verify.', 'May break a few sites'], ['torlevel', 'Tor-level', 'Every user looks the same: fixed window size, UTC time, no WebGL.', 'Breaks many sites']].map(t => `<button type="button" class="tier edge" role="radio" aria-checked="${S.fp === t[0]}" data-rad="fp" data-v="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span><em>${t[3]}</em></button>`).join('')}</div></div>
     <div class="card"><h3>Blocking</h3>${swRow('https', 'HTTPS-only mode', 'Warn before opening sites without encryption.')}${swRow('gpc', 'Send Global Privacy Control', 'Tells sites not to sell or share your data.')}
       <div class="setrow"><div class="l"><b>Trackers and ads</b><span>uBlock Origin (bundled) and strict tracking protection. Cookies are split per site.</span></div><span class="pill-lock">${ico('check', 'sm')} On</span></div>
-      ${swRow('safe', 'Malicious-site protection (local lists)', 'Checked against a list stored on your device.')}</div>
+      <div class="setrow"><div class="l"><b>Malicious-site protection</b><span>Off. Painz does not ask any company whether a site is dangerous, so nothing about the sites you visit is sent for that. It also means a known phishing page will not be flagged.</span></div><span class="pill-lock">${ico('lock', 'sm')} Off</span></div></div>
     <div class="card"><h3>Data collection</h3><div class="setrow"><div class="l"><b>Telemetry</b><span>Painz never collects usage data. This cannot be switched on.</span></div><span class="pill-lock">${ico('lock', 'sm')} Off, locked</span></div>
       ${selRow('crash', 'Crash reports', 'Never sent automatically. You choose each time.', [['ask', 'Ask me each time'], ['never', 'Never ask']])}</div>
     <div class="card"><h3>Burn</h3><p>The flame button erases what you choose in one step. Choose its defaults.</p>${swRow('burnHist', 'History', '')}${swRow('burnCook', 'Cookies and site data', '')}${swRow('burnCache', 'Cache', '')}${swRow('burnTabs', 'Open tabs and Tor window', '')}</div>`;
@@ -396,7 +396,7 @@ function connPopHTML() {
 }
 function wsPopHTML() {
   const w = W();
-  return `<h3>Workspaces</h3><div role="menu">${WSL.map(x => `<button class="menu-item" role="menuitemradio" aria-checked="${x.id === w.ws}" data-action="setws" data-id="${x.id}"><span class="dot" style="--c:${x.color}"></span><span>${esc(x.name)}</span><span class="kb">${w.tabs.filter(t => t.ws === x.id).length} tabs ${x.id === w.ws ? '✓' : ''}</span></button>`).join('')}</div><div class="sep"></div>${mi('newws', 'New workspace', '', '', 'plus')}${mi('settings-ws', 'Manage workspaces', '', '', 'gear')}`;
+  return `<h3>Workspaces</h3><div role="menu">${WSL.map(x => `<button class="menu-item" role="menuitemradio" aria-checked="${x.id === w.ws}" data-action="setws" data-id="${x.id}"><span class="dot" style="--c:${x.color}"></span><span>${esc(x.name)}</span><span class="kb">${w.tabs.filter(t => t.ws === x.id).length} tabs ${x.id === w.ws ? ico('check', 'sm') : ''}</span></button>`).join('')}</div><div class="sep"></div>${mi('newws', 'New workspace', '', '', 'plus')}${mi('settings-ws', 'Manage workspaces', '', '', 'gear')}`;
 }
 function menuPopHTML() {
   const o = S.onion;

@@ -70,7 +70,8 @@ families = set(m for decl in re.findall(r'--(?:ui|mono|display)\s*:\s*([^;]+);',
 if len(families) > 3:
     add("warn", "font-count", "css", f"{len(families)} font families in tokens: {sorted(families)}")
 sizes = set(re.findall(r"font-size\s*:\s*([\d.]+)px", all_css)) | set(re.findall(r"font:\s*(?:\d{3}\s+)?([\d.]+)px", all_css))
-if len(sizes) > 14:
+sizes = {s for s in sizes if float(s) <= 48}  # display sizes on posters and the brand sheet are not interface text
+if len(sizes) > 12:
     add("warn", "size-count", "css", f"{len(sizes)} distinct font sizes ({', '.join(sorted(sizes, key=float))}). A scale has fewer steps.")
 weights = set(re.findall(r"font-weight\s*:\s*(\d+)", all_css)) | set(re.findall(r"font:\s*(\d{3})\s", all_css))
 shipped = {"400", "500", "600"}
@@ -98,6 +99,13 @@ for name, t in all_html.items():
         add("error", "emoji", name, "Emoji in the page text. Use drawn marks.")
     if re.search(r"<(?:h1|h2)[^>]*>[^<]*[✨⚡\U0001F680]", t):
         add("error", "emoji-heading", name, "Emoji in a heading.")
+
+# Emoji and dingbat symbols in scripts and as character references, not only in page text.
+import glob as _g
+for f in sorted(_g.glob(str(PROTO / "*.js"))) + sorted(_g.glob(str(PROTO / "*.html"))):
+    tx = pathlib.Path(f).read_text(encoding="utf-8", errors="replace")
+    if re.search(r"[🌀-🫿☀-➿⬀-⯿]", tx) or re.search(r"&#(?:1[2-9]\d{4}|9[7-9]\d{2}|1\d{4});", tx) or re.search(r"&#x1F[0-9A-F]{3};", tx, re.I):
+        add("error", "emoji-symbol", pathlib.Path(f).name, "Emoji or a symbol character in a script or character reference. Use a drawn icon.")
 
 # 4. Copy tells --------------------------------------------------------------------------
 triplet = re.compile(r"\b([A-Z][a-z]+)\.\s+([A-Z][a-z]+)\.\s+([A-Z][a-z]+)\.")
