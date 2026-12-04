@@ -44,14 +44,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export PAINZ_WORK="D:/painz-work"
+          export PAINZ_WORK="/d/painz-work"
           bash scripts/fetch-source.sh
 
       - name: Apply patch series and overlay Painz files
         shell: bash
         run: |
           set -euo pipefail
-          export PAINZ_WORK="D:/painz-work"
+          export PAINZ_WORK="/d/painz-work"
           bash scripts/apply-patches.sh
           bash scripts/overlay-ui.sh
           cp mozconfig/windows-x86_64.mozconfig "$PAINZ_WORK/src/mozconfig"
