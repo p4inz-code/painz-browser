@@ -140,6 +140,11 @@ jobs:
           } >> report.md
           cat report.md
 
+      # The privacy gate: any host outside config/allowed-hosts.txt marks this step failed, without hiding the report.
+      - name: Privacy gate
+        continue-on-error: true
+        run: python3 scripts/check-capture.py report.md
+
       - name: Upload the report
         uses: actions/upload-artifact@v7
         with:

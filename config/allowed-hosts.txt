@@ -1,0 +1,20 @@
+# Hosts an idle Painz build may contact, and why. The privacy gate (scripts/check-capture.py) fails if a capture shows any
+# other host. Anything added here must also be disclosed in the release notes and design/WORDING.md.
+
+# uBlock Origin updating its own filter lists (open item O9).
+ublockorigin.pages.dev
+ublockorigin.github.io
+cdn.jsdelivr.net
+publicsuffix.org
+pgl.yoyo.org
+curbengh.github.io
+malware-filter.gitlab.io
+raw.githubusercontent.com
+
+# Response headers from the hosts above name this reporting endpoint. Painz does not send reports to it. It appears in
+# the log as text, not as a connection.
+a.nel.cloudflare.com
+
+# Firefox's resolver logs this name when it sets up DNS over HTTPS ("MaybeSetPrivateURI"). The DNSOverHTTPS policy turns
+# DoH off, so this is a configuration string and not a request. If a capture ever shows a connection to it, remove this line.
+mozilla.cloudflare-dns.com
