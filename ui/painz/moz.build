@@ -1,0 +1,20 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Painz's own browser component: setup, repair and uninstall (docs/INSTALLER_PLAN.md).
+# Copied into browser/components/painz/ by scripts/overlay-ui.sh and registered by patches/0002.
+
+JAR_MANIFESTS += ["jar.mn"]
+
+EXTRA_JS_MODULES.painz += [
+    "PainzCommandLine.sys.mjs",
+    "PainzSetup.sys.mjs",
+]
+
+XPCOM_MANIFESTS += [
+    "components.conf",
+]
+
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "General")

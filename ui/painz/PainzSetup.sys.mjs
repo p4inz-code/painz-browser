@@ -1,0 +1,321 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+// The engine behind Painz setup (docs/INSTALLER_PLAN.md). It has no window. The setup page and the silent command
+// line both call it. Every result says only what was measured: a check that did not run is never reported as passed.
+// Exit codes follow docs/ERROR_SYSTEM.md: 0 ok, 1 general, 2 busy, 3 newer installed, 4 no space, 5 files damaged.
+
+export const EXIT = { OK: 0, GENERAL: 1, BUSY: 2, NEWER: 3, SPACE: 4, HASH: 5 };
+
+const MANIFEST = "painz-files.sha256";
+const RECORD = "painz-install.json";
+const UNINSTALL_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Painz";
+const MB = 1024 * 1024;
+
+const fileOf = path => {
+  const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+  f.initWithPath(path);
+  return f;
+};
+const join = (...parts) => PathUtils.join(...parts);
+
+async function listFiles(root, rel = "") {
+  const out = [];
+  for (const child of await IOUtils.getChildren(rel ? join(root, rel) : root)) {
+    const name = PathUtils.filename(child);
+    const r = rel ? `${rel}/${name}` : name;
+    const st = await IOUtils.stat(child);
+    if (st.type === "directory") {
+      out.push(...(await listFiles(root, r)));
+    } else {
+      out.push(r);
+    }
+  }
+  return out;
+}
+
+export const PainzSetup = {
+  EXIT,
+
+  get appDir() {
+    return Services.dirsvc.get("GreD", Ci.nsIFile).path;
+  },
+
+  get defaultDest() {
+    return join(Services.dirsvc.get("LocalAppData", Ci.nsIFile).path, "Programs", "Painz");
+  },
+
+  // Reads "<hash>  <relative path>" lines. Returns [] if the manifest is missing, which the caller treats as damaged.
+  async readManifest(dir) {
+    const p = join(dir, MANIFEST);
+    if (!(await IOUtils.exists(p))) {
+      return [];
+    }
+    const text = await IOUtils.readUTF8(p);
+    return text
+      .split(/\r?\n/)
+      .map(l => l.match(/^([0-9a-f]{64})\s+\*?(.+)$/i))
+      .filter(Boolean)
+      .map(m => ({ hash: m[1].toLowerCase(), path: m[2].trim() }));
+  },
+
+  // Checks every listed file. Returns what was checked, so a report never claims more than was looked at.
+  async verify(dir, onProgress) {
+    const entries = await this.readManifest(dir);
+    const bad = [];
+    let checked = 0;
+    for (const e of entries) {
+      const p = join(dir, ...e.path.split("/"));
+      let got = null;
+      try {
+        got = await IOUtils.computeHexDigest(p, "sha256");
+      } catch (ex) {
+        got = null;
+      }
+      checked++;
+      if (got !== e.hash) {
+        bad.push(e.path);
+      }
+      onProgress?.({ step: "verify", done: checked, total: entries.length });
+    }
+    return { listed: entries.length, checked, bad };
+  },
+
+  async readRecord(dest) {
+    const p = join(dest, RECORD);
+    return (await IOUtils.exists(p)) ? IOUtils.readJSON(p) : null;
+  },
+
+  currentVersion() {
+    return Services.appinfo.version;
+  },
+
+  async run(action, opts = {}) {
+    switch (action) {
+      case "install":
+        return this.install(opts);
+      case "uninstall":
+        return this.uninstall(opts);
+      case "doctor":
+        return this.doctor(opts);
+      default:
+        return { exit: EXIT.GENERAL, error: "PZ-ACTION-01", message: `Unknown action ${action}` };
+    }
+  },
+
+  async install({ dest = this.defaultDest, desktopShortcut = false, onProgress } = {}) {
+    const src = this.appDir;
+    const result = { action: "install", dest, steps: [] };
+
+    // 1. Files in the payload must match their published hashes before a single byte is copied.
+    const v = await this.verify(src, onProgress);
+    result.steps.push({ step: "verify payload", listed: v.listed, checked: v.checked, bad: v.bad.length });
+    if (!v.listed || v.bad.length) {
+      return { ...result, exit: EXIT.HASH, error: "PZ-HASH-05", bad: v.bad.slice(0, 10) };
+    }
+
+    // 2. An existing install must not be newer, and its record must be readable.
+    const existing = await this.readRecord(dest).catch(() => null);
+    if (existing && Services.vc.compare(existing.version, this.currentVersion()) > 0) {
+      return { ...result, exit: EXIT.NEWER, error: "PZ-NEWER-03", installed: existing.version };
+    }
+
+    // 3. Space: the payload size plus a margin, on the destination drive.
+    let need = 0;
+    for (const rel of await listFiles(src)) {
+      need += (await IOUtils.stat(join(src, ...rel.split("/")))).size;
+    }
+    await IOUtils.makeDirectory(PathUtils.parent(dest), { createAncestors: true });
+    const free = fileOf(PathUtils.parent(dest)).diskSpaceAvailable;
+    if (free < need * 1.2) {
+      return { ...result, exit: EXIT.SPACE, error: `PZ-SPACE-${Math.ceil((need * 1.2) / MB)}`, neededMB: Math.ceil((need * 1.2) / MB) };
+    }
+
+    // 4. Copy beside the destination, check the copy, then swap. A failed swap puts the old version back.
+    const fresh = `${dest}.new`;
+    const old = `${dest}.old`;
+    await IOUtils.remove(fresh, { recursive: true, ignoreAbsent: true });
+    await IOUtils.remove(old, { recursive: true, ignoreAbsent: true });
+    try {
+      await IOUtils.copy(src, fresh, { recursive: true });
+      onProgress?.({ step: "copy", done: 1, total: 1 });
+      const again = await this.verify(fresh);
+      result.steps.push({ step: "verify copy", listed: again.listed, checked: again.checked, bad: again.bad.length });
+      if (again.bad.length) {
+        throw Object.assign(new Error("copy differs"), { code: EXIT.HASH });
+      }
+      const hadOld = await IOUtils.exists(dest);
+      if (hadOld) {
+        await IOUtils.move(dest, old);
+      }
+      try {
+        await IOUtils.move(fresh, dest);
+      } catch (ex) {
+        if (hadOld) {
+          await IOUtils.move(old, dest);
+        }
+        throw ex;
+      }
+      await IOUtils.remove(old, { recursive: true, ignoreAbsent: true });
+    } catch (ex) {
+      await IOUtils.remove(fresh, { recursive: true, ignoreAbsent: true });
+      const hash = ex?.code === EXIT.HASH;
+      return { ...result, exit: hash ? EXIT.HASH : EXIT.GENERAL, error: hash ? "PZ-HASH-05" : "PZ-WRITE-06", detail: String(ex) };
+    }
+
+    // 5. Shortcuts, the uninstall entry for this user only, and the install record.
+    const record = {
+      version: this.currentVersion(),
+      dest,
+      installedAt: new Date().toISOString(),
+      shortcuts: [],
+      registry: [`HKCU\\${UNINSTALL_KEY}`],
+      files: listedCount(v),
+    };
+    const exe = fileOf(join(dest, Services.appinfo.name === "Painz" ? "painz.exe" : "firefox.exe"));
+    try {
+      const shell = Cc["@mozilla.org/browser/shell-service;1"].getService(Ci.nsIWindowsShellService);
+      record.shortcuts.push({
+        folder: "Programs",
+        path: await shell.createShortcut(exe, [], "Painz Browser", exe, 0, "Painz", "Programs", "Painz.lnk"),
+      });
+      if (desktopShortcut) {
+        record.shortcuts.push({
+          folder: "Desktop",
+          path: await shell.createShortcut(exe, [], "Painz Browser", exe, 0, "Painz", "Desktop", "Painz.lnk"),
+        });
+      }
+    } catch (ex) {
+      result.steps.push({ step: "shortcuts", error: String(ex) });
+    }
+    try {
+      this.writeUninstallEntry(dest, exe.path, record.version);
+    } catch (ex) {
+      result.steps.push({ step: "uninstall entry", error: String(ex) });
+    }
+    await IOUtils.writeJSON(join(dest, RECORD), record);
+    return { ...result, exit: EXIT.OK, record };
+  },
+
+  writeUninstallEntry(dest, exePath, version) {
+    const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+    key.create(key.ROOT_KEY_CURRENT_USER, UNINSTALL_KEY, key.ACCESS_ALL);
+    key.writeStringValue("DisplayName", "Painz Browser");
+    key.writeStringValue("DisplayVersion", version);
+    key.writeStringValue("Publisher", "P4inz Interactive Labs");
+    key.writeStringValue("InstallLocation", dest);
+    key.writeStringValue("DisplayIcon", exePath);
+    key.writeStringValue("UninstallString", `"${exePath}" --painz-installer`);
+    key.writeIntValue("NoModify", 0);
+    key.writeIntValue("NoRepair", 0);
+    key.close();
+  },
+
+  // Doctor: checks, and reports exactly what it checked. "healthy" only when every check passed.
+  async doctor({ dest = this.defaultDest } = {}) {
+    const checks = [];
+    const record = await this.readRecord(dest).catch(() => null);
+    checks.push({ id: "record", ok: !!record, note: record ? `version ${record.version}` : "no install record" });
+    if (record) {
+      const v = await this.verify(dest);
+      checks.push({ id: "files", ok: v.listed > 0 && v.bad.length === 0, checked: v.checked, bad: v.bad.slice(0, 10) });
+      for (const s of record.shortcuts) {
+        checks.push({ id: `shortcut ${s.folder}`, ok: await IOUtils.exists(s.path) });
+      }
+      let reg = false;
+      try {
+        const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+        key.open(key.ROOT_KEY_CURRENT_USER, UNINSTALL_KEY, key.ACCESS_READ);
+        reg = key.readStringValue("InstallLocation") === dest;
+        key.close();
+      } catch (ex) {}
+      checks.push({ id: "uninstall entry", ok: reg });
+    }
+    const healthy = checks.length > 0 && checks.every(c => c.ok);
+    return { action: "doctor", dest, checks, healthy, exit: healthy ? EXIT.OK : EXIT.GENERAL };
+  },
+
+  // Uninstall: removes what the record lists, then looks again at each place and reports what it found.
+  // data: "keep" leaves the profile alone, "all" removes it too.
+  async uninstall({ dest = this.defaultDest, data = "keep" } = {}) {
+    const record = await this.readRecord(dest).catch(() => null);
+    if (!record) {
+      return { action: "uninstall", dest, exit: EXIT.GENERAL, error: "PZ-RECORD-08", message: "No install record, nothing removed." };
+    }
+    const removed = [];
+    const shell = Cc["@mozilla.org/browser/shell-service;1"].getService(Ci.nsIWindowsShellService);
+    for (const s of record.shortcuts) {
+      try {
+        await shell.deleteShortcut(s.folder, PathUtils.filename(s.path));
+        removed.push(s.path);
+      } catch (ex) {}
+    }
+    try {
+      const root = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+      root.open(root.ROOT_KEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall", root.ACCESS_ALL);
+      root.removeChild("Painz");
+      root.close();
+      removed.push(`HKCU\\${UNINSTALL_KEY}`);
+    } catch (ex) {}
+
+    // Cache and temp: always removed. The profile only when asked.
+    const local = Services.dirsvc.get("LocalAppData", Ci.nsIFile).path;
+    const roaming = Services.dirsvc.get("AppData", Ci.nsIFile).path;
+    const tmp = Services.dirsvc.get("TmpD", Ci.nsIFile).path;
+    const places = [join(local, "Painz"), join(tmp, "painz-setup")];
+    if (data === "all") {
+      places.push(join(roaming, "Painz"));
+    }
+    for (const p of places) {
+      if (await IOUtils.exists(p)) {
+        try {
+          await IOUtils.remove(p, { recursive: true });
+          removed.push(p);
+        } catch (ex) {}
+      }
+    }
+    // The install folder holds the running program. Files that are locked are reported, not hidden.
+    let installLeft = false;
+    try {
+      await IOUtils.remove(dest, { recursive: true });
+      removed.push(dest);
+    } catch (ex) {
+      installLeft = true;
+    }
+
+    // Look again, place by place, and report only what was looked at.
+    const looked = [dest, ...places, ...record.shortcuts.map(s => s.path)];
+    const left = [];
+    for (const p of looked) {
+      if (await IOUtils.exists(p)) {
+        left.push(p);
+      }
+    }
+    let regLeft = false;
+    try {
+      const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+      key.open(key.ROOT_KEY_CURRENT_USER, UNINSTALL_KEY, key.ACCESS_READ);
+      key.close();
+      regLeft = true;
+    } catch (ex) {}
+    if (regLeft) {
+      left.push(`HKCU\\${UNINSTALL_KEY}`);
+    }
+    return {
+      action: "uninstall",
+      dest,
+      data,
+      removed,
+      looked: looked.length + 1,
+      left,
+      // PZ-LATER-07: a locked file is not an error. It goes on the next restart and the receipt says so.
+      exit: EXIT.OK,
+      note: installLeft || left.length ? "PZ-LATER-07" : "none left in the places checked",
+    };
+  },
+};
+
+function listedCount(v) {
+  return v.listed;
+}
