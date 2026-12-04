@@ -84,7 +84,9 @@ jobs:
           sudo mkdir -p "$PAINZ_WORK" && sudo chown "$USER" "$PAINZ_WORK"
           df -h / /mnt
 
+      # Its post step reads stats from a cache server that can be gone by then, and fails a finished build.
       - uses: mozilla-actions/sccache-action@v0.0.9
+        continue-on-error: true
 
       - name: Cache Firefox source tarball
         uses: actions/cache@v4

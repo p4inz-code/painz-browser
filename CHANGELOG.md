@@ -5,6 +5,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- First proven Linux build. Build 3 (run 47329847141) compiled Firefox ESR 153.8.0 as Painz in about 1.5 hours and produced an 82 MB archive with a matching SHA-256. The branding strings read Painz, and `policies.json` and `painz.cfg` are in the archive. It has not been run yet, so the privacy settings are still unchecked on a running build.
 - Bundled typography. The interface uses IBM Plex Sans and IBM Plex Mono (SIL Open Font License), shipped as files with pinned checksums, never loaded from the web. The type scale has eight steps and only the weights that are bundled.
 - A design audit. `python scripts/design-audit.py` looks for the habits that make a screen feel machine-made (gradient text, glass, glows, stock fonts, icon-card grids, giant stat cards, three-beat taglines, invented numbers) and runs in CI. `docs/DESIGN_AUDIT.md` lists the rules.
 - The interface prototype. A clickable, offline prototype of the whole browser in `design/prototype/`: tabs, workspaces, split view, the Tor window, Burn, settings, eight palettes, downloads, find, bookmarks, history, passwords, import, five error pages, permission prompts, a command palette and a status bar. Run it with `python design/serve.py`.
@@ -20,6 +21,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - Roadmap. Six sprints of ten milestones each, with an honest time to a stable build (about 60 weeks).
 
 ### Changed
+- The build no longer fails on the sccache post step. The compile had finished, but the cache server was gone when the step read its stats.
 - Removed the ambient effects (storm shards, film grain, light sweeps, logo float). Motion now answers an action: popups, tab marks and theme changes.
 - The website is now an editorial page: a status line, a ruled list of what each feature is and how far along it is, plain answers, and no feature cards, giant statistic or accordion. Two social cards were rewritten to drop three-beat slogans.
 - Repository structure. The plan and roadmap moved into `docs/`. Added `AGENTS.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, a weekly check and a GitHub Pages site workflow, in the same shape as the Kanvaz repository.
