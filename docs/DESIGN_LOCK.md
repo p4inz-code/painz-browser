@@ -21,21 +21,21 @@ The browser prototype (tabs, sidebar, workspaces, split view, shield panel, Burn
 
 These are the parts a real Firefox build will need that the prototype does not show yet. Each one needs a screen or a written rule. Tick them off here as they are done.
 
-| Area | What is missing | Done |
+| Area | What was missing | Done |
 |---|---|---|
-| Settings map | A table of every real Firefox settings section, and where each one goes in the Painz settings (kept, moved, removed). | no |
-| Context menus | Page, link, image, tab and text-field menus, with the keyboard map. | no |
-| Native dialogs | Print, file picker, authentication, certificate and "open with" dialogs: which are restyled and which stay with the system. | no |
-| Window frame | How the title bar behaves on Windows, macOS and Linux (buttons, drag area, full screen). | no |
-| Reader, PDF and view-source | Whether and how they are themed. | no |
-| Extensions | The add-on manager page and the toolbar menu for extensions. | no |
-| High contrast | How the design looks under the system's forced colours mode. | no |
-| Zoom and small windows | The chrome at 200% and 400% zoom and in a narrow window. | no |
-| Right-to-left | A mirrored layout for the languages planned after English. | no |
-| Motion | One page that lists every animation, its length and what it answers. | no |
-| Icons | A sheet of every icon in the set with its name and size. | no |
-| Privacy pages | The about page, the Safe Browsing off notice (decision 42) and the crash report preview. | no |
-| Sync and accounts | A statement that there is none in 1.0 (open item O4). | no |
+| Settings map | A table of every real Firefox settings section, and where each one goes in the Painz settings (kept, moved, removed). | Written in `design/SETTINGS_MAP.md`. Screens are built from it in Sprint 2. |
+| Context menus | Page, link, image, tab and text-field menus, with the keyboard map. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Native dialogs | Print, file picker, authentication, certificate and "open with" dialogs: which are restyled and which stay with the system. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Window frame | How the title bar behaves on Windows, macOS and Linux (buttons, drag area, full screen). | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Reader, PDF and view-source | Whether and how they are themed. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Extensions | The add-on manager page and the toolbar menu for extensions. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| High contrast | How the design looks under the system's forced colours mode. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Zoom and small windows | The chrome at 200% and 400% zoom and in a narrow window. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Right-to-left | A mirrored layout for the languages planned after English. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Motion | One page that lists every animation, its length and what it answers. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Icons | A sheet of every icon in the set with its name and size. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Privacy pages | The about page, the Safe Browsing off notice (decision 42) and the crash report preview. | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
+| Sync and accounts | A statement that there is none in 1.0 (open item O4). | Written in `design/SPECS.md`. Screens are built from it in Sprint 2. |
 
 ## Review package for the team
 
