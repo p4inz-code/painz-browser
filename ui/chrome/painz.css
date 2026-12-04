@@ -15,6 +15,14 @@
   --tab-border-radius: 0;
 }
 
+/* Firefox sets its radius tokens again on individual elements (#urlbar, tabs, buttons), where they beat :root. The design has
+   no rounded corners anywhere, so the rule is stated once for everything in the browser window. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
 /* Focus must always be visible and drawn inside the control, as in the prototype (clip-path would hide it outside). */
 :root {
   --painz-focus-width: 2px;
