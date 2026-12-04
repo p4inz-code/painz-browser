@@ -41,3 +41,7 @@
 #painz-shield-button {
   list-style-image: url("chrome://browser/skin/painz-shield.svg");
 }
+
+#painz-settings-button {
+  list-style-image: url("chrome://browser/skin/painz-settings.svg");
+}

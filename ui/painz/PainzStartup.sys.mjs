@@ -26,6 +26,11 @@ export class PainzStartup {
       console.error("Painz could not add the Burn button:", ex);
     }
     try {
+      this.addSettingsButton();
+    } catch (ex) {
+      console.error("Painz could not add the settings button:", ex);
+    }
+    try {
       this.addShield();
     } catch (ex) {
       console.error("Painz could not add the protection button:", ex);
@@ -37,6 +42,23 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not add the Tor window button:", ex);
     }
+  }
+
+  // A button for Painz's own settings page: theme, tab layout, default protection level and the Tor switch.
+  addSettingsButton() {
+    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    CustomizableUI.createWidget({
+      id: "painz-settings-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "Painz settings",
+      tooltiptext: "Painz settings",
+      localized: false,
+      onCommand(event) {
+        const win = event.target.ownerGlobal;
+        win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/settings.html");
+      },
+    });
   }
 
   // The protection button and its panel (milestone 3.1): the level for the site in the current tab.

@@ -22,7 +22,7 @@ MAP = {
     "pin.svg": "pin",
     "sync.svg": "sync",
 }
-EXTRA = {"painz-shield.svg": "shield"}  # new files, not replacing a Mozilla icon
+EXTRA = {"painz-shield.svg": "shield", "painz-settings.svg": "gear"}  # new files, not replacing a Mozilla icon
 out = ROOT / "ui/chrome/icons"
 out.mkdir(parents=True, exist_ok=True)
 for ff, name in {**MAP, **EXTRA}.items():
