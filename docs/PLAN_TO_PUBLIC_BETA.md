@@ -2,6 +2,12 @@
 
 This covers the rest of Sprint 1 and Sprints 2 to 4 of `ROADMAP.md`, rewritten as decisions and evidence. It uses the owner's answers from 2026-12-04 (rows 41 to 44 of `QNA_PLAN_2026-12-04.md`). Dates are estimates for one full-time developer with CI doing the waiting. They are not promises.
 
+## Phase 0: design lock (before any Sprint 2 work)
+
+The owner decided on 2026-12-04 that the designs are locked and pushed first, the team reviews them, and the owner then says go or no-go for the build. The rule, the gaps to close and the sign-off record are in `DESIGN_LOCK.md`. Sprint 1 build work (privacy layer, branding, CI, uBlock Origin, the Windows build) carries on during the review, because it does not touch the interface.
+
+After a go, Sprints 2 to 4 run one after another without stopping, until the public beta. The week counts below start from the go, not from today, and they do not include the team's review time.
+
 ## The decisions this plan stands on
 
 1. The public beta ships on Linux and Windows. macOS follows a few weeks later, unsigned.
@@ -26,6 +32,20 @@ A stranger can download a Windows installer or a Linux archive, check its SHA-25
 | 1.9 Windows build | Does a Windows build finish on a hosted runner? | A green run with an archive and checksum. If the hosted runner is too small, a larger runner is chosen and costed first. |
 
 Safe Browsing is switched off in this sprint, with the wording in `design/WORDING.md` updated at the same time.
+
+## What the first smoke run found (2026-12-04)
+
+The first Linux build, started idle for two minutes with a fresh profile, contacted these hosts. Each is a candidate for a pref or policy that switches it off. The pref names are not verified yet: each one is checked against the ESR 153.8 source before it is used, and the capture is run again afterwards. The "no telemetry" claim stays a design target until a capture comes back clean.
+
+- Remote Settings and its attachments (`firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net`, `content-signature-2.cdn.mozilla.net`).
+- Add-on services (`addons.mozilla.org`, `services.addons.mozilla.org`).
+- Region lookup (`location.services.mozilla.com`).
+- The update service (`aus5.mozilla.org`, even with the update policy on).
+- Push (`push.services.mozilla.com`).
+- DNS over HTTPS (`mozilla.cloudflare-dns.com`).
+- The H.264 download (`ciscobinary.openh264.org`) and some Google addresses (`gvt1.com`, `gstatic.com`, `recaptcha.net`, `csp.withgoogle.com`) that are probably pulled in by Remote Settings content.
+
+The binary also prints "Mozilla Firefox 153.8.0esr" for `--version`, although every branding string reads Painz. The vendor and app name are set in the source tree, and changing the app name moves the profile folder. That is a decision for the owner, tracked as open item O8.
 
 ## Sprint 2: the interface (about 10 weeks)
 

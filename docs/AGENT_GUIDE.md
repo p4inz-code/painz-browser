@@ -52,4 +52,4 @@ Before changing a line, read the documents above, then give the owner one report
 
 ## Held work
 
-Do not start any of this unless the owner asks: Sprint 2 onward, the Tor window, signing, store submission, public posts that name a download, and anything that spends money.
+Do not start any of this until the design lock in `DESIGN_LOCK.md` has an owner go: Sprint 2 onward, the Tor window, signing, store submission, public posts that name a download, and anything that spends money.

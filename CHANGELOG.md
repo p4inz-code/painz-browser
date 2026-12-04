@@ -5,6 +5,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Design lock. `docs/DESIGN_LOCK.md` sets the order: close the design gaps, freeze and push, team review through a `design-review` issue template, then a written go from the owner before any Sprint 2 build work. `PLAN_TO_PUBLIC_BETA.md` now has a Phase 0 and the first smoke findings (the hosts an idle build contacts).
 - Plan to public beta. `docs/PLAN_TO_PUBLIC_BETA.md` turns Sprint 1 to 4 into decisions and evidence, using the owner's answers: Linux and Windows first, Safe Browsing off and said plainly, the Tor Project's pinned binaries, and CI for everything heavy.
 - A smoke workflow. `smoke.yml` starts a finished build headless and reports the product name, the policy file and the addresses it connects to while idle.
 - First proven Linux build. Build 3 (run 47329847141) compiled Firefox ESR 153.8.0 as Painz in about 1.5 hours and produced an 82 MB archive with a matching SHA-256. The branding strings read Painz, and `policies.json` and `painz.cfg` are in the archive. It has not been run yet, so the privacy settings are still unchecked on a running build.

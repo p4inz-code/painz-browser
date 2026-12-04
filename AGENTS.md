@@ -6,7 +6,7 @@
 - Before any push: `python scripts/validate.py`. It must pass with no errors.
 - Current state: Sprint 1 of 6. The first Linux build of Firefox ESR 153.8 is being proven on GitHub Actions. Branding, the privacy config and the overlay step exist. Read `docs/ROADMAP.md` for the 60 milestones.
 - Read `docs/AGENT_GUIDE.md` first, then the newest `docs/SESSION_HANDOFF_*.md`.
-- Held work: everything from Sprint 2 on (the real interface), the Tor window, signing and any public release. Do not start them unless the owner asks.
+- Held work: everything from Sprint 2 on (the real interface), the Tor window, signing and any public release. They wait for the design lock in `docs/DESIGN_LOCK.md`: designs frozen, pushed, reviewed by the team, then a written go from the owner. Sprint 1 build work does not wait.
 - Hard gate: no public claim without its proof. `design/WORDING.md` lists every claim and what has to be true before it is stated as fact.
 
 ## Code

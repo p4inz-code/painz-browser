@@ -23,6 +23,8 @@ Older names in the design docs map like this: **M0 + M1 = Sprint 1**, **M2 = Spr
 
 ---
 
+> Update 2026-12-04: Sprint 2 starts only after the design lock (`DESIGN_LOCK.md`). After a go, Sprints 2 to 4 run without stopping until the public beta.
+>
 > Update 2026-12-04: the public beta now ships on Linux and Windows first, with macOS a few weeks later. See [`PLAN_TO_PUBLIC_BETA.md`](PLAN_TO_PUBLIC_BETA.md). Safe Browsing is turned off in the beta (decision 42), so milestone 4.1 becomes "off, and said plainly".
 
 ## Sprint 1: Foundation (weeks 1–10)
