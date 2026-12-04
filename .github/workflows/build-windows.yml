@@ -35,7 +35,7 @@ jobs:
         run: df -h /c /d || true
 
       - name: Cache Firefox source tarball
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: D:/painz-work/dl
           key: firefox-src-${{ hashFiles('upstream/SHA256') }}
