@@ -1,0 +1,101 @@
+name: smoke
+
+# Milestones 1.1b and 1.4. Starts a finished Linux build headless with a fresh profile and writes a report:
+# the product name, the policy file, and every network address the browser connects to while idle.
+# It reports. It does not claim anything: the numbers in the report are what was measured on that run.
+#
+# Start it by hand: Actions > smoke > Run workflow, and give the run id of a build that finished the compile.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run id of a build with an archive'
+        required: true
+        type: string
+      idle_seconds:
+        description: 'Seconds to leave the browser idle'
+        default: '120'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download the build archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p dl
+          gh run download "${{ inputs.build_run_id }}" -R "${{ github.repository }}" -n painz-browser-linux-x86_64 -D dl
+
+      - name: Verify checksum and unpack
+        run: |
+          set -euo pipefail
+          cd dl
+          sha256sum -c ./*.sha256
+          mkdir ../app
+          tar -xJf ./*.tar.xz -C ../app
+          ls ../app
+
+      - name: Install run-time libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb strace libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
+
+      - name: Product name and policies
+        run: |
+          set -euo pipefail
+          APP="$(ls -d app/*/ | head -1)"
+          {
+            echo "## Product"
+            "$APP/firefox" --version || true
+            echo
+            echo "## policies.json"
+            cat "$APP/distribution/policies.json"
+          } | tee report.md
+
+      - name: Idle run with a connection log
+        run: |
+          set -euo pipefail
+          APP="$(ls -d app/*/ | head -1)"
+          mkdir profile
+          export MOZ_LOG="timestamp,nsHostResolver:5"
+          export MOZ_LOG_FILE="$PWD/moz.log"
+          xvfb-run -a strace -f -e trace=connect -o strace.log \
+            timeout "${{ inputs.idle_seconds }}" "$APP/firefox" --headless --no-remote --profile "$PWD/profile" about:blank || true
+          ls -la
+
+      - name: Write the report
+        run: |
+          set -euo pipefail
+          {
+            echo
+            echo "## Idle seconds"
+            echo "${{ inputs.idle_seconds }}"
+            echo
+            echo "## Addresses connected to (non-local)"
+            grep -oE 'sin6?_addr|inet_addr\("[^"]+"\)|inet_pton\(AF_INET6, "[^"]+"' strace.log | sort | uniq -c | sort -rn | head -50 || true
+            grep -E 'connect\(' strace.log | grep -vE '127\.0\.0\.1|::1|AF_UNIX|AF_NETLINK' | head -50 || true
+            echo
+            echo "## Host names looked up"
+            grep -oE "host '[^']+'|Resolving host \[[^]]+\]|'[a-z0-9.-]+\.[a-z]{2,}'" moz.log 2>/dev/null | sort | uniq -c | sort -rn | head -50 || true
+          } >> report.md
+          cat report.md
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-report
+          path: |
+            report.md
+            strace.log
+            moz.log
+          if-no-files-found: warn
