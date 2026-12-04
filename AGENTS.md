@@ -1,0 +1,55 @@
+# Working on Painz Browser
+
+## Fast recon
+
+- The interface prototype runs with `python design/serve.py`, then open http://localhost:5173. There is no build step for it.
+- Before any push: `python scripts/validate.py`. It must pass with no errors.
+- Current state: Sprint 1 of 6. The first Linux build of Firefox ESR 153.8 is being proven on GitHub Actions. Branding, the privacy config and the overlay step exist. Read `docs/ROADMAP.md` for the 60 milestones.
+- Read `docs/AGENT_GUIDE.md` first, then the newest `docs/SESSION_HANDOFF_*.md`.
+- Held work: everything from Sprint 2 on (the real interface), the Tor window, signing and any public release. Do not start them unless the owner asks.
+- Hard gate: no public claim without its proof. `design/WORDING.md` lists every claim and what has to be true before it is stated as fact.
+
+## Code
+
+- Painz code is new files in `ui/` (copied into the Firefox tree by `scripts/overlay-ui.sh`), small patches in `patches/`, and settings in `config/`. The order of preference is a pref or policy, then a small patch, then new code. Every patch is a cost on every future Firefox update.
+- Every patch does one thing, starts with a header that says what and why, applies cleanly to the version in `upstream/VERSION`, and is listed in `patches/series`.
+- Shell scripts are bash with `set -euo pipefail`, LF line endings and the executable bit set in git.
+- The prototype in `design/prototype/` is plain HTML, CSS and JS with no bundler. It uses no native form controls (no `select`, checkbox, radio, range, colour input, `dialog` or `textarea`), no `border-radius`, no uppercase text and no hardcoded colours outside the token block. Every text pair is at least 4.5:1 and every control border at least 3:1. Focus rings on cut-corner shapes are drawn inside the shape, because `clip-path` hides anything outside it.
+- Every user-visible change gets a `CHANGELOG.md` entry.
+- Never commit `work/`, build output, keys, tokens, `.env` files or personal files. The official logo in `design/brand/` and `design/prototype/assets/` is the only personal artwork that belongs in the repo.
+- Pin and verify everything that is downloaded: the Firefox source, the Tor daemon, uBlock Origin and every GitHub Action.
+
+## Writing
+
+Every word that ships to a user goes through the humanizer rules before it lands: README, CHANGELOG, `docs/`, `design/*.md`, release notes, in-app copy and the website.
+
+That means:
+
+- No em dashes. Use a comma, a full stop, a colon, or brackets.
+- No stock AI words: delve, crucial, seamless, robust, leverage, elevate, vibrant, testament, underscore, pivotal, showcase.
+- No "not just X, but Y", no forced groups of three, no "it's worth noting", no "let's dive in".
+- No bold mini-headings in bullet lists. Write the point as a sentence.
+- Plain verbs: "is", "has", "does" instead of "serves as", "boasts", "features".
+- Short sentences are fine. Uneven rhythm is fine. Sounding like a person is the goal, not sounding polished.
+
+Honesty rules for a privacy product:
+
+- Say "resists fingerprinting", never "prevents" or "anonymous".
+- Never write "military-grade", "unhackable", "100% private" or "stops all tracking".
+- Anything that is only a design target says so ("planned", "design preview") until its proof exists.
+
+`scripts/validate.py` checks the mechanical rules (em dashes, stock words, bold lead-ins in bullets, native controls in the prototype). The rest is on you.
+
+## Planning
+
+Plan work as a Q&A, not a feature list: name the decisions a milestone must support and the evidence behind each one. Write governing rules into `docs/` before code, and keep unanswered questions visible in `docs/QNA_PLAN_2026-12-04.md` instead of guessing. Check Firefox assumptions against the real source (`scripts/fetch-source.sh`) before building on them.
+
+## Builds and CI
+
+- A full Firefox build takes hours. Never start two at once.
+- A push to `main` must not cancel a build started by hand or by a tag. The workflow keeps those in a separate concurrency group. Keep it that way.
+- A failed build must explain itself: the log is uploaded and the errors are printed in the job.
+
+## Releases
+
+Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which builds, writes a SHA-256 for every file and creates a **draft** pre-release. The owner publishes it by hand. Until 1.0 every release is marked as a pre-release. Nothing goes to a store, and nothing is posted publicly, without the owner saying so. See `docs/RELEASING.md`.

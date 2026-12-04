@@ -62,7 +62,7 @@ Difficulty: **S** = restyle/pref, **M** = small code, **L** = real new code. "Ve
 | Installer + first-run wizard | Windows: package for the Microsoft Store (MSIX) first; own installer later. First run: our own about: page | M–L | M4 |
 | Updater | Firefox's MAR update system pointed at our update feed on GitHub. Signing key = open item **O2** | L | M4 |
 | Branding | `browser/branding/painz/`: name, icons, about page, no Firefox marks | M | M1 |
-| Sync (later), AI (later) | Not in 1.0 | — | later |
+| Sync (later), AI (later) | Not in 1.0 | none | later |
 
 **New (real code):** Tor manager, command palette, status bar, workspaces layer, `painz-*` widgets, theme editor, fingerprint-tier UI, split view (if missing), update feed. Everything else is a skin.
 
@@ -120,12 +120,12 @@ Work: updater and feed; installer and first-run wizard; Microsoft Store package;
 
 ## 6. Quality gates (every milestone)
 
-- **Patch gate:** CI fails if any patch does not apply cleanly to the pinned Firefox.
-- **Privacy gate:** automated network capture and leak tests run on every release build.
-- **Accessibility gate:** axe on all our about: pages in CI; manual NVDA/Narrator pass before each release, results recorded in `TESTING.md`.
-- **Contrast gate:** the contrast script runs against every palette.
-- **Claims gate:** nothing public that `WORDING.md` marks "design target" until its proof exists.
-- **Security gate:** rebase onto every ESR point release within a week of Mozilla's release; Tor and uBlock pins reviewed monthly.
+- Patch gate: CI fails if any patch does not apply cleanly to the pinned Firefox.
+- Privacy gate: automated network capture and leak tests run on every release build.
+- Accessibility gate: axe on all our about: pages in CI; manual NVDA/Narrator pass before each release, results recorded in `TESTING.md`.
+- Contrast gate: the contrast script runs against every palette.
+- Claims gate: nothing public that `WORDING.md` marks "design target" until its proof exists.
+- Security gate: rebase onto every ESR point release within a week of Mozilla's release; Tor and uBlock pins reviewed monthly.
 
 ## 7. Build and CI plan
 
@@ -137,7 +137,7 @@ Work: updater and feed; installer and first-run wizard; Microsoft Store package;
 ## 8. Release and update plan
 
 - Releases on GitHub with a `.sha256` per file; the updater feed is static files on GitHub Pages or Releases.
-- **Windows:** Microsoft Store (signed by Microsoft). **macOS and Linux:** unsigned until donations fund certificates; AppImage or tarball for Linux, `.dmg` for macOS.
+- Windows: Microsoft Store (signed by Microsoft). **macOS and Linux:** unsigned until donations fund certificates; AppImage or tarball for Linux, `.dmg` for macOS.
 - Update signing key (O2) is created **offline** before the first public beta.
 - Each release states the exact Firefox ESR version it is built on.
 
@@ -168,4 +168,4 @@ Work: updater and feed; installer and first-run wizard; Microsoft Store package;
 
 ## 11. Decisions still open
 
-See the questions in the project chat; answers get recorded in `PLAN.md` section 6.
+See the questions in the project chat; answers get recorded in `docs/PLAN.md` section 6.

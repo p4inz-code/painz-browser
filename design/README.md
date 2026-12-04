@@ -43,28 +43,28 @@ Still open (decide in review):
 - Tab close buttons are not in the tab order (Delete key closes a tab instead).
 
 ## Design language (2026-12-04, "Fracture")
-- **Logo:** the official p4inz logo (a shattered violet disc), in `brand/p4inz-logo-original.jpe`. The prototype uses `prototype/assets/logo.jpg`, cropped to a circle, plus `logo.png`, `favicon.png` and `favicon.ico` made from it. If `logo.jpg` is missing, the prototype falls back to a vector redraw (`logo.svg`).
-- **Shape:** no rounded corners anywhere. Corners are cut at an angle (the "Cut size" setting, 0 to 16 px). Hairline edges, not shadows.
-- **Icons:** one angular set with mitred joins, drawn for this project.
-- **Fonts:** Bahnschrift (condensed display and headings), Segoe UI Variable (reading text), Cascadia Mono (labels and addresses). All ship with Windows, so nothing is downloaded. macOS and Linux fall back to system fonts. Before beta we bundle an open-licence font set so every platform looks the same (an M1 task).
-- **No native controls:** switches, dropdowns, sliders, colour picker, checkboxes, radios, dialogs, tooltips and scrollbars are all custom. The only native elements left are plain text fields, which are styled, because replacing them would break accessibility and the system IME.
-- **Motion:** a crack draws under the toolbar when a page loads, new tabs cut in from the side, pages reveal on a diagonal, and Burn shatters the logo into eight shards. Everything stops with "Reduce motion" or the system setting.
-- **Tor identity:** cyan (the brand colour is violet), so a Tor window is unmistakable.
+- Logo: the official p4inz logo (a shattered violet disc), in `brand/p4inz-logo-original.jpe`. The prototype uses `prototype/assets/logo.jpg`, cropped to a circle, plus `logo.png`, `favicon.png` and `favicon.ico` made from it. If `logo.jpg` is missing, the prototype falls back to a vector redraw (`logo.svg`).
+- Shape: no rounded corners anywhere. Corners are cut at an angle (the "Cut size" setting, 0 to 16 px). Hairline edges, not shadows.
+- Icons: one angular set with mitred joins, drawn for this project.
+- Fonts: Bahnschrift (condensed display and headings), Segoe UI Variable (reading text), Cascadia Mono (labels and addresses). All ship with Windows, so nothing is downloaded. macOS and Linux fall back to system fonts. Before beta we bundle an open-licence font set so every platform looks the same (an M1 task).
+- No native controls: switches, dropdowns, sliders, colour picker, checkboxes, radios, dialogs, tooltips and scrollbars are all custom. The only native elements left are plain text fields, which are styled, because replacing them would break accessibility and the system IME.
+- Motion: a crack draws under the toolbar when a page loads, new tabs cut in from the side, pages reveal on a diagonal, and Burn shatters the logo into eight shards. Everything stops with "Reduce motion" or the system setting.
+- Tor identity: cyan (the brand colour is violet), so a Tor window is unmistakable.
 
 ## Arch-style polish (2026-12-04, day 2)
-- **Status bar** at the bottom, like polybar: numbered workspace tags (1 2 3), page title, then `fp` / `net` / `trk` / clock segments.
-- **Fastfetch-style start panel** (`painz@browser`) with a palette strip, replacing the plain stat cards.
-- **Terminal touches:** `❯` prompt in the address bar, numbered tabs, mono labels.
-- **Palettes** in the Catppuccin Mocha, Gruvbox, Nord and Tokyo Night families, plus Fracture, Bone, Terminal and High contrast. Every palette is checked: text 4.5:1, control borders 3:1.
-- **Contrast pass done:** found and fixed light-theme failures (accent text, red/amber/green status text, Tor cyan). All presets pass.
-- **Dev server:** `python design/serve.py` serves with caching off (the plain `http.server` caused stale files).
+- Status bar at the bottom, like polybar: numbered workspace tags (1 2 3), page title, then `fp` / `net` / `trk` / clock segments.
+- Fastfetch-style start panel (`painz@browser`) with a palette strip, replacing the plain stat cards.
+- Terminal touches: `❯` prompt in the address bar, numbered tabs, mono labels.
+- Palettes in the Catppuccin Mocha, Gruvbox, Nord and Tokyo Night families, plus Fracture, Bone, Terminal and High contrast. Every palette is checked: text 4.5:1, control borders 3:1.
+- Contrast pass done: found and fixed light-theme failures (accent text, red/amber/green status text, Tor cyan). All presets pass.
+- Dev server: `python design/serve.py` serves with caching off (the plain `http.server` caused stale files).
 
 ## Fonts and restraint (day 2, after a "looks AI-made" critique)
-- **One UI font:** `system-ui`, so each OS shows its own native font (Segoe UI Variable on Windows 11, SF Pro on macOS, the desktop font on Linux). No bundled display face. This is why real browsers look native.
-- **Sentence case, normal spacing.** No uppercase, no tracked labels. Chrome text is 13px, like Chrome and Edge.
-- **Mono only for code-like things:** the `painz@browser` panel, shortcut keys, tracker domains, theme file.
-- **Removed decoration:** jagged section rules, `01 /` index labels, diamond bullets, the `❯` prompt, tab numbers, the wide wordmark.
-- **Kept as identity:** the shattered-disc logo, cut corners (smaller now, 5px), crack loader, shatter-on-Burn, status bar.
+- One UI font: `system-ui`, so each OS shows its own native font (Segoe UI Variable on Windows 11, SF Pro on macOS, the desktop font on Linux). No bundled display face. This is why real browsers look native.
+- Sentence case, normal spacing. No uppercase, no tracked labels. Chrome text is 13px, like Chrome and Edge.
+- Mono only for code-like things: the `painz@browser` panel, shortcut keys, tracker domains, theme file.
+- Removed decoration: jagged section rules, `01 /` index labels, diamond bullets, the `❯` prompt, tab numbers, the wide wordmark.
+- Kept as identity: the shattered-disc logo, cut corners (smaller now, 5px), crack loader, shatter-on-Burn, status bar.
 - Fonts checked on Windows 11: Segoe UI Variable, Cascadia Mono and Bahnschrift are all present. Fonts for macOS/Linux are not yet checked.
 
 ## Status

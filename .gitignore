@@ -15,4 +15,6 @@ Thumbs.db
 .env
 
 # Local tool config
-/.claude/
+/.claude/*
+!/.claude/launch.json
+!/.claude/skills/

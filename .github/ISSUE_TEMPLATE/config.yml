@@ -1,8 +1,11 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
   - name: Security problem
     url: https://github.com/p4inz-code/painz-browser/security/advisories/new
     about: Please report vulnerabilities privately here, not as a public issue.
-  - name: Questions and ideas
+  - name: Ask a question or share feedback on Discord
+    url: https://discord.gg/8UKt8s5FbW
+    about: Quick questions and ideas are easier there than in an issue.
+  - name: Questions and design feedback
     url: https://github.com/p4inz-code/painz-browser/discussions
-    about: Questions and general discussion.
+    about: Longer questions and open design discussion.

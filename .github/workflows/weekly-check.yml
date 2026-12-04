@@ -1,0 +1,35 @@
+name: Weekly check
+
+# Runs every Monday even when nobody pushed, so a silent break shows up within a week:
+# a rule slipping in the docs, or a new Firefox ESR release that the project has not picked up.
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo:
+    name: Validate the repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/validate.py
+
+  upstream:
+    name: Is the pinned Firefox ESR current?
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare upstream/VERSION with Mozilla's latest ESR
+        run: |
+          pinned="$(tr -d '[:space:]' < upstream/VERSION)"
+          latest="$(curl -fsS https://product-details.mozilla.org/1.0/firefox_versions.json | python3 -c 'import sys,json; print(json.load(sys.stdin)["FIREFOX_ESR"])')"
+          echo "pinned: $pinned"
+          echo "latest: $latest"
+          if [ "$pinned" != "$latest" ]; then
+            echo "::warning title=Firefox ESR is out of date::upstream/VERSION is $pinned but Mozilla's latest ESR is $latest. Update upstream/ and rebase patches/ (see docs/RELEASING.md)."
+            exit 1
+          fi

@@ -185,7 +185,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ---------- modal (replaces <dialog>) ---------- */
+/* ---------- modal (our own, instead of the browser's native dialog) ---------- */
 let modalRet = null;
 function openModal(html) {
   const v = $('#veil'), m = $('#modal'); modalRet = document.activeElement; m.innerHTML = html; v.hidden = false; $('#app').inert = true;

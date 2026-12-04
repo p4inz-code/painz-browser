@@ -5,7 +5,7 @@
 <title>Painz Browser: a quiet, private browser</title>
 <meta name="description" content="Painz Browser is a private, accessible browser built on Firefox. No telemetry, built-in tracker blocking, optional Tor window. Free software.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=17">
 <style>
 html,body{height:auto;overflow:auto;scroll-behavior:smooth}
 body{background:var(--bg)}
@@ -40,7 +40,7 @@ footer.f{margin-top:110px;border-top:1px solid var(--line);padding:36px 0 60px;c
 <nav class="n" aria-label="Main"><div class="w"><a class="b" href="#top"><i data-logo></i>Painz</a><span style="flex:1"></span><a class="l" href="#features">Features</a><a class="l" href="#privacy">Privacy</a><a class="l" href="#faq">FAQ</a><a class="btn sm" href="https://github.com/p4inz-code/painz-browser">Source on GitHub</a></div></nav>
 <main id="top">
 <div class="w hero"><div><span class="pill"><i></i>Pre-release · in design · no download yet</span><h1>A browser that keeps quiet.</h1><p>Painz is a private, accessible browser built on Firefox. No telemetry. Trackers blocked by default. A Tor window when you want one. Free software, for everyone.</p><div class="dl"><button class="btn primary" disabled>Download for Windows</button><button class="btn" disabled>macOS</button><button class="btn" disabled>Linux</button></div><p class="note">Downloads open when the first beta is ready. <a href="https://github.com/p4inz-code/painz-browser">Follow the project on GitHub</a>.</p></div><div class="disc1"><div class="lg" data-logo></div></div></div>
-<div class="w"><div class="shot edge"><iframe src="index.html?v=13" aria-label="Painz Browser interactive prototype"></iframe></div><p class="note" style="text-align:center">The interactive design prototype. Pages and results are fake.</p></div>
+<div class="w"><div class="shot edge"><iframe src="index.html?v=17" aria-label="Painz Browser interactive prototype"></iframe></div><p class="note" style="text-align:center">The interactive design prototype. Pages and results are fake.</p></div>
 
 <div class="w sec" id="features"><h2 class="s">Everything a browser should be. Nothing it shouldn't.</h2><p class="lead">Painz keeps what makes Firefox trustworthy (a mature engine, strong accessibility, steady security updates) and removes what doesn't belong.</p>
 <div class="grid" id="fgrid"></div></div>
@@ -53,7 +53,7 @@ footer.f{margin-top:110px;border-top:1px solid var(--line);padding:36px 0 60px;c
 </main>
 <footer class="f"><div class="w"><div>Painz Browser is free software under the <a href="https://github.com/p4inz-code/painz-browser/blob/main/LICENSE">GNU GPL v3</a>.<br>Created by Atharva Patil, P4inz Interactive Labs.</div><div>Firefox is a trademark of the Mozilla Foundation. Painz is not affiliated with or endorsed by Mozilla or The Tor Project.<br>The p4inz logo is a personal brand and is not covered by the GPL.</div></div></footer>
 <div id="veil" hidden></div><div id="tip" hidden></div>
-<script src="shim.js?v=13"></script><script src="widgets.js?v=13"></script>
+<script src="shim.js?v=17"></script><script src="widgets.js?v=17"></script>
 <script>
 const put=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(!e.closest('nav')));
 put(); window.renderAll=put;

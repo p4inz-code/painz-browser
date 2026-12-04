@@ -8,7 +8,7 @@ const DIRS = [[-.6, -1], [.6, -1], [1, -.5], [1, .5], [.6, 1], [-.6, 1], [-1, .5
 
 /* 1. Start-up: the disc assembles from eight shards (the reverse of Burn). Once per session. */
 function assembleFx() {
-  if (calm()) return; try { if (sessionStorage.getItem('painz-splash')) return; sessionStorage.setItem('painz-splash', '1'); } catch (e) { /* storage blocked: still show */ }
+  if (calm() || new URLSearchParams(location.search).has('demo')) return; try { if (sessionStorage.getItem('painz-splash')) return; sessionStorage.setItem('painz-splash', '1'); } catch (e) { /* storage blocked: still show */ }
   const f = document.createElement('div'); f.className = 'splash'; f.setAttribute('aria-hidden', 'true');
   f.innerHTML = `<div class="shardwrap">${WEDGES.map((w, i) => `<div style="clip-path:polygon(50% 50%,${w});--dx:${DIRS[i][0] * 320}px;--dy:${DIRS[i][1] * 320}px;--r:${ROTS[i]}deg;animation-delay:${i * .045}s">${logoSVG(true)}</div>`).join('')}</div><div class="cap">Painz</div>`;
   document.body.appendChild(f); setTimeout(() => f.classList.add('out'), 1250); setTimeout(() => f.replaceWith(), 1750);
@@ -41,3 +41,14 @@ const _navigate = navigate;
 navigate = function (url, tab) { _navigate(url, tab); if (calm()) return; const s = $('.tab[aria-selected=true]'); if (s) { s.classList.remove('pulse'); void s.offsetWidth; s.classList.add('pulse'); } };
 
 assembleFx();
+
+/* Demo links for screenshots and reviews: index.html?demo=1&go=<url>&tor=1&preset=<id>&burn=1
+   Nothing here is saved to the user's own profile beyond the usual prototype settings. */
+(function demo() {
+  const q = new URLSearchParams(location.search); if (!q.has('demo')) return;
+  if (q.get('preset') && PRESETS[q.get('preset')]) A.preset({ dataset: { id: q.get('preset') } });
+  if (q.get('tor')) { S.onion = true; newTor(); }
+  if (q.get('go')) navigate(q.get('go'));
+  if (q.get('burn')) burnDialog();
+  if (q.get('shield')) { const b = $('[data-pop=shield]'); if (b) openPop(b, shieldPopHTML); }
+})();

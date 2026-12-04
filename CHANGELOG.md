@@ -1,10 +1,30 @@
 # Changelog
 
-All notable changes are listed here, newest first.
+All notable changes to Painz Browser are documented here. There is no release yet, so everything is under Unreleased.
 
-## Unreleased (M0: build pipeline)
-- Project plan with all 40 decisions (`PLAN.md`).
-- Pinned upstream: Firefox ESR 153.8.0, with its SHA-256.
-- `scripts/fetch-source.sh` downloads and verifies the source. `scripts/apply-patches.sh` applies the patch series.
-- GitHub Actions workflow: a check job on every push, and a Linux build on demand.
-- Starter privacy configuration (`config/`), not yet validated against a real build.
+## [Unreleased]
+
+### Added
+- The interface prototype. A clickable, offline prototype of the whole browser in `design/prototype/`: tabs, workspaces, split view, the Tor window, Burn, settings, eight palettes, downloads, find, bookmarks, history, passwords, import, five error pages, permission prompts, a command palette and a status bar. Run it with `python design/serve.py`.
+- Brand, installer, website and social cards. A brand sheet, an installer and first-run flow, a website design and six Instagram cards (exported as PNG files in `design/social/`).
+- The build pipeline. Fetches the pinned Firefox ESR 153.8.0, verifies its SHA-256, applies `patches/series`, overlays Painz's files and builds on Linux in GitHub Actions. A failed build prints its errors and uploads the full log.
+- The privacy layer. `config/policies.json` and `config/painz.cfg` turn off telemetry, studies, sponsored content and update checks, and turn on tracking protection and HTTPS-only. Every pref and policy name was checked against the real ESR 153.8 source.
+- Painz branding. `scripts/make-branding.py` generates every icon and installer image from the official logo, and `scripts/overlay-ui.sh` lays them over Mozilla's template. The build refuses to continue if a Nightly or Mozilla product name is left.
+- A validator. `python scripts/validate.py` checks the rules in `AGENTS.md`: required files, JSON, shell scripts, the patch series, the upstream pin, the writing rules, links, and the prototype's design rules. It runs in CI and every week.
+- Roadmap. Six sprints of ten milestones each, with an honest time to a stable build (about 60 weeks).
+
+### Changed
+- Repository structure. The plan and roadmap moved into `docs/`. Added `AGENTS.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, a weekly check and a GitHub Pages site workflow, in the same shape as the Kanvaz repository.
+- The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
+
+### Fixed
+- Keyboard focus was invisible on cut-corner controls. The corner cut hid the focus ring. The ring is now drawn inside the shape.
+- Reduce motion did not stop every animation. Animations on `::before` and `::after` kept running. They stop now.
+- Forms showed the browser's own validation bubble. They use an inline message in the Painz style.
+- Light-theme status colours and the Tor cyan failed contrast. Separate text-safe colours were added, and every palette is checked.
+- Two prefs did nothing. Pocket and the network predictor no longer exist in Firefox ESR 153, so they were removed from the config.
+- A hidden network call. Firefox downloads fingerprint overrides from Mozilla's servers. That setting is now locked off.
+
+### Docs
+- Public claims are audited. `design/WORDING.md` lists every claim, its status and the proof it needs. Three claims were softened because they said more than can be shown yet.
+- A test script. `design/TESTING.md` covers the keyboard-only, NVDA, Narrator, zoom and contrast checks that need a person.

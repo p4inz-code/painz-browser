@@ -25,9 +25,10 @@ on:
 permissions:
   contents: read
 
+# A new push must never cancel a long build that was started by hand or by a tag.
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -35,6 +36,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+
+      - name: Validate the repository rules
+        run: python3 scripts/validate.py
 
       # The tarball is ~800 MB. Cached by its pinned checksum, so it is only downloaded when upstream changes.
       - name: Cache Firefox source tarball

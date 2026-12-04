@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 40" width="900" height="40" role="img" aria-label="">
+<style>.flow{stroke-dasharray:5 9;animation:flow 2.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}@media (prefers-reduced-motion:reduce){.flow{animation:none}}</style>
+<path d="M20 20 L250 20 L268 8 L290 32 L312 20 L560 20 L578 6 L600 34 L624 20 L880 20" fill="none" stroke="#9b72ff" stroke-opacity="0.22" stroke-width="5" stroke-linejoin="miter"/>
+<path class="flow" d="M20 20 L250 20 L268 8 L290 32 L312 20 L560 20 L578 6 L600 34 L624 20 L880 20" fill="none" stroke="#9b72ff" stroke-width="1.6" stroke-linejoin="miter"/>
+<polygon points="20,15 28,20 20,25 12,20" fill="#9b72ff"/><polygon points="880,15 888,20 880,25 872,20" fill="#9b72ff"/>
+</svg>

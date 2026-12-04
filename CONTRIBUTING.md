@@ -6,7 +6,7 @@ Contributions are welcome. Painz Browser is free software and stays that way.
 - Small fixes: just open a pull request.
 - Bigger changes: open an issue first so we agree on the direction.
 - By contributing you agree that your work is released under the project's license (GPLv3). Your authorship is kept in the git history.
-- Read the tie-breaker rule in [PLAN.md](PLAN.md): security, then privacy, then compatibility, then looks.
+- Read the tie-breaker rule in [PLAN.md](docs/PLAN.md): security, then privacy, then compatibility, then looks.
 
 ## How changes are organised
 This repository does **not** contain Firefox's source. It holds changes on top of it:
