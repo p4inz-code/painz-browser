@@ -1,6 +1,8 @@
 // Unit tests for the parts of ui/painz that do not need the browser. Run: node scripts/test-painz.mjs
 import assert from "node:assert/strict";
 import { levelOf, withLevel, parseList, LEVELS } from "../ui/painz/PainzShield.sys.mjs";
+import { commandList, filterCommands } from "../ui/painz/PainzPalette.sys.mjs";
+import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc } from "../ui/painz/PainzTor.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
@@ -72,5 +74,24 @@ t("theme: export and import round trip, and reject other files", () => {
 t("theme: page variables use the prototype's names", () => {
   const { vars, scheme } = pageVars({ preset: "paper" });
   assert.equal(scheme, "light"); assert.ok(vars["--bg"] && vars["--surface3"] && vars["--accent-ink"]);
+});
+t("status: the site level wins, then the global level, then standard", () => {
+  assert.deepEqual(statusFor({ host: "a.example", list: [{ firstPartyDomain: "a.example", overrides: LEVELS.torlevel }], globalOverrides: "", torContainer: false }), { fp: "torlevel", net: "direct", level: "torlevel" });
+  assert.equal(statusFor({ host: "b.example", list: [], globalOverrides: LEVELS.strict, torContainer: false }).fp, "strict");
+  assert.equal(statusFor({ host: "", list: [], globalOverrides: "", torContainer: true }).net, "tor");
+  assert.equal(statusFor({ host: "b.example", list: [], globalOverrides: "+Weird", torContainer: false }).fp, "custom");
+});
+t("palette: ids are unique and every command has words", () => {
+  const l = commandList({ tor: true });
+  assert.equal(new Set(l.map(c => c.id)).size, l.length);
+  assert.ok(l.every(c => c.label && c.words));
+  assert.ok(l.some(c => c.id === "tor.window") && !commandList().some(c => c.id === "tor.window"));
+});
+t("palette: every typed word must match, in any order", () => {
+  const l = commandList();
+  assert.ok(filterCommands(l, "tab new").some(c => c.id === "tab.new"));
+  assert.ok(filterCommands(l, "erase").some(c => c.id === "burn"));
+  assert.equal(filterCommands(l, "zzzz").length, 0);
+  assert.equal(filterCommands(l, "  ").length, l.length);
 });
 console.log(`${n} tests passed`);

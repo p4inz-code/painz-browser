@@ -173,6 +173,8 @@ toolbarbutton:hover:not([disabled]){background-color:${p.surface3} !important}
 .tabbrowser-tab:hover:not([selected]) .tab-background{background-color:${p.surface2} !important}
 ${r.tabs.closeAlways ? ".tabbrowser-tab:not([pinned]) .tab-close-button{display:flex !important;visibility:visible !important}" : ""}
 .toolbarbutton-icon,.toolbarbutton-1{color:${p.text} !important;fill:${p.text} !important}
+#painz-statusbar{display:flex;gap:18px;align-items:center;padding:2px 12px;min-height:22px;background-color:${p.surface2} !important;color:${p.dim} !important;border-top:1px solid ${p.line} !important;font:12px "IBM Plex Mono",ui-monospace,monospace !important}
+#painz-statusbar[data-net="tor"] #painz-status-net{color:${p.text} !important}
 #urlbar-background,.urlbar-background{background-color:${p.surface2} !important;border:1px solid ${p.bstrong} !important}
 #urlbar[focused] > .urlbar-background{border-color:${r.accent} !important}
 #urlbar-input,.urlbar-input{color:${p.text} !important}

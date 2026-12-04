@@ -45,8 +45,8 @@ sub("<div class=\"row\"><span>Cache and temp</span><span>Gone</span></div>", "<d
 # 7. Start the real engine instead of the demo.
 sub("window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); render(); startWelcome();",
     "window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); bootLive();")
-sub('<script src="shim.js?v=20"></script><script src="widgets.js?v=20"></script>',
-    '<script src="shim.js"></script><script src="widgets.js"></script><script src="setup-live.js"></script>')
+sub(r'<script src="shim.js\?v=\d+"></script><script src="widgets.js\?v=\d+"></script>',
+    '<script src="shim.js"></script><script src="widgets.js"></script><script src="setup-live.js"></script>', regex=True)
 h = h.replace('assets/fonts/', 'fonts/').replace('assets/', '')
 h = re.sub(r'\?v=\d+', '', h)
 (dest / "setup.html").write_text(h, encoding="utf-8", newline="\n")

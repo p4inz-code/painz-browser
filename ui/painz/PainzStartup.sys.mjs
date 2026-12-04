@@ -27,6 +27,12 @@ export class PainzStartup {
       console.error("Painz could not start the theme engine:", ex);
     }
     try {
+      const { PainzStatus } = ChromeUtils.importESModule("resource:///modules/painz/PainzStatus.sys.mjs");
+      Services.obs.addObserver(win => PainzStatus.attach(win), "browser-delayed-startup-finished");
+    } catch (ex) {
+      console.error("Painz could not add the status bar:", ex);
+    }
+    try {
       this.addBurn();
     } catch (ex) {
       console.error("Painz could not add the Burn button:", ex);
@@ -161,6 +167,9 @@ export class PainzStartup {
         if (e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey && e.code === "KeyB") {
           e.preventDefault();
           PainzBurn.openDialog(win);
+        } else if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyK") {
+          e.preventDefault();
+          ChromeUtils.importESModule("resource:///modules/painz/PainzPalette.sys.mjs").PainzPalette.open(win);
         }
       });
     }, "browser-delayed-startup-finished");
