@@ -104,7 +104,7 @@ jobs:
             i=$((i+1))
             rm -rf "profile-shot-$i"; mkdir -p "profile-shot-$i/chrome"
             if [ "${{ inputs.chrome_css }}" = "true" ]; then
-              cp ui/chrome/painz.css "profile-shot-$i/chrome/userChrome.css"
+              cat ui/chrome/painz.css ui/chrome/preview-theme.css > "profile-shot-$i/chrome/userChrome.css"
               echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' > "profile-shot-$i/user.js"
             fi
             "$APP/firefox" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &

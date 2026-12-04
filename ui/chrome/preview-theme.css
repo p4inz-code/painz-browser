@@ -1,0 +1,24 @@
+/* PREVIEW ONLY. Never shipped (scripts/overlay-ui.sh does not copy this file). smoke.yml adds it to userChrome.css so the
+   Painz dark palette can be seen on a build that does not have the built-in themes yet. The real colours come from the
+   Painz built-in themes, generated from the design's palettes by scripts/make-themes.py. Fracture palette values. */
+:root {
+  --toolbar-bgcolor: #0d0a18 !important;
+  --toolbar-color: #ece8fa !important;
+  --toolbar-field-background-color: #150f26 !important;
+  --toolbar-field-color: #ece8fa !important;
+  --toolbar-field-border-color: #7a6fa6 !important;
+  --toolbar-field-focus-background-color: #150f26 !important;
+  --toolbar-field-focus-color: #ece8fa !important;
+  --lwt-accent-color: #06040d !important;
+  --lwt-text-color: #ece8fa !important;
+  --tab-selected-bgcolor: #1f1738 !important;
+  --tab-selected-textcolor: #ece8fa !important;
+  --tabpanel-background-color: #06040d !important;
+  --arrowpanel-background: #0d0a18 !important;
+  --arrowpanel-color: #ece8fa !important;
+  --arrowpanel-border-color: #7a6fa6 !important;
+  --focus-outline-color: #9b72ff !important;
+  --toolbarbutton-hover-background: #1f1738 !important;
+  color-scheme: dark !important;
+}
+#navigator-toolbox { background-color: #06040d !important; }
