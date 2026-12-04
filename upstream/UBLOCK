@@ -1,0 +1,6 @@
+# uBlock Origin, bundled into every Painz build (milestone 1.6). Pinned by version and SHA-256.
+# The file is the Firefox build signed by Mozilla. To update: change all three lines, read the release notes, run CI.
+VERSION=1.77.4
+URL=https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi
+SHA256=5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a
+ID=uBlock0@raymondhill.net

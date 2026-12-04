@@ -98,6 +98,9 @@ jobs:
             grep -oE 'sin6?_addr|inet_addr\("[^"]+"\)|inet_pton\(AF_INET6, "[^"]+"' strace.log | sort | uniq -c | sort -rn | head -50 || true
             grep -E 'connect\(' strace.log | grep -vE '127\.0\.0\.1|::1|AF_UNIX|AF_NETLINK' | head -50 || true
             echo
+            echo "## Add-ons the profile installed"
+            python3 -c "import json;d=json.load(open('profile/extensions.json'));[print(a['id'],a.get('version'),a.get('active'),a.get('location')) for a in d['addons']]" 2>&1 | head -20 || true
+            echo
             echo "## Host names looked up"
             cat moz.log* 2>/dev/null | grep -oE 'https?://[A-Za-z0-9.-]+[^ "]{0,60}' | sed -E 's#(https?://[^/]+).*#\1#' | sort | uniq -c | sort -rn | head -60 || true
           } >> report.md
