@@ -9,65 +9,174 @@
 <style>
 html,body{height:100%;overflow:auto}
 body{background:var(--bg)}
-main{max-width:760px;margin:0 auto;padding:40px 28px 80px;display:flex;flex-direction:column;gap:34px}
+.wrap{max-width:980px;margin:0 auto;padding:40px 28px 90px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;align-items:start}
+nav.toc{position:sticky;top:28px;display:flex;flex-direction:column;gap:2px}
+nav.toc a{padding:8px 12px;color:var(--dim);text-decoration:none;font-size:14px;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--text);background:var(--surface2)}
+nav.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{display:flex;flex-direction:column;gap:44px;min-width:0}
 h1{font:600 32px/1.1 var(--ui);margin:0}
 h2{font:600 20px/1.2 var(--ui);margin:0 0 6px}
-.sub{color:var(--dim);margin:0 0 14px;font-size:14px}
+h3{font:600 14px/1.3 var(--ui);margin:18px 0 8px}
+.sub{color:var(--dim);margin:0 0 14px;font-size:14px;max-width:62ch}
 .row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0;border-top:1px solid var(--line)}
 .row b{display:block;font-weight:600;font-size:14px}.row .d{color:var(--dim);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-
-.saved{color:var(--ok-text);font-size:13px;min-height:1.2em;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cards.tight{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.swatch{display:block;height:34px;width:100%;margin-bottom:6px;background:linear-gradient(115deg,var(--p1) 60%,var(--p2) 60%)}
+.saved{color:var(--ok-text);font-size:13px;min-height:1.3em;margin:0}
 .sum .row span:last-child{font:400 13px var(--mono)}
+.slr{display:flex;align-items:center;gap:14px;min-width:260px}
+.slr .tr{position:relative;flex:1;height:22px;cursor:pointer;touch-action:none}
+.slr .tr::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--bstrong)}
+.slr .fill{position:absolute;left:0;top:10px;height:2px;background:var(--accent)}
+.slr .th{position:absolute;top:3px;width:12px;height:16px;margin-left:-6px;background:var(--accent);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.slr .th:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+.slr output{font:500 13px var(--mono);min-width:3.5em;text-align:right}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 28px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.crow .chip{width:26px;height:26px;border:1px solid var(--bstrong);flex:none}
+.crow label{flex:1;font-size:14px}
+.crow .field{width:112px}.crow input{width:100%;font:400 13px var(--mono)}
+.crow .rs{color:var(--dim);font-size:12px;text-decoration:underline;background:none;padding:2px}
+.rep{width:100%;border-collapse:collapse;font-size:13px}
+.rep th,.rep td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
+.rep td:nth-child(2){font:400 13px var(--mono)}
+.ok{color:var(--ok-text)}.no{color:var(--danger-text)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}nav.toc{position:static;flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Painz settings</h1>
-  <p class="saved" id="saved" role="status" aria-live="polite"></p>
-  <section id="look"></section>
-  <section id="priv"></section>
-  <section id="tor"></section>
-  <section id="about"></section>
-</main>
+<div class="wrap">
+  <nav class="toc" aria-label="Sections">
+    <a href="#look">Look</a><a href="#colours">Colours</a><a href="#shape">Shape and text</a><a href="#tabs">Tabs</a>
+    <a href="#check">Contrast</a><a href="#share">Share</a><a href="#priv">Privacy</a><a href="#tor">Onion and Tor</a><a href="#about">About</a>
+  </nav>
+  <main>
+    <div><h1>Painz settings</h1><p class="saved" id="saved" role="status" aria-live="polite"></p></div>
+    <section id="look"></section><section id="colours"></section><section id="shape"></section><section id="tabs"></section>
+    <section id="check"></section><section id="share"></section><section id="priv"></section><section id="tor"></section><section id="about"></section>
+  </main>
+</div>
+<div id="veil" hidden></div><div id="tip" hidden></div>
 <script src="shim.js"></script>
 <script>
 const { LEVELS } = ChromeUtils.importESModule("resource:///modules/painz/PainzShield.sys.mjs");
-const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
-const THEMES = [['painz', 'Fracture'], ['paper', 'Bone'], ['mocha', 'Mocha'], ['gruv', 'Gruvbox'], ['nord', 'Nord'], ['tokyo', 'Tokyo'], ['terminal', 'Terminal'], ['contrast', 'High contrast']];
-const LV = [['standard', 'Standard', 'The default. Few sites break.'], ['strict', 'Strict', 'Resists more. Some sites change. Your dark mode, contrast and reduced motion still work.'], ['torlevel', 'Tor-level', 'Resists everything Painz can. Many sites break.']];
+const T = ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs");
 const PREFS = Services.prefs;
 const note = t => { document.getElementById('saved').textContent = t; };
 const sw = (k, on, l) => `<button type="button" class="sw" role="switch" aria-checked="${on}" data-sw="${k}" aria-label="${l}"></button>`;
+const pick = (g, v, on, h, s = '') => `<button type="button" class="pick edge" role="radio" aria-checked="${on}" data-pick="${g}" data-v="${v}"><b>${h}</b>${s ? `<span>${s}</span>` : ''}</button>`;
+const slider = (k, v, lo, hi, step, unit, label) => `<div class="slr"><div class="tr" data-sl="${k}" data-lo="${lo}" data-hi="${hi}" data-step="${step}"><i class="fill" style="width:${(v - lo) / (hi - lo) * 100}%"></i><span class="th" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}" style="left:${(v - lo) / (hi - lo) * 100}%"></span></div><output>${v}${unit}</output></div>`;
+const NAMES = { bg: 'Window background', surface: 'Toolbar and panels', surface2: 'Fields and hover', surface3: 'Selected and pressed', text: 'Text', dim: 'Quiet text', line: 'Dividers', bstrong: 'Control borders' };
+const ACCENTS = ['#9b72ff', '#6ea8ff', '#ff7ac6', '#ffc857', '#7dff6a', '#ff6b81', '#5b2fd0', '#4de1ff'];
+const PARTS = ['look', 'colours', 'shape', 'tabs', 'check', 'share', 'priv', 'tor', 'about'];
+const cap = s => s[0].toUpperCase() + s.slice(1);
 
-let activeTheme = '';
-async function draw() {
-  const themes = await AddonManager.getAddonsByTypes(['theme']);
-  const a = themes.find(t => t.isActive); activeTheme = a ? a.id : '';
+function draw() {
+  const st = T.PainzTheme.get(), r = T.resolve(st);
   const vertical = PREFS.getBoolPref('sidebar.verticalTabs', false);
   const tor = PREFS.getBoolPref('painz.tor.enabled', false);
   const cur = (() => { const v = PREFS.getStringPref('privacy.fingerprintingProtection.overrides', ''); const f = Object.entries(LEVELS).find(([, s]) => (s || '') === v); return f ? f[0] : 'custom'; })();
-  document.getElementById('look').innerHTML = `<h2>Look</h2><p class="sub">Colours and how tabs are laid out.</p>
-    <div class="cards" role="radiogroup" aria-label="Theme">${THEMES.map(t => `<button type="button" class="pick edge" role="radio" aria-checked="${activeTheme === `painz-${t[0]}@themes.p4inz.org`}" data-theme-id="painz-${t[0]}@themes.p4inz.org"><b>${t[1]}</b></button>`).join('')}</div>
-    <div class="row"><div><b>Vertical tabs</b><span class="d">A sidebar for tabs, good for many tabs.</span></div>${sw('vertical', vertical, 'Vertical tabs')}</div>`;
-  document.getElementById('priv').innerHTML = `<h2>Privacy</h2><p class="sub">How much your browser hides about your device, for every site. You can set a different level for one site from the protection button. Painz resists fingerprinting. It does not make you anonymous.</p>
-    <div class="cards" role="radiogroup" aria-label="Protection level">${LV.map(l => `<button type="button" class="pick edge" role="radio" aria-checked="${cur === l[0]}" data-level="${l[0]}"><b>${l[1]}</b><span>${l[2]}</span></button>`).join('')}</div>
+  const html = {};
+  html.look = `<h2>Look</h2><p class="sub">Start from a palette, then change anything. Every control below changes the browser as you use it.</p>
+    <div class="cards" role="radiogroup" aria-label="Palette">${Object.entries(T.PRESETS).map(([k, p]) => `<button type="button" class="pick edge" role="radio" aria-checked="${st.preset === k}" data-preset="${k}"><i class="swatch" style="--p1:${p.surface};--p2:${p.accent}"></i><b>${esc(p.name)}</b></button>`).join('')}</div>`;
+  html.colours = `<h2>Colours</h2><p class="sub">Pick an accent, or set any colour yourself with a hex value such as #9b72ff.</p>
+    <div class="cards tight" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(c => `<button type="button" class="pick edge" role="radio" aria-checked="${r.accent === c}" data-accent="${c}" aria-label="Accent ${c}"><i class="swatch" style="--p1:${c};--p2:${c}"></i></button>`).join('')}</div>
+    <div class="colors">${[['accent', 'Accent', r.accent], ...T.PAL_KEYS.map(k => [k, NAMES[k], r.pal[k]])].map(([k, n, v]) => `<div class="crow"><i class="chip" style="background:${v}"></i><label for="c-${k}">${n}</label><span class="field edge"><input id="c-${k}" data-color="${k}" value="${v}" spellcheck="false" autocomplete="off" maxlength="7"></span>${(k === 'accent' ? st.accent : st.pal[k]) ? `<button class="rs" data-resetc="${k}">Reset</button>` : ''}</div>`).join('')}</div>`;
+  html.shape = `<h2>Shape and text</h2>
+    <div class="row"><div><b>Corner cut</b><span class="d">How much the corners of buttons, fields and tabs are cut. 0 is square.</span></div>${slider('cut', r.cutPx, 0, 16, 1, 'px', 'Corner cut')}</div>
+    <div class="row"><div><b>Text size</b><span class="d">The size of text in the toolbar, tabs and menus.</span></div>${slider('fs', r.fs, 12, 18, 1, 'px', 'Text size')}</div>
+    <h3>Font</h3><div class="cards" role="radiogroup" aria-label="Font">${pick('font', 'plex', st.font === 'plex', 'IBM Plex Sans', 'The Painz typeface.')}${pick('font', 'system', st.font === 'system', 'System', 'Your system font.')}${pick('font', 'dyslexia', st.font === 'dyslexia', 'Easy to read', 'Verdana, with wide letter shapes.')}</div>
+    <h3>Density</h3><div class="cards" role="radiogroup" aria-label="Density">${pick('density', 'compact', st.density === 'compact', 'Compact', 'More on screen.')}${pick('density', 'normal', st.density === 'normal', 'Normal')}${pick('density', 'roomy', st.density === 'roomy', 'Roomy', 'Larger targets.')}</div>
+    <div class="row"><div><b>Reduce motion</b><span class="d">Turns off animation in the browser window. Painz also follows your system setting.</span></div>${sw('motion', st.reduceMotion, 'Reduce motion')}</div>`;
+  html.tabs = `<h2>Tabs</h2>
+    <div class="row"><div><b>Vertical tabs</b><span class="d">Tabs in a sidebar, good for many tabs.</span></div>${sw('vertical', vertical, 'Vertical tabs')}</div>
+    <div class="row"><div><b>Cut tab corners</b><span class="d">Uses the corner cut above.</span></div>${sw('tabcut', st.tabs.cut, 'Cut tab corners')}</div>
+    <div class="row"><div><b>Close button on every tab</b><span class="d">Normally it shows on the selected tab and when you point at one.</span></div>${sw('closeall', st.tabs.closeAlways, 'Close button on every tab')}</div>
+    <h3>Accent mark on the selected tab</h3><div class="cards tight" role="radiogroup" aria-label="Accent mark">${['top', 'left', 'bottom', 'none'].map(m => pick('mark', m, st.tabs.mark === m, cap(m))).join('')}</div>
+    <h3>Tab width</h3><div class="cards tight" role="radiogroup" aria-label="Tab width">${['narrow', 'normal', 'wide'].map(m => pick('twidth', m, st.tabs.width === m, cap(m))).join('')}</div>`;
+  html.check = `<h2>Contrast</h2><p class="sub">Measured for the colours you have now. Text needs 4.5 to 1, and controls and the accent need 3 to 1.</p>
+    <table class="rep"><thead><tr><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Needs</th><th scope="col">Result</th></tr></thead><tbody>${T.checks(st).map(c => `<tr><td>${c.name}</td><td>${c.ratio}</td><td>${c.min}</td><td class="${c.ok ? 'ok' : 'no'}">${c.ok ? 'Pass' : 'Below the minimum'}</td></tr>`).join('')}</tbody></table>`;
+  html.share = `<h2>Share</h2><p class="sub">A theme is a small text file. Copy yours to share it, or paste one you were given.</p>
+    <div class="btns"><button class="btn" data-act="copy">Copy my theme</button><button class="btn" data-act="paste">Paste a theme</button><button class="btn" data-act="reset">Reset to the default</button></div>`;
+  html.priv = `<h2>Privacy</h2><p class="sub">How much your browser hides about your device, for every site. You can set a different level for one site from the protection button. Painz resists fingerprinting. It does not make you anonymous.</p>
+    <div class="cards" role="radiogroup" aria-label="Protection level">${[['standard', 'Standard', 'The default. Few sites break.'], ['strict', 'Strict', 'Resists more. Some sites change. Your dark mode, contrast and reduced motion still work.'], ['torlevel', 'Tor-level', 'Resists everything Painz can. Many sites break.']].map(l => pick('level', l[0], cur === l[0], l[1], l[2])).join('')}</div>
     ${cur === 'custom' ? '<p class="sub">The current setting is custom. Choosing a level replaces it.</p>' : ''}`;
-  document.getElementById('tor').innerHTML = `<h2>Onion and Tor</h2><p class="sub">Adds a Tor window and a New identity button. Off by default. Painz is not as anonymous as Tor Browser. If your safety depends on it, use Tor Browser.</p>
+  html.tor = `<h2>Onion and Tor</h2><p class="sub">Adds a Tor window and a New identity button. Off by default. Painz is not as anonymous as Tor Browser. If your safety depends on it, use Tor Browser.</p>
     <div class="row"><div><b>Enable Onion and Tor features</b><span class="d">Takes effect after you restart Painz.</span></div>${sw('tor', tor, 'Enable Onion and Tor features')}</div>`;
-  document.getElementById('about').innerHTML = `<h2>About Painz</h2><div class="sum"><div class="row"><span>Version</span><span>${esc(Services.appinfo.version)}</span></div><div class="row"><span>Licence</span><span>GNU GPL v3</span></div><div class="row"><span>Source</span><span>github.com/p4inz-code/painz-browser</span></div></div>
+  html.about = `<h2>About Painz</h2><div class="sum"><div class="row"><span>Version</span><span>${esc(Services.appinfo.version)}</span></div><div class="row"><span>Licence</span><span>GNU GPL v3</span></div><div class="row"><span>Source</span><span>github.com/p4inz-code/painz-browser</span></div></div>
     <p class="sub">Painz is built on Firefox ESR and is not affiliated with Mozilla or The Tor Project. It has no automatic updates: to update, download the new setup and check its checksum.</p>`;
+  const keep = document.activeElement && document.activeElement.id;
+  for (const k of PARTS) {
+    const el = document.getElementById(k);
+    // Only the parts that changed are redrawn, so typing and dragging are never interrupted.
+    if (el.dataset.h !== html[k]) { el.innerHTML = html[k]; el.dataset.h = html[k]; }
+  }
+  if (keep) { const e = document.getElementById(keep); if (e && document.activeElement !== e) e.focus(); }
 }
+
+function setTheme(patch, msg) { T.PainzTheme.set(patch); if (msg) note(msg); draw(); }
+
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.themeId) { const a = await AddonManager.getAddonByID(b.dataset.themeId); if (a) { await a.enable(); note('Theme changed.'); } }
-  if (b.dataset.level) { PREFS.setStringPref('privacy.fingerprintingProtection.overrides', LEVELS[b.dataset.level] || ''); note('Protection level saved. Reload open pages to apply it.'); }
-  if (b.dataset.sw === 'vertical') { const v = !PREFS.getBoolPref('sidebar.verticalTabs', false); PREFS.setBoolPref('sidebar.revamp', true); PREFS.setBoolPref('sidebar.verticalTabs', v); note('Tab layout changed.'); }
-  if (b.dataset.sw === 'tor') { PREFS.setBoolPref('painz.tor.enabled', !PREFS.getBoolPref('painz.tor.enabled', false)); note('Saved. Restart Painz to apply it.'); }
-  await draw();
-  const f = b.dataset.themeId ? `[data-theme-id="${b.dataset.themeId}"]` : b.dataset.level ? `[data-level="${b.dataset.level}"]` : `[data-sw="${b.dataset.sw}"]`;
-  const el = document.querySelector(f); if (el) el.focus();
+  const d = b.dataset; const st = T.PainzTheme.get();
+  if (d.preset) setTheme({ preset: d.preset, accent: null, cut: null, pal: {} }, 'Palette changed.');
+  else if (d.accent) setTheme({ accent: d.accent }, 'Accent changed.');
+  else if (d.resetc) { if (d.resetc === 'accent') setTheme({ accent: null }); else { const p = { ...st.pal }; delete p[d.resetc]; setTheme({ pal: p }); } }
+  else if (d.pick === 'font') setTheme({ font: d.v }, 'Font changed.');
+  else if (d.pick === 'density') setTheme({ density: d.v }, 'Density changed.');
+  else if (d.pick === 'mark') setTheme({ tabs: { mark: d.v } }, 'Tab mark changed.');
+  else if (d.pick === 'twidth') setTheme({ tabs: { width: d.v } }, 'Tab width changed.');
+  else if (d.pick === 'level') { PREFS.setStringPref('privacy.fingerprintingProtection.overrides', LEVELS[d.v] || ''); note('Protection level saved. Reload open pages to apply it.'); draw(); }
+  else if (d.sw === 'motion') setTheme({ reduceMotion: !st.reduceMotion });
+  else if (d.sw === 'tabcut') setTheme({ tabs: { cut: !st.tabs.cut } });
+  else if (d.sw === 'closeall') setTheme({ tabs: { closeAlways: !st.tabs.closeAlways } });
+  else if (d.sw === 'vertical') { PREFS.setBoolPref('sidebar.revamp', true); PREFS.setBoolPref('sidebar.verticalTabs', !PREFS.getBoolPref('sidebar.verticalTabs', false)); note('Tab layout changed.'); draw(); }
+  else if (d.sw === 'tor') { PREFS.setBoolPref('painz.tor.enabled', !PREFS.getBoolPref('painz.tor.enabled', false)); note('Saved. Restart Painz to apply it.'); draw(); }
+  else if (d.act === 'copy') { await navigator.clipboard.writeText(T.exportTheme(st)); note('Your theme was copied.'); }
+  else if (d.act === 'paste') { try { const next = T.importTheme(await navigator.clipboard.readText()); T.PainzTheme.set(next); note('Theme applied.'); draw(); } catch (x) { note('That was not a Painz theme, so nothing changed.'); } }
+  else if (d.act === 'reset') { T.PainzTheme.reset(); note('Back to the default.'); draw(); }
+  else return;
+  const f = d.preset ? `[data-preset="${d.preset}"]` : d.accent ? `[data-accent="${d.accent}"]` : d.pick ? `[data-pick="${d.pick}"][data-v="${d.v}"]` : d.sw ? `[data-sw="${d.sw}"]` : null;
+  const el = f && document.querySelector(f); if (el) el.focus();
 });
+
+// A hex field changes the colour as soon as its value is a full hex colour.
+document.addEventListener('input', e => {
+  const i = e.target.closest('[data-color]'); if (!i) return;
+  const v = i.value.trim(); if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
+  const k = i.dataset.color, st = T.PainzTheme.get();
+  if (k === 'accent') T.PainzTheme.set({ accent: v }); else T.PainzTheme.set({ pal: { ...st.pal, [k]: v } });
+  note('Colour changed.'); i.closest('.crow').querySelector('.chip').style.background = v;
+  draw();
+});
+
+// Sliders: pointer and keyboard.
+function slSet(tr, v) {
+  const lo = +tr.dataset.lo, hi = +tr.dataset.hi, step = +tr.dataset.step;
+  v = Math.min(hi, Math.max(lo, Math.round(v / step) * step));
+  if (tr.dataset.sl === 'cut') T.PainzTheme.set({ cut: v }); else if (tr.dataset.sl === 'fs') T.PainzTheme.set({ fs: v });
+  const f = ((v - lo) / (hi - lo) * 100) + '%';
+  const th = tr.querySelector('.th'); th.style.left = f; th.setAttribute('aria-valuenow', v);
+  tr.querySelector('.fill').style.width = f; tr.parentNode.querySelector('output').textContent = v + 'px';
+}
+document.addEventListener('pointerdown', e => {
+  const tr = e.target.closest('.tr[data-sl]'); if (!tr) return;
+  const move = ev => { const r = tr.getBoundingClientRect(); const f = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); slSet(tr, +tr.dataset.lo + f * (+tr.dataset.hi - +tr.dataset.lo)); };
+  move(e); tr.querySelector('.th').focus();
+  const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); draw(); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+});
+document.addEventListener('keydown', e => {
+  const th = e.target.closest('.th'); if (!th) return;
+  const tr = th.parentNode, step = +tr.dataset.step, v = +th.getAttribute('aria-valuenow');
+  const nv = { ArrowRight: v + step, ArrowUp: v + step, ArrowLeft: v - step, ArrowDown: v - step, Home: +tr.dataset.lo, End: +tr.dataset.hi }[e.key];
+  if (nv === undefined) return; e.preventDefault(); slSet(tr, nv); draw();
+});
+
+T.PainzTheme.applyToPage(document);
 draw();
 </script>
 </body>
