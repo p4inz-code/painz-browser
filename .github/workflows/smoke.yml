@@ -107,8 +107,12 @@ jobs:
               cat ui/chrome/painz.css ui/chrome/preview-theme.css > "profile-shot-$i/chrome/userChrome.css"
               echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' > "profile-shot-$i/user.js"
             fi
-            case "$url" in *#vertical) printf '%s
-' 'user_pref("sidebar.revamp", true);' 'user_pref("sidebar.verticalTabs", true);' >> "profile-shot-$i/user.js" ;; esac
+            case "$url" in
+              *#vertical)
+                echo 'user_pref("sidebar.revamp", true);' >> "profile-shot-$i/user.js"
+                echo 'user_pref("sidebar.verticalTabs", true);' >> "profile-shot-$i/user.js"
+                ;;
+            esac
             "$APP/firefox" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &
             pid=$!
             sleep 30
