@@ -1,0 +1,43 @@
+# Painz: no rounded corners in Firefox's shared design tokens.
+#
+# What: sets every --border-radius-* token (and the one fixed panel radius) to 0 in tokens-shared.css.
+# Why:  the design has no rounded corners (design/SPECS.md). These tokens are used by the settings page, error pages,
+#       panels, buttons and inputs, in the browser window and in pages such as about:preferences. A stylesheet in the browser
+#       window cannot reach those pages, and one token file reaches all of them.
+# Applies to: Firefox ESR 153.8.0 (upstream/VERSION).
+
+--- a/toolkit/themes/shared/design-system/dist/tokens-shared.css
++++ b/toolkit/themes/shared/design-system/dist/tokens-shared.css
+@@ -28,9 +28,9 @@
+     --border-color-selected: var(--color-accent-primary);
+     --border-color-transparent: transparent;
+-    --border-radius-circle: 9999px;
+-    --border-radius-xsmall: 2px;
+-    --border-radius-small: 4px;
+-    --border-radius-medium: 8px;
+-    --border-radius-large: 16px;
++    --border-radius-circle: 0;
++    --border-radius-xsmall: 0;
++    --border-radius-small: 0;
++    --border-radius-medium: 0;
++    --border-radius-large: 0;
+     --border-width: 1px;
+ 
+@@ -733,7 +733,7 @@
+       --border-color-interactive-disabled: light-dark(var(--color-gray-25), var(--color-gray-60));
+       --border-color-transparent: transparent;
+-      --border-radius-large: 12px;
+-      --border-radius-xlarge: 16px;
+-      --border-radius-xxlarge: 24px;
++      --border-radius-large: 0;
++      --border-radius-xlarge: 0;
++      --border-radius-xxlarge: 0;
+ 
+       /** box-shadow **/
+@@ -943,5 +943,5 @@
+       --panel-background-color: var(--background-color-box);
+       --panel-border-color: light-dark(var(--color-gray-10), var(--color-gray-60));
+-      --panel-border-radius: 16px;
++      --panel-border-radius: 0;
+       --panel-menuitem-border-radius: var(--border-radius-xxlarge);
+       --panel-padding: var(--panel-padding-block);
