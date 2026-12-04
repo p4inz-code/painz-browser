@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Every pref name in config/painz.cfg must exist somewhere in the pinned Firefox source.
+A name that does not exist does nothing and gives false comfort. Usage: check-prefs.py <source-dir>"""
+import re, sys, pathlib
+
+src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "work/src")
+cfg = pathlib.Path(__file__).resolve().parent.parent / "config" / "painz.cfg"
+names = re.findall(r'(?:lockPref|defaultPref|pref)\("([^"]+)"', cfg.read_text(encoding="utf-8"))
+want = set(names)
+found = set()
+exts = {".js", ".mjs", ".jsm", ".yaml", ".cpp", ".h", ".json", ".sys.mjs"}
+for d in ("modules/libpref", "browser/app", "browser/components", "toolkit", "netwerk", "dom", "security", "extensions"):
+    root = src / d
+    if not root.exists():
+        continue
+    for p in root.rglob("*"):
+        if p.suffix not in exts or not p.is_file() or p.stat().st_size > 3_000_000:
+            continue
+        try:
+            text = p.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for n in list(want - found):
+            if n in text:
+                found.add(n)
+        if found == want:
+            break
+    if found == want:
+        break
+missing = sorted(want - found)
+print(f"check-prefs: {len(found)} of {len(want)} pref names found in the source")
+for n in missing:
+    print(f"  MISSING: {n}")
+sys.exit(1 if missing else 0)

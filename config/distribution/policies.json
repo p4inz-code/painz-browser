@@ -30,6 +30,16 @@
     },
     "SearchEngines": {
       "Default": "DuckDuckGo"
-    }
+    },
+    "DisableSystemAddonUpdate": true,
+    "ExtensionUpdate": false,
+    "DisableFirefoxAccounts": true,
+    "NetworkPrediction": false,
+    "CaptivePortal": false,
+    "DNSOverHTTPS": {
+      "Enabled": false,
+      "Locked": true
+    },
+    "DisableDefaultBrowserAgent": true
   }
 }

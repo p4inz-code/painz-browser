@@ -13,6 +13,10 @@ on:
         description: 'Run id of a build with an archive'
         required: true
         type: string
+      overlay_config:
+        description: 'Copy the current config/ from this branch over the build before the run'
+        default: 'true'
+        type: string
       idle_seconds:
         description: 'Seconds to leave the browser idle'
         default: '120'
@@ -27,6 +31,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v7
+
       - name: Download the build archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,6 +49,13 @@ jobs:
           mkdir ../app
           tar -xJf ./*.tar.xz -C ../app
           ls ../app
+
+      - name: Overlay the current config
+        if: ${{ inputs.overlay_config == 'true' }}
+        run: |
+          set -euo pipefail
+          APP="$(ls -d app/*/ | head -1)"
+          bash scripts/overlay-config.sh "$APP"
 
       - name: Install run-time libraries
         run: |
