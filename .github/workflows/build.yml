@@ -42,7 +42,9 @@ jobs:
       - name: Design audit
         run: python3 scripts/design-audit.py
       - name: Unit tests for Painz modules
-        run: node scripts/test-painz.mjs
+        run: |
+          python3 scripts/make-themes.py "$(mktemp -d)" ui/painz/PainzPresets.sys.mjs
+          node scripts/test-painz.mjs
       - name: Painz pages parse
         run: python3 scripts/check-live-pages.py
 

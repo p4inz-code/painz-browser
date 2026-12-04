@@ -27,6 +27,9 @@ copy_dir "$ROOT/ui/painz"          "$SRC/browser/components/painz"
 # The setup window is the design prototype, turned into the real window by a script (and its jar.mn is written there too).
 python3 "$ROOT/scripts/make-setup-page.py" "$SRC/browser/components/painz/content"
 
+# The palettes as a module for the live theme engine, generated from the design so the two cannot drift.
+python3 "$ROOT/scripts/make-themes.py" "$(mktemp -d)" "$SRC/browser/components/painz/PainzPresets.sys.mjs"
+
 # The chrome stylesheet is registered by patches/0001. The file itself is new, so it is copied here.
 if [ -f "$ROOT/ui/chrome/painz.css" ]; then
   cp "$ROOT/ui/chrome/painz.css" "$SRC/browser/themes/shared/painz.css"

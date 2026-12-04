@@ -21,6 +21,12 @@ export class PainzStartup {
       console.error("Painz could not set the new tab page:", ex);
     }
     try {
+      const { PainzTheme } = ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs");
+      PainzTheme.init();
+    } catch (ex) {
+      console.error("Painz could not start the theme engine:", ex);
+    }
+    try {
       this.addBurn();
     } catch (ex) {
       console.error("Painz could not add the Burn button:", ex);
