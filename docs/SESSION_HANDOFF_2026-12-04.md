@@ -2,6 +2,23 @@
 
 The most recent session. Read this before anything else.
 
+## Update, later on 2026-12-04 (read this first)
+
+State: the owner gave the go for Sprints 2 to 4 (decision 50). Run them without stopping until the public beta, make no release, spend nothing, keep the owner's PC cool (all builds on GitHub Actions). See the standing orders in `AGENTS.md`.
+
+Done since the notes below:
+
+- The first Linux build compiled (run 47329847141). The run shows red only because of an sccache cleanup step, now fixed. The archive was downloaded, its checksum matches and its branding strings read Painz. The binary's `--version` still says Mozilla Firefox.
+- `smoke.yml` starts a finished build headless, optionally overlays the current `config/`, and reports installed add-ons, request URLs, host names and screenshots. The first smoke showed the idle browser calling Mozilla's services, so the zero-telemetry claim is still only a design target. The config now switches off Remote Settings (by policy), push, region, add-on updates, media plug-ins, encrypted media, DNS over HTTPS and Safe Browsing. Later smoke runs show the connection count falling. Read the newest smoke report before claiming anything.
+- `check-prefs.py` runs in CI and confirms every pref and policy name exists in the pinned source. It already caught dead names (Pocket policy, two telemetry prefs).
+- uBlock Origin 1.77.4 is pinned in `upstream/UBLOCK` and bundled by `overlay-config.sh`. Not yet seen running.
+- Patches: 0001 (chrome stylesheet, square corners, inside focus rings), 0002 (registers the Painz component). Icons: 8 generated from the prototype set. Mozconfig: `--with-app-basename=Painz`.
+- `ui/painz/` has the setup engine (verify, copy and swap, shortcuts, uninstall entry, Doctor, uninstall with a look-again receipt) and the silent command line. It has not run. The setup window is still a placeholder: the design in `design/prototype/setup.html` has to be wired to the engine.
+- `build-windows.yml` (manual) exists. Its first run showed that `start-shell.bat` returns at once and does not run the command, so the Windows build did not start. The fix is in progress: call MozillaBuild's own bash directly.
+- Design lock: `design/SETTINGS_MAP.md` and `design/SPECS.md` close the listed gaps. Tag `design-v1` is set.
+
+Next, in order: get a Windows build to compile on a free runner, run the next Linux build with everything above, check the smoke screenshots against the design, wire the setup window to the engine, add an install and uninstall test on a Windows runner, then Sprint 2 interface work (toolbar, tabs, settings pages, themes) judged by screenshots, then Sprints 3 and 4 as in `PLAN_TO_PUBLIC_BETA.md`.
+
 ## What was built
 
 - The whole interface as an interactive prototype in `design/prototype/`: tabs, workspaces, split view, Tor window, Burn, settings, eight palettes, downloads, find, bookmarks, history, passwords, import, five error pages, permission prompts, command palette and a status bar.
