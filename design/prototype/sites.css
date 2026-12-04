@@ -1,0 +1,67 @@
+/* The demo websites (sites.js). They stand in for other people's sites, so they use their own colours and fonts and none of
+   Painz's. Nothing here styles the browser. */
+.site{--ink:#1b1b1b;--mute:#5f6670;--rule:#dfe2e7;--sc:#c0392b;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;min-height:100%}
+.site a{color:#1a56c4;text-decoration:none}.site a:hover{text-decoration:underline}
+.site .sp{flex:1}
+.site .ph{overflow:hidden;background:#e9edf2;aspect-ratio:5/3}.site .ph svg{display:block;width:100%;height:100%}.site .ph.sm{aspect-ratio:4/3}
+.site .by,.site .tag{color:var(--mute);font-size:13px}.site .tag{display:block;text-align:left;font-weight:700;color:var(--sc);margin-top:10px}
+.site .demo{margin:18px 28px;max-width:none}
+.site .sfoot{display:flex;gap:48px;flex-wrap:wrap;padding:28px;margin-top:30px;background:#f4f5f7;border-top:1px solid var(--rule);font-size:13px}
+.site .sfoot b{display:block;margin-bottom:8px;color:var(--ink)}.site .sfoot a{display:block;color:var(--mute);margin:4px 0}
+.site .cookie{position:sticky;bottom:0;background:#14161a;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;font-size:13px}
+.site .cookie a{color:#9cc0ff}.site .cookie .btn{--fill:#fff;--edge:#fff;color:#14161a;flex:none}
+.site .addbtn{background:var(--sc);color:#fff;border:0;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+
+/* news */
+.site.news{font-family:Georgia,"Times New Roman",serif}
+.site.news .strip{display:flex;gap:18px;align-items:center;padding:8px 28px;font:12px system-ui,sans-serif;color:var(--mute);border-bottom:1px solid var(--rule)}
+.site.news .subbtn{background:var(--sc);color:#fff;padding:5px 12px;font-weight:600}
+.site.news .mast{text-align:center;padding:18px 28px 0;border-bottom:3px double var(--ink)}
+.site.news .mast h1{font:700 46px/1 Georgia,serif;letter-spacing:-.01em;margin:0 0 12px}
+.site.news .mast nav{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--rule);font:600 13px system-ui,sans-serif}
+.site.news .mast nav a{color:var(--ink)}
+.site.news .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;padding:24px 28px 0;max-width:1100px;margin:0 auto}
+.site.news .lead .ph{aspect-ratio:16/8}.site.news .lead h2{font:700 34px/1.12 Georgia,serif;margin:10px 0 8px}.site.news .dek{font-size:18px;line-height:1.5;color:#333;margin:0 0 8px}
+.site.news .most{border-left:1px solid var(--rule);padding-left:24px}.site.news .most h3{font:700 13px system-ui,sans-serif;text-transform:none;margin:0 0 10px;color:var(--sc)}
+.site.news .most ol{margin:0;padding-left:20px}.site.news .most li{padding:9px 0;border-top:1px solid var(--rule);font-size:16px}.site.news .most li:first-child{border-top:0}.site.news .most a{color:var(--ink)}
+.site.news .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;padding:26px 28px 0;max-width:1100px;margin:0 auto;border-top:1px solid var(--rule);margin-top:26px}
+.site.news .grid3 h4{font:700 19px/1.25 Georgia,serif;margin:6px 0}.site.news .grid3 a{color:var(--ink)}
+.site.news .grid3 article{border:0;padding:0}
+
+/* wiki */
+.site.wiki .wtop{display:flex;align-items:center;gap:20px;padding:10px 20px;border-bottom:1px solid var(--rule);font-size:13px}
+.site.wiki .wlogo{font:700 20px Georgia,serif;color:#1c3a63}.site.wiki .wsearch{border:1px solid #b6bcc6;padding:6px 12px;width:320px;color:var(--mute);font-size:13px}
+.site.wiki .wbody{display:grid;grid-template-columns:170px minmax(0,1fr);gap:28px;max-width:1100px;margin:0 auto;padding:18px 20px}
+.site.wiki .wside{display:flex;flex-direction:column;gap:4px;font-size:13px}.site.wiki .wside hr{border:0;border-top:1px solid var(--rule);margin:8px 0}.site.wiki .wside b{font-size:12px;color:var(--mute)}
+.site.wiki .wart{overflow:hidden}.site.wiki h1{font:400 32px/1.2 Georgia,serif;border-bottom:1px solid #a2a9b1;margin:0 0 4px;padding-bottom:4px}
+.site.wiki h2{font:400 24px/1.3 Georgia,serif;border-bottom:1px solid #c8ccd1;margin:22px 0 8px;padding-bottom:2px}
+.site.wiki .from{font-size:13px;color:var(--mute);margin:0 0 8px}.site.wiki .hat{font-size:13px;margin:0 0 10px}
+.site.wiki .infobox{float:right;width:260px;margin:0 0 14px 22px;border:1px solid #a2a9b1;background:#f8f9fa;padding:8px;font-size:13px}.site.wiki .infobox>b{display:block;text-align:center;background:#cfe0f5;padding:6px;margin-bottom:8px}
+.site.wiki .infobox dl{margin:8px 0 0;display:grid;grid-template-columns:90px 1fr;gap:4px 8px}.site.wiki .infobox dt{font-weight:700}.site.wiki .infobox dd{margin:0}
+.site.wiki .toc{display:inline-block;border:1px solid #a2a9b1;background:#f8f9fa;padding:10px 18px;margin:8px 0;font-size:13px}.site.wiki .toc ol{margin:6px 0 0;padding-left:20px}
+.site.wiki p,.site.wiki li{line-height:1.65}
+
+/* shop */
+.site.shop .promo{background:#14213d;color:#fff;text-align:center;padding:7px;font-size:13px}
+.site.shop .shead{display:flex;align-items:center;gap:22px;padding:14px 28px;border-bottom:1px solid var(--rule)}.site.shop .slogo{font:800 22px system-ui;color:var(--sc)}
+.site.shop .ssearch{flex:0 1 480px;border:2px solid var(--sc);padding:8px 14px;color:var(--mute);font-size:14px}.site.shop .cart i{font-style:normal;background:var(--sc);color:#fff;padding:1px 7px;margin-left:4px;font-size:12px}
+.site.shop .scats{display:flex;gap:24px;padding:10px 28px;border-bottom:1px solid var(--rule);font-size:14px}.site.shop .scats a{color:var(--ink);padding-bottom:6px;border-bottom:2px solid transparent}.site.shop .scats a.on{border-color:var(--sc);font-weight:600}
+.site.shop .swrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;max-width:1160px;margin:0 auto;padding:20px 28px}
+.site.shop .filters{font-size:14px}.site.shop .filters h3{margin:0 0 10px}.site.shop .filters b{display:block;margin:14px 0 6px}.site.shop .filters label{display:flex;gap:8px;align-items:center;padding:3px 0;color:#333}.site.shop .filters i{width:14px;height:14px;border:1.5px solid #8a929c;flex:none}
+.site.shop .crumbs{font-size:13px;color:var(--mute);margin:0 0 6px}.site.shop .rh{display:flex;align-items:baseline;gap:14px}.site.shop h1{font:700 26px system-ui;margin:0 0 14px}.site.shop .rh span{color:var(--mute);font-size:13px}
+.site.shop .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.site.shop .prod{border:1px solid var(--rule);padding:10px}.site.shop .prod h4{font:600 14px/1.35 system-ui;margin:8px 0 4px}.site.shop .prod a{color:var(--ink)}
+.site.shop .rate{font-size:13px;margin:0;color:var(--mute)}.site.shop .stars{display:inline-block;width:64px;height:12px;vertical-align:-1px;background:linear-gradient(90deg,#e8a317 var(--r),#d5d8dd var(--r));-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='12' viewBox='0 0 13 12'><path d='M6.5 0l1.9 4 4.4.5-3.3 3 .9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.3-3 4.4-.5z'/></svg>") repeat-x 0 0/13px 12px;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='12' viewBox='0 0 13 12'><path d='M6.5 0l1.9 4 4.4.5-3.3 3 .9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.3-3 4.4-.5z'/></svg>") repeat-x 0 0/13px 12px}
+.site.shop .price{font:700 18px system-ui;margin:4px 0 8px}.site.shop .prod .addbtn{width:100%}
+
+/* bank */
+.site.bank{background:#f3f6f6}
+.site.bank .bhead{display:flex;align-items:center;gap:26px;padding:14px 32px;background:#fff;border-bottom:1px solid var(--rule)}.site.bank .blogo{font:800 22px system-ui;color:var(--sc);letter-spacing:.01em}.site.bank .bhead nav{display:flex;gap:20px;font-size:14px}
+.site.bank .bmain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;max-width:1040px;margin:0 auto;padding:48px 32px 20px;align-items:start}
+.site.bank .bpitch h1{font:700 38px/1.15 system-ui;margin:0 0 14px;color:#0c4a46}.site.bank .bpitch p{font-size:17px;color:#33403f}.site.bank .bpitch ul{padding-left:20px;color:#33403f;line-height:1.9}
+.site.bank .blogin{--cut:14px;--fill:#fff;--edge:#c9d4d3;padding:28px;display:flex;flex-direction:column;gap:14px}.site.bank .blogin h2{margin:0;font:700 22px system-ui}
+.site.bank .blogin label{font-size:13px;color:#33403f}.site.bank .blogin input{width:100%;margin-top:4px;padding:10px;border:1px solid #9aa8a7;font-size:15px}
+.site.bank .addbtn.big{padding:12px;font-size:15px}.site.bank .tip{font-size:12px;color:var(--mute);margin:0}.site.bank .muted{color:var(--mute);margin:0;font-size:14px}
+
+/* onion */
+.site.onionsite{background:#10141c;color:#dfe6f2}.site.onionsite a{color:#8ec5ff}.site.onionsite .onion{max-width:720px;margin:0 auto;padding:48px 28px}.site.onionsite .demo{background:#1a2130;border-color:#2a3550;color:#dfe6f2}

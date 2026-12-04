@@ -357,22 +357,10 @@ kbd{font:500 12px/1 var(--mono);padding:4px 7px;background:var(--surface3);borde
 .rad[aria-checked=true] i{background:var(--accent-text);border-color:var(--accent-text)}
 
 /* ---------- fake websites: deliberately plain, they are other people's pages ---------- */
-.site{color:#1b1b1b;background:#fff;min-height:100%;font-family:Georgia,serif}
-.site a{color:#1a56c4;text-decoration:none}.site a:hover{text-decoration:underline}
-.site .nav{display:flex;gap:18px;align-items:center;padding:14px 28px;border-bottom:3px solid var(--sc,#c0392b)}
-.site .nav b{font-size:1.5em;color:var(--sc,#c0392b);font-family:system-ui,sans-serif}
-.site .wrap{max-width:860px;margin:0 auto;padding:24px 28px 50px}
-.site h1{font-size:2.1em;line-height:1.15;margin:.2em 0}.site p{line-height:1.6}
-.site .hero{height:180px;background:linear-gradient(135deg,var(--sc,#c0392b),#222);margin:14px 0}
-.site .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.site .grid div{border:1px solid #ddd;padding:12px}
-.site.dark{background:#10141c;color:#dfe6f2}.site.dark a{color:#8ec5ff}
-.site .cookie{position:sticky;bottom:0;background:#111;color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;font-family:system-ui,sans-serif;font-size:.9em}
 .site .cookie .btn{--fill:#fff;--edge:#fff;color:#111}
 .site .broken{max-width:520px;margin:12vh auto;text-align:center;font-family:system-ui,sans-serif}
 .site .broken .e{font-size:3em}
 .site .btn.primary{--fill:#1a56c4;--edge:#1a56c4;color:#fff}
-.site input{padding:8px;width:260px;border:1px solid #999}
 .err{max-width:560px;margin:12vh auto;padding:0 24px;text-align:center}
 .err h1{font:600 24px/1.2 var(--display);font-stretch:semi-condensed}
 .err .big{font-size:3em}
@@ -466,7 +454,6 @@ kbd{font:500 12px/1 var(--mono);padding:4px 7px;background:var(--surface3);borde
 .discbody p{margin:0 0 12px;font-size:13px}.discbody p:last-child{margin-bottom:0}
 .disc .btn svg{transition:transform .15s}.disc [aria-expanded=true] svg{transform:rotate(180deg)}
 .site-less{min-height:100%}
-.site .demo{font:13px/1.5 system-ui,sans-serif;background:#f3f6fb;border:1px solid #d8e0ee;padding:8px 12px;margin:0 0 14px}
 
 #bmbar{display:flex;align-items:center;gap:2px;padding:0 10px 5px;background:var(--surface);overflow:hidden}
 #bmbar[hidden]{display:none}
