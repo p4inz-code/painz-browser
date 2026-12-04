@@ -10,7 +10,7 @@ Last updated 2026-12-05.
 | uBlock Origin is installed | `smoke.yml` lists the profile's add-ons | Yes | Yes, seen installed and active in a run on 2026-12-04. |
 | Trackers are blocked | `browser-tests.yml`: a known ad script must fail to load while a neutral site loads | Yes | Not run |
 | Resists fingerprinting | EFF Cover Your Tracks and BrowserLeaks results per level, driven from CI | No | No |
-| Tor window routes through Tor, no DNS or WebRTC leak | A CI job that starts a Tor window, loads a check page and a DNS leak page, and records the result | No | No |
+| Tor window routes through Tor, and fails closed | `browser-tests.yml`: opens a Tor window, asks check.torproject.org, then stops tor and checks the container cannot connect directly. DNS and WebRTC leak pages are not tested yet | Partly | Not run |
 | Burn erases tabs, history, cookies and cache | `browser-tests.yml`: sets a cookie, runs Burn, counts what is left (tabs are not counted yet) | Partly | Not run |
 | Setup installs for one user with no administrator rights | `installer-test.yml` on a Windows runner | Yes | Not run |
 | Uninstall leaves nothing, and says what it looked at | `installer-test.yml` scan after uninstall | Yes | Not run |

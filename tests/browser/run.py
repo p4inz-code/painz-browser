@@ -113,6 +113,42 @@ try:
     # 6. The default theme is the Painz one.
     theme = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => cb(l.filter(a => a.isActive).map(a => a.id)))")
     rec("pass" if any(t.startswith("painz-") for t in theme) else "fail", "a Painz theme is active", json.dumps(theme))
+
+    # 7. Tor window: goes through Tor, and fails closed when tor is stopped. Skipped without the bundled tor program or network.
+    has_tor = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()")
+    if not has_tor:
+        rec("skip", "Tor window routes through Tor", "the tor program is not in this build")
+    elif probe[0] != "reached":
+        rec("skip", "Tor window routes through Tor", "no network from the runner")
+    else:
+        first = drv.current_window_handle
+        res = chrome_async("""
+          const cb = arguments[arguments.length-1];
+          const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
+          PainzTor.openWindow(Services.wm.getMostRecentWindow('navigator:browser')).then(cb);
+        """)
+        if not res or not res.get("ok"):
+            rec("fail", "Tor window opens", json.dumps(res))
+        else:
+            for h in drv.window_handles:
+                if h != first:
+                    drv.switch_to.window(h)
+            drv.get("https://check.torproject.org/api/ip")
+            body = drv.find_element("tag name", "body").text
+            try:
+                data = json.loads(body)
+                rec("pass" if data.get("IsTor") is True else "fail", "Tor window routes through Tor", f"IsTor={data.get('IsTor')}")
+            except Exception:
+                rec("fail", "Tor window routes through Tor", body[:120])
+            # Fail closed: with tor stopped, the Tor container must not reach the internet directly.
+            chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
+            try:
+                drv.get("https://example.com/")
+                landed = drv.current_url
+                rec("fail" if landed.startswith("https://example.com") else "pass", "Tor window fails closed when tor is stopped", landed[:80])
+            except Exception as e:
+                rec("pass", "Tor window fails closed when tor is stopped", "the load was refused")
+            drv.switch_to.window(first)
 finally:
     drv.quit()
     srv.shutdown()
