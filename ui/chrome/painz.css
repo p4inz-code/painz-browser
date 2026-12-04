@@ -23,3 +23,8 @@
   outline: var(--painz-focus-width) solid var(--focus-outline-color, currentColor);
   outline-offset: calc(var(--painz-focus-width) * -1);
 }
+
+/* The Burn button uses the flame icon (ui/chrome/icons/flame.svg replaces Mozilla's flame.svg of the same name). */
+#painz-burn-button {
+  list-style-image: url("chrome://browser/skin/flame.svg");
+}

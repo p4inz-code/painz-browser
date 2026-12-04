@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burn</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg)}
+.dlg{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);height:100%;display:grid;grid-template-rows:34px 1fr}
+.bar{display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:var(--surface2);border-bottom:1px solid var(--line);font:500 12px/1 var(--ui);color:var(--dim);-moz-window-dragging:drag}
+.bar .sp{flex:1}
+.bar button{width:42px;height:34px;display:grid;place-items:center;color:var(--dim);-moz-window-dragging:no-drag}
+.body{padding:24px 28px;display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto}
+h1{font:600 24px/1.2 var(--ui);margin:0}
+.sub{color:var(--dim);margin:0;font-size:14px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.opt b{display:block;font-weight:600;font-size:14px}.opt .d{color:var(--dim);font-size:13px}
+.keeps{color:var(--dim);font-size:13px;margin:0}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:auto}
+.done{color:var(--ok-text);font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<div class="dlg edge" id="d">
+  <div class="bar"><span><b>Painz</b> Burn</span><span class="sp"></span><button data-act="close" aria-label="Close">x</button></div>
+  <div class="body" id="body"></div>
+</div>
+<script src="shim.js"></script>
+<script>
+const { PainzBurn, BURN_DEFAULT } = ChromeUtils.importESModule("resource:///modules/painz/PainzBurn.sys.mjs");
+const OPTS = [
+  ['tabs', 'Open tabs', 'Closes every tab and window and opens one new one.'],
+  ['history', 'History and the downloads list', 'The list only. Files you downloaded stay where they are.'],
+  ['cookies', 'Cookies and site data', 'You will be signed out of sites.'],
+  ['cache', 'Cache', 'Saved copies of pages and images.'],
+  ['forms', 'Form entries', 'Text you typed into forms and the search bar.'],
+];
+const on = new Set(BURN_DEFAULT);
+const body = document.getElementById('body');
+function sw(k) { return `<button type="button" class="sw" role="switch" aria-checked="${on.has(k)}" data-k="${k}" aria-label="${OPTS.find(o => o[0] === k)[1]}"></button>`; }
+function draw(msg) {
+  body.innerHTML = `<h1>Burn</h1><p class="sub">Choose what to erase. This cannot be undone.</p>
+    <div>${OPTS.map(o => `<div class="opt"><div><b>${o[1]}</b><span class="d">${o[2]}</span></div>${sw(o[0])}</div>`).join('')}</div>
+    <p class="keeps">Passwords, bookmarks, settings and files in your Downloads folder are not touched.</p>
+    ${msg ? `<p class="done" role="status">${msg}</p>` : ''}
+    <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn danger" data-act="burn" ${on.size ? '' : 'disabled'}>Burn</button></div>`;
+}
+draw();
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.k) { on.has(t.dataset.k) ? on.delete(t.dataset.k) : on.add(t.dataset.k); draw(); document.querySelector(`[data-k="${t.dataset.k}"]`).focus(); return; }
+  if (t.dataset.act === 'close') { window.close(); return; }
+  if (t.dataset.act === 'burn') {
+    t.disabled = true;
+    const r = await PainzBurn.run([...on]);
+    if (r.failed.length) { draw('Burn did not finish. Nothing more was changed. ' + (r.error || '')); return; }
+    draw('Done. Cleared: ' + r.cleared.join(', ') + '.');
+    setTimeout(() => window.close(), 1200);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') window.close(); });
+</script>
+</body>
+</html>

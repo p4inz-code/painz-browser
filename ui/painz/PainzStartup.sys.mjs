@@ -20,5 +20,36 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not set the new tab page:", ex);
     }
+    try {
+      this.addBurn();
+    } catch (ex) {
+      console.error("Painz could not add the Burn button:", ex);
+    }
+  }
+
+  // The Burn button in the toolbar and Alt+B in every browser window (milestone 3.2).
+  addBurn() {
+    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { PainzBurn } = ChromeUtils.importESModule("resource:///modules/painz/PainzBurn.sys.mjs");
+    CustomizableUI.createWidget({
+      id: "painz-burn-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "Burn",
+      tooltiptext: "Burn: erase tabs, history, cookies and cache (Alt+B)",
+      localized: false,
+      onCommand(event) {
+        PainzBurn.openDialog(event.target.ownerGlobal);
+      },
+    });
+    Services.obs.addObserver(subject => {
+      const win = subject;
+      win.addEventListener("keydown", e => {
+        if (e.altKey && !e.ctrlKey && !e.shiftKey && !e.metaKey && e.code === "KeyB") {
+          e.preventDefault();
+          PainzBurn.openDialog(win);
+        }
+      });
+    }, "browser-delayed-startup-finished");
   }
 }
