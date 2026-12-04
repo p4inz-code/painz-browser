@@ -1,0 +1,25 @@
+# Proof matrix
+
+For each public claim in `design/WORDING.md`, the check that proves it, whether that check exists, and whether it has passed. A claim moves from "design target" to fact only when its row says "passed" with a link to the run. This page is updated when a check is added or run.
+
+Last updated 2026-12-05.
+
+| Claim | Check | Exists | Passed |
+|---|---|---|---|
+| No telemetry, no Mozilla background requests | `smoke.yml` with a ten minute idle run, then `scripts/check-capture.py` against `config/allowed-hosts.txt` | Yes | A 90 second run showed no Mozilla hosts except one resolver log name. The ten minute run has not been done. |
+| uBlock Origin is installed | `smoke.yml` lists the profile's add-ons | Yes | Yes, seen installed and active in a run on 2026-12-04. |
+| Trackers are blocked | A test page that loads known tracker URLs, run in CI with the blocked requests counted | No | No |
+| Resists fingerprinting | EFF Cover Your Tracks and BrowserLeaks results per level, driven from CI | No | No |
+| Tor window routes through Tor, no DNS or WebRTC leak | A CI job that starts a Tor window, loads a check page and a DNS leak page, and records the result | No | No |
+| Burn erases tabs, history, cookies and cache | A CI job that fills a profile, runs Burn, and lists what is left in the profile folder | No | No |
+| Setup installs for one user with no administrator rights | `installer-test.yml` on a Windows runner | Yes | Not run |
+| Uninstall leaves nothing, and says what it looked at | `installer-test.yml` scan after uninstall | Yes | Not run |
+| Every release file has a checksum | The build workflows write a `.sha256` file for every artifact | Yes | Yes for the Linux archive on 2026-12-04. |
+| Interface text meets contrast rules | The contrast script on every palette (prototype), and on the generated theme files | Prototype only | Prototype yes. Real theme files not checked. |
+| Works with a screen reader | The manual run in `design/TESTING.md` with NVDA and Narrator | Yes (manual) | Not done |
+| Built on Firefox ESR 153.8 | `upstream/VERSION`, `upstream/SHA256`, the verified fetch in every build | Yes | Yes |
+| No automatic updates | `smoke.yml` capture shows no update request, and `DisableAppUpdate` is set | Yes | Not read yet |
+
+## How to add a row
+
+Name the claim as it appears on the site or in a post, name the job or script that proves it, and say plainly if the job does not exist yet. Never mark "Passed" from memory: link the run.
