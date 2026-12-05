@@ -43,6 +43,11 @@ export class PainzStartup {
       console.error("Painz could not add the settings button:", ex);
     }
     try {
+      this.addWorkspaces();
+    } catch (ex) {
+      console.error("Painz could not add the workspaces button:", ex);
+    }
+    try {
       this.addShield();
     } catch (ex) {
       console.error("Painz could not add the protection button:", ex);
@@ -69,6 +74,40 @@ export class PainzStartup {
       onCommand(event) {
         const win = event.target.ownerGlobal;
         win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/settings.html");
+      },
+    });
+  }
+
+  // The workspaces button and its panel (milestone 2.5): containers with a name, a colour and a clear way to open a tab in one.
+  addWorkspaces() {
+    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    CustomizableUI.createWidget({
+      id: "painz-workspaces-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "Workspaces",
+      tooltiptext: "Workspaces keep cookies and logins apart",
+      localized: false,
+      onCommand(event) {
+        const win = event.target.ownerGlobal;
+        const doc = win.document;
+        let panel = doc.getElementById("painz-workspaces-panel");
+        if (!panel) {
+          panel = doc.createXULElement("panel");
+          panel.id = "painz-workspaces-panel";
+          panel.setAttribute("type", "arrow");
+          panel.setAttribute("role", "dialog");
+          panel.setAttribute("aria-label", "Workspaces");
+          doc.getElementById("mainPopupSet").appendChild(panel);
+        }
+        panel.replaceChildren();
+        const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
+        frame.setAttribute("src", "chrome://browser/content/painz/workspaces.html");
+        frame.style.width = "340px";
+        frame.style.height = "420px";
+        frame.style.border = "0";
+        panel.appendChild(frame);
+        panel.openPopup(event.target, "bottomright topright");
       },
     });
   }

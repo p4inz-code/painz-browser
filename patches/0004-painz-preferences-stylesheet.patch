@@ -8,11 +8,11 @@
 
 --- a/browser/themes/shared/jar.inc.mn
 +++ b/browser/themes/shared/jar.inc.mn
-@@ -27,6 +27,7 @@
-   skin/classic/browser/painz.css                               (../shared/painz.css)
-   skin/classic/browser/painz-shield.svg                        (../shared/icons/painz-shield.svg)
-   skin/classic/browser/painz-settings.svg                      (../shared/icons/painz-settings.svg)
-+  skin/classic/browser/painz-preferences.css                   (../shared/painz-preferences.css)
+@@ -28,6 +28,7 @@
+   skin/classic/browser/painz-shield.svg                                    (../shared/icons/painz-shield.svg)
+   skin/classic/browser/painz-settings.svg                                  (../shared/icons/painz-settings.svg)
+   skin/classic/browser/painz-workspaces.svg                                (../shared/icons/painz-workspaces.svg)
++  skin/classic/browser/painz-preferences.css                               (../shared/painz-preferences.css)
    skin/classic/browser/sanitizeDialog_v2.css                   (../shared/sanitizeDialog_v2.css)
    skin/classic/browser/setDesktopBackground.css                (../shared/setDesktopBackground.css)
    skin/classic/browser/sidebar.css                             (../shared/sidebar.css)

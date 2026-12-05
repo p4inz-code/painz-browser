@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { levelOf, withLevel, parseList, LEVELS } from "../ui/painz/PainzShield.sys.mjs";
 import { commandList, filterCommands } from "../ui/painz/PainzPalette.sys.mjs";
+import { validName, listFrom, COLORS } from "../ui/painz/PainzWorkspaces.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc } from "../ui/painz/PainzTor.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
@@ -93,5 +94,11 @@ t("palette: every typed word must match, in any order", () => {
   assert.ok(filterCommands(l, "erase").some(c => c.id === "burn"));
   assert.equal(filterCommands(l, "zzzz").length, 0);
   assert.equal(filterCommands(l, "  ").length, l.length);
+});
+t("workspaces: names are checked, Personal comes first, the Tor container is hidden", () => {
+  assert.ok(validName("Work") && validName("Shopping 2") && !validName("") && !validName("<b>") && !validName("x".repeat(40)));
+  const l = listFrom([{ userContextId: 5, name: "Work", color: "blue" }, { userContextId: 6, name: "Painz Tor", color: "purple" }]);
+  assert.deepEqual(l.map(w => w.name), ["Personal", "Work"]);
+  assert.ok(COLORS.includes("blue"));
 });
 console.log(`${n} tests passed`);
