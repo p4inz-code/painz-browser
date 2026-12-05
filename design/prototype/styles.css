@@ -541,3 +541,4 @@ code,kbd,.mono,.code,.fetch dl,.trk,.logbox,.gb,.db,.pwv{font-family:var(--mono)
 .err .big svg{width:48px;height:48px;color:var(--accent-text)}
 .ps1 svg{transform:rotate(-90deg)}
 .broken .e svg{width:44px;height:44px;color:var(--warn-text)}
+.tab .x{cursor:pointer}

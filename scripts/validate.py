@@ -80,6 +80,15 @@ try:
 except ImportError:
     pass
 
+# moz.build lists must be in alphabetical order or the Firefox build stops at once (found the hard way).
+for dp, dn, fn in os.walk(os.path.join(ROOT, 'ui')):
+    for name in fn:
+        if name == 'moz.build':
+            txt = open(os.path.join(dp, name), encoding='utf-8').read()
+            for lm in re.finditer(r'[+]= \[(.*?)\]', txt, re.S):
+                items = re.findall(r'"([^"]+)"', lm.group(1))
+                if items != sorted(items): err(f'{os.path.relpath(os.path.join(dp, name), ROOT)}: a list is not in alphabetical order')
+
 # 4. Upstream pin and patch series --------------------------------------------------------------------
 v = read(os.path.join(ROOT, 'upstream/VERSION')).strip() if os.path.exists(os.path.join(ROOT, 'upstream/VERSION')) else ''
 if not re.fullmatch(r'\d+\.\d+(\.\d+)?esr', v): err(f'upstream/VERSION is not a Firefox ESR version: "{v}"')

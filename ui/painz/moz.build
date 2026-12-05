@@ -16,10 +16,10 @@ EXTRA_JS_MODULES.painz += [
     "PainzShield.sys.mjs",
     "PainzStartup.sys.mjs",
     "PainzStatus.sys.mjs",
-    "PainzTor.sys.mjs",
     "PainzTheme.sys.mjs",
-    "PainzWorkspaces.sys.mjs",
     "PainzThemes.sys.mjs",
+    "PainzTor.sys.mjs",
+    "PainzWorkspaces.sys.mjs",
 ]
 
 XPCOM_MANIFESTS += [

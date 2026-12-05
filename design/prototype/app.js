@@ -157,7 +157,7 @@ function tabHTML(t, w, opts = {}) {
   const sel = (w.active === t.id && !(w.split && w.pane === 'R')) || (w.split === t.id && w.pane === 'R');
   const insplit = w.split && (w.split === t.id || w.active === t.id);
   return `<div class="tab ${t.pinned ? 'pinned' : ''} ${insplit ? 'insplit' : ''} ${t.fresh ? 'fresh' : ''}" role="tab" data-id="${t.id}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" style="--c:${ws.color}" data-tip="${esc(t.title)}${t.pinned ? ' (pinned)' : ''}" aria-label="${esc(t.title)}${t.pinned ? ', pinned' : ''}">
-    ${opts.n && !t.pinned ? `<span class="ix" aria-hidden="true">${opts.n}</span>` : ''}${favHTML(t)}${t.pinned && !opts.h ? '' : `<span class="t">${esc(t.title)}</span><button class="x" tabindex="-1" data-action="closetab" data-id="${t.id}" aria-label="Close tab ${esc(t.title)}">${ico('x', 'sm')}</button>`}</div>`;
+    ${opts.n && !t.pinned ? `<span class="ix" aria-hidden="true">${opts.n}</span>` : ''}${favHTML(t)}${t.pinned && !opts.h ? '' : `<span class="t">${esc(t.title)}</span><span class="x" role="presentation" data-action="closetab" data-id="${t.id}">${ico('x', 'sm')}</span>`}</div>`;
 }
 function renderTitlebar() {
   const w = W(), hz = S.layout === 'horizontal', ws = curWs(w);

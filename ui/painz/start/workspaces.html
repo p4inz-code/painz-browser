@@ -29,16 +29,16 @@ h1{font:600 16px/1.3 var(--ui);margin:0}
 <script>
 const { PainzWorkspaces, COLORS } = ChromeUtils.importESModule("resource:///modules/painz/PainzWorkspaces.sys.mjs");
 ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs").PainzTheme.applyToPage(document);
-const CSS = { default: '#9b72ff', blue: '#3b82f6', turquoise: '#14b8a6', green: '#22c55e', yellow: '#eab308', orange: '#f97316', red: '#ef4444', pink: '#ec4899', purple: '#a855f7' };
+const SWATCH = { default: '#9b72ff', blue: '#3b82f6', turquoise: '#14b8a6', green: '#22c55e', yellow: '#eab308', orange: '#f97316', red: '#ef4444', pink: '#ec4899', purple: '#a855f7' };
 const top_ = window.top;
 let color = 'blue', msg = '', pendingRemove = null;
 const curId = () => { try { return top_.gBrowser.selectedTab.userContextId || 0; } catch (e) { return 0; } };
 function draw() {
   const cur = curId();
   document.getElementById('p').innerHTML = `<h1>Workspaces</h1><p class="note">Each workspace keeps its own cookies and logins, so work and personal never mix.</p>
-    <div>${PainzWorkspaces.list().map(w => `<div class="ws" style="--c:${CSS[w.color] || CSS.default}"><i class="chip"></i><span class="n">${esc(w.name)}</span>${w.id === cur ? '<span class="on">this tab</span>' : ''}<button class="mini" data-open="${w.id}">New tab here</button>${w.id ? (pendingRemove === w.id ? `<button class="mini rm" data-rm="${w.id}">Remove, and forget its data</button>` : `<button class="mini rm" data-ask="${w.id}">Remove</button>`) : ''}</div>`).join('')}</div>
+    <div>${PainzWorkspaces.list().map(w => `<div class="ws" style="--c:${SWATCH[w.color] || SWATCH.default}"><i class="chip"></i><span class="n">${esc(w.name)}</span>${w.id === cur ? '<span class="on">this tab</span>' : ''}<button class="mini" data-open="${w.id}">New tab here</button>${w.id ? (pendingRemove === w.id ? `<button class="mini rm" data-rm="${w.id}">Remove, and forget its data</button>` : `<button class="mini rm" data-ask="${w.id}">Remove</button>`) : ''}</div>`).join('')}</div>
     <form class="new" id="f"><span class="field edge"><input id="nm" aria-label="Name of a new workspace" placeholder="New workspace" maxlength="32" autocomplete="off"></span><button class="btn primary" type="submit">Add</button></form>
-    <div class="cols" role="radiogroup" aria-label="Colour">${COLORS.map(c => `<button type="button" class="edge" role="radio" aria-checked="${color === c}" aria-label="${c}" data-color="${c}" style="--c:${CSS[c]}"></button>`).join('')}</div>
+    <div class="cols" role="radiogroup" aria-label="Colour">${COLORS.map(c => `<button type="button" class="edge" role="radio" aria-checked="${color === c}" aria-label="${c}" data-color="${c}" style="--c:${SWATCH[c]}"></button>`).join('')}</div>
     <p class="err" role="alert">${esc(msg)}</p>`;
 }
 document.addEventListener('click', e => {
