@@ -149,6 +149,45 @@ try:
             except Exception as e:
                 rec("pass", "Tor window fails closed when tor is stopped", "the load was refused")
             drv.switch_to.window(first)
+
+    # 8. The interface Painz adds, seen from inside the window.
+    def win_js(body):
+        return chrome("const win = Services.wm.getMostRecentWindow('navigator:browser'); " + body)
+    sheet = win_js("return !!win.__painzSheet")
+    rec("pass" if sheet else "fail", "the theme engine applied a style sheet to the window", str(sheet))
+    navbg = win_js("return win.getComputedStyle(win.document.getElementById('nav-bar')).backgroundColor")
+    rec("pass" if navbg == "rgb(13, 10, 24)" else "fail", "the toolbar wears the Fracture palette", str(navbg))
+    status = win_js("const s = win.document.getElementById('painz-statusbar'); return s ? s.textContent : null")
+    rec("pass" if status and "fp " in status and "net " in status else "fail", "the status bar shows the level and the network", str(status))
+    for wid in ("painz-burn-button", "painz-shield-button", "painz-settings-button", "painz-workspaces-button"):
+        found = win_js("return !!win.document.getElementById('%s')" % wid)
+        rec("pass" if found else "fail", "toolbar button %s is present" % wid, str(found))
+    firstrun = win_js("return win.gBrowser.tabs.some(t => t.linkedBrowser.currentURI.spec.includes('flow=first'))")
+    rec("pass" if firstrun else "fail", "the first-run page opens on a new profile", str(firstrun))
+    # Painz's own pages load with no script error and the right heading.
+    for page, expect in (("settings.html", "Painz settings"), ("start.html", "Painz"), ("workspaces.html", "Workspaces")):
+        title = chrome_async("""
+          const cb = arguments[arguments.length-1];
+          const win = Services.wm.getMostRecentWindow('navigator:browser');
+          const tab = win.gBrowser.addTrustedTab('chrome://browser/content/painz/%s');
+          setTimeout(() => { let h = ''; try { const d = tab.linkedBrowser.contentDocument; h = (d.querySelector('h1') || {}).textContent || d.title; } catch (e) { h = 'ERR ' + e; } win.gBrowser.removeTab(tab); cb(h); }, 4000);
+        """ % page)
+        rec("pass" if title and expect in title else "fail", "Painz page %s loads" % page, str(title)[:80])
+    # Workspaces keep their own data: create one, see it listed, remove it.
+    ws = chrome("""
+      const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs');
+      const made = PainzWorkspaces.create('Test space', 'green');
+      const listed = PainzWorkspaces.list().some(w => w.name === 'Test space');
+      PainzWorkspaces.remove(made.userContextId);
+      const gone = !PainzWorkspaces.list().some(w => w.name === 'Test space');
+      return {listed, gone};
+    """)
+    rec("pass" if ws and ws.get("listed") and ws.get("gone") else "fail", "a workspace can be added, listed and removed", json.dumps(ws))
+    # A theme change reaches the window.
+    chrome("const {PainzTheme} = ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs'); PainzTheme.set({preset: 'paper'})")
+    time.sleep(1)
+    navbg2 = win_js("return win.getComputedStyle(win.document.getElementById('nav-bar')).backgroundColor")
+    rec("pass" if navbg2 == "rgb(247, 245, 251)" else "fail", "choosing the Bone palette changes the toolbar", str(navbg2))
 finally:
     drv.quit()
     srv.shutdown()
