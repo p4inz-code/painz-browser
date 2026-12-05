@@ -81,7 +81,7 @@ begin
   if HasSwitch('silent') or HasSwitch('verysilent') then Args := Args + ' --silent';
 
   { a private profile for the setup run, so it never touches a real profile }
-  Args := '--no-remote -profile "' + ExpandConstant('{tmp}\painz-setup-profile') + '" ' + Args;
+  Args := '-wait-for-browser --no-remote -profile "' + ExpandConstant('{tmp}\painz-setup-profile') + '" ' + Args;
 
   if not Exec(Exe, Args, Work, SW_SHOW, ewWaitUntilTerminated, Code) then
     Code := 1;
