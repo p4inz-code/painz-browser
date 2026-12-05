@@ -33,7 +33,7 @@ window.Services = {
     getStringPref: (k, d) => store.get(k, d),
     setStringPref: (k, v) => store.set(k, v),
     clearUserPref: k => { localStorage.removeItem('pref:' + k); (obs[k] || []).forEach(f => f()); },
-    addObserver: (k, f) => { (obs[k] = obs[k] || []).push(f); },
+    addObserver: (k, f) => { (obs[k] = obs[k] || []).push(typeof f === 'function' ? f : () => f.observe()); },
   },
   appinfo: { version: '153.8.0' },
   search: { init: async () => {}, getDefault: async () => ({ getSubmission: q => ({ uri: { spec: 'about:blank' } }) }) },

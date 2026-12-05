@@ -28,7 +28,7 @@ export class PainzStartup {
     }
     try {
       const { PainzStatus } = ChromeUtils.importESModule("resource:///modules/painz/PainzStatus.sys.mjs");
-      Services.obs.addObserver(win => PainzStatus.attach(win), "browser-delayed-startup-finished");
+      Services.obs.addObserver({ observe: win => PainzStatus.attach(win) }, "browser-delayed-startup-finished");
     } catch (ex) {
       console.error("Painz could not add the status bar:", ex);
     }
@@ -199,7 +199,7 @@ export class PainzStartup {
         PainzBurn.openDialog(event.target.ownerGlobal);
       },
     });
-    Services.obs.addObserver(subject => {
+    Services.obs.addObserver({ observe: subject => {
       const win = subject;
       this.maybeFirstRun(win);
       win.addEventListener("keydown", e => {
@@ -211,6 +211,6 @@ export class PainzStartup {
           ChromeUtils.importESModule("resource:///modules/painz/PainzPalette.sys.mjs").PainzPalette.open(win);
         }
       });
-    }, "browser-delayed-startup-finished");
+    } }, "browser-delayed-startup-finished");
   }
 }

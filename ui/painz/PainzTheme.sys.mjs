@@ -240,8 +240,8 @@ export const PainzTheme = {
       return;
     }
     this.inited = true;
-    Services.obs.addObserver(subject => this.applyToWindow(subject), "browser-delayed-startup-finished");
-    Services.prefs.addObserver(PREF, () => this.applyAll());
+    Services.obs.addObserver({ observe: subject => this.applyToWindow(subject) }, "browser-delayed-startup-finished");
+    Services.prefs.addObserver(PREF, { observe: () => this.applyAll() });
     this.applyAll();
   },
 
@@ -255,6 +255,6 @@ export const PainzTheme = {
       doc.documentElement.setAttribute("data-theme", scheme);
     };
     paint();
-    Services.prefs.addObserver(PREF, paint);
+    Services.prefs.addObserver(PREF, { observe: paint });
   },
 };

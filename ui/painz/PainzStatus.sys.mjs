@@ -68,8 +68,8 @@ export const PainzStatus = {
     };
     win.gBrowser.tabContainer.addEventListener("TabSelect", update);
     win.gBrowser.addTabsProgressListener({ onLocationChange: update });
-    Services.prefs.addObserver("privacy.fingerprintingProtection.granularOverrides", update);
-    Services.prefs.addObserver("privacy.fingerprintingProtection.overrides", update);
+    Services.prefs.addObserver("privacy.fingerprintingProtection.granularOverrides", { observe: update });
+    Services.prefs.addObserver("privacy.fingerprintingProtection.overrides", { observe: update });
     update();
     tick();
     win.setInterval(tick, 30000);
