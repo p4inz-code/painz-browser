@@ -2,6 +2,12 @@
 
 The most recent session. Read this before anything else.
 
+## PAUSED by the owner on 2026-12-05 (read this before anything else)
+
+The owner was called away and asked for work to stop at a safe point and for every process related to the project to end. Nothing is running: the last Linux build (run 47497446121) was cancelled, no workflow is in progress, the local preview server and every watcher were stopped, and everything is committed and pushed. Do not start a build, a test run or a release until the owner says go. The standing orders to run without stopping, and the beta runbook below, resume only on that word.
+
+Where it stopped: the Linux build with all of Sprint 2 had just restarted (about 15 minutes in) and was cancelled. Nothing from the Sprint 2 interface work has been seen in a running build. There is no beta draft. To resume, follow the runbook below from step 1 and start the Linux build again with `build.yml` (build_linux).
+
 ## Beta runbook (written 2026-12-05, the owner is offline and asked for unattended work)
 
 Standing order: keep going, check the running build about every 30 minutes, do not stop between steps. The owner wants Sprint 2 finished with suites and audits, then a beta release. A release here means a DRAFT pre-release made by `beta-release.yml`: it publishes nothing, and the owner presses Publish.
