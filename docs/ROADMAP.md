@@ -10,26 +10,32 @@ Last updated 2026-12-05. Status: **Sprints 1 to 4 in parallel, by the owner's go
 
 ## Status by milestone (2026-12-05)
 
-"Written" means the code exists in the repository and has passed the checks that can run without a build (validator, patch simulation, syntax checks, unit tests). "Proven" means it ran in a real build and the result was looked at. Nothing below is proven except where it says so.
+"Written" means the code exists in the repository and has passed the checks that can run without a build (validator, patch simulation, syntax checks, unit tests, the automated accessibility audit). "Proven" means it ran in a real build and the result was looked at. Nothing below is proven except where it says so.
 
 | Milestone | State |
 |---|---|
-| 1.1 Linux build | Proven. Compiled, Painz strings, checksum verified. |
-| 1.3 Branding | Painz strings proven. Own app name written (not yet seen). |
-| 1.4, 1.5 Privacy layer | Mozilla background calls gone in a 90 second idle capture (proven). Ten minute capture not run. uBlock Origin lists still update from public hosts (disclosed). |
-| 1.6 uBlock Origin | Installed and active in a test run (proven). Blocking not tested. |
-| 1.7 Start page | Written. |
-| 1.9 Windows build | First real compile running on a free runner. |
-| 2.1, 2.2, 2.8 Stylesheet, icons, themes | Written, patches simulate cleanly. Not seen yet. |
-| 2.3 to 2.7, 2.9 Toolbar, tabs, sidebar, settings pages, status bar | Settings page cleanup written from the first real screenshot. The rest waits for screenshots of a new build. |
-| 3.1 Fingerprint levels | Engine written with tests. No panel yet. |
-| 3.2 Burn | Written (button, Alt+B, window). No automated "nothing left" test yet. |
-| 3.7, 3.8 Tor | Pinned bundle and window written. Not run. 3.9 (circuit panel, onion engines) not started. |
-| 4.3 Windows setup | Engine, window, one-file wrapper and tests written. Not run. |
+| 1.1 Linux build | Proven. Compiled, Painz strings, checksum verified. A second Linux build with the Sprint 2 work is compiling. |
+| 1.3 Branding and app name | Proven on Windows: the program is `painz.exe` with its own profile folder. |
+| 1.4, 1.5 Privacy layer | Mozilla background calls gone in a 90 second idle capture (proven). The ten minute capture and the privacy gate on the new build are not run. |
+| 1.6 uBlock Origin | Installed and active in a test run (proven). Blocking is tested by `browser-tests.yml`, not yet run. |
+| 1.7 Start page | Written, looked at in a local preview. |
+| 1.9 Windows build | Proven. A free runner compiled and packaged Firefox as Painz (run 47386095516, 134 MB). That build predates the Sprint 2 work. |
+| 2.1 to 2.4 Shapes, icons, toolbar, tabs | Square corners, accent line and dark palette seen in a real window in CI previews. The theme engine now drives tab shape, mark, width and density. Not yet seen in a build with the engine in it. |
+| 2.5 Sidebar and workspaces | Workspaces panel written and previewed. Vertical tabs seen in a real window. |
+| 2.6 Widgets | Custom switch, slider, choice tiles and hex fields in Painz's own pages, previewed and checked by axe. |
+| 2.7 Settings pages | Full appearance settings written and previewed. The browser's own settings page is cleaned up (removed sections, mascot, banner), seen once, new version unseen. |
+| 2.8 Theme engine | Written with unit tests: every palette passes the contrast rules. Eight built-in themes. Live in the preview. |
+| 2.9 Status bar, command palette | Written with unit tests. Not yet seen in a real window. |
+| 3.1 Fingerprint levels | Engine with tests, protection panel, settings. |
+| 3.2 Burn | Button, Alt+B, window. The test that checks cookies and history are gone is written, not run. |
+| 3.7 to 3.9 Tor | Pinned bundle, manager, window with a fail-closed filter, New identity. Tests written, not run. The circuit panel is not built. |
+| 4.3 Windows setup | Engine, window, one-file wrapper written. The install and uninstall test ran on the first Windows build and showed the program is a launcher that exits at once: fixed, rerun waits on a new build. |
 | 4.4 Linux AppImage | Written. |
 | 4.5 First run | Written. |
-| 4.7 Release notes | Generator written. |
-| 3.3 to 3.6, 4.6, 4.8 to 4.10 | Not started. |
+| 4.7 Release notes and draft | Notes generator and an evidence-gated draft workflow written. |
+| 4.8 Privacy audit | Privacy gate and 600 second capture written. Not run on the new build. |
+| 4.9 Accessibility audit | Automated axe audit runs in CI. It found one real fault (a button inside a tab), which is fixed. The screen reader pass is the owner's. |
+| 3.3 to 3.6, 4.6, 4.10 | Everyday screens are Firefox's own, styled by the theme engine. Not separately checked. The public beta gate is not reached. |
 
 ## At a glance
 
