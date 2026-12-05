@@ -61,4 +61,11 @@ for name in ("start.html", "burn.html", "shield.html", "settings.html", "palette
     t = t.replace('<script src="shim.js"></script>', '<script type="module" src="mock.js"></script><script src="shim.js"></script>', 1)
     t = re.sub(r"<script>(\s*(?:const|\$\$|document|let)\b)", r'<script type="module">\1', t, count=1)
     p.write_text(t, encoding="utf-8")
+# The setup page keeps its scripts classic (they share names across files), so it gets a plain stand-in, enough to show the
+# first-run flow: setup.html?flow=first
+sp = out / "setup.html"
+st = sp.read_text(encoding="utf-8")
+stub = "<script>window.Cc={};window.Ci={};window.ChromeUtils={importESModule:()=>({PainzSetup:{defaultDest:'C:/Users/you/AppData/Local/Programs/Painz'},LEVELS:{standard:null,strict:'+AllTargets',torlevel:'+AllTargets'}})};window.Services={prefs:{setStringPref(){},setBoolPref(){}},appinfo:{version:'153.8.0'},search:{init:async()=>{},getEngineByName:()=>null}};window.minimize=()=>{};</script>"
+st = st.replace('<script src="shim.js"></script>', stub + '<script src="shim.js"></script>', 1)
+sp.write_text(st, encoding="utf-8")
 print("preview pages in", out)
