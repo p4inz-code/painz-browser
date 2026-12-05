@@ -27,3 +27,15 @@ const _setVal = setVal; setVal = function (k, v, f) { if (k === 'theme') fadeThe
   if (q.get('burn')) burnDialog();
   if (q.get('shield')) { const b = $('[data-pop=shield]'); if (b) openPop(b, shieldPopHTML); }
 })();
+
+/* The website embeds this prototype and can ask it to change palette. It answers with the colours now in use, so the page
+   around it can wear the same ones. Same origin only. */
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.painz !== 'preset' || !PRESETS[e.data.id]) return;
+  A.preset({ dataset: { id: e.data.id } });
+  requestAnimationFrame(() => {
+    const cs = getComputedStyle(document.documentElement), vars = {};
+    for (const k of ['--bg', '--surface', '--surface2', '--surface3', '--text', '--dim', '--line', '--bstrong', '--accent', '--accent-ink', '--accent-text']) vars[k] = cs.getPropertyValue(k).trim();
+    parent.postMessage({ painz: 'vars', vars, scheme: document.documentElement.getAttribute('data-theme') }, location.origin);
+  });
+});
