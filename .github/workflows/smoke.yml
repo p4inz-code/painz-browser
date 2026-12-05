@@ -58,7 +58,7 @@ jobs:
         if: ${{ inputs.overlay_config == 'true' }}
         run: |
           set -euo pipefail
-          APP="$(ls -d app/*/ | head -1)"
+          APP="$(ls -d app/*/ | head -1)"; BIN=firefox; [ -x "${APP}painz" ] && BIN=painz
           bash scripts/overlay-config.sh "$APP"
 
       - name: Install run-time libraries
@@ -70,10 +70,10 @@ jobs:
       - name: Product name and policies
         run: |
           set -euo pipefail
-          APP="$(ls -d app/*/ | head -1)"
+          APP="$(ls -d app/*/ | head -1)"; BIN=firefox; [ -x "${APP}painz" ] && BIN=painz
           {
             echo "## Product"
-            "$APP/firefox" --version || true
+            "$APP/$BIN" --version || true
             echo
             echo "## policies.json"
             cat "$APP/distribution/policies.json"
@@ -82,19 +82,19 @@ jobs:
       - name: Idle run with a connection log
         run: |
           set -euo pipefail
-          APP="$(ls -d app/*/ | head -1)"
+          APP="$(ls -d app/*/ | head -1)"; BIN=firefox; [ -x "${APP}painz" ] && BIN=painz
           mkdir profile
           export MOZ_LOG="timestamp,nsHostResolver:5,nsHttp:3"
           export MOZ_LOG_FILE="$PWD/moz.log"
           xvfb-run -a strace -f -e trace=connect -o strace.log \
-            timeout "${{ inputs.idle_seconds }}" "$APP/firefox" --headless --no-remote --profile "$PWD/profile" about:blank || true
+            timeout "${{ inputs.idle_seconds }}" "$APP/$BIN" --headless --no-remote --profile "$PWD/profile" about:blank || true
           ls -la
 
       # Real screenshots of the browser window, so the interface can be checked by eye (milestone 2.x).
       - name: Screenshots of the interface
         run: |
           set -uo pipefail
-          APP="$(ls -d app/*/ | head -1)"
+          APP="$(ls -d app/*/ | head -1)"; BIN=firefox; [ -x "${APP}painz" ] && BIN=painz
           mkdir -p shots
           python3 scripts/make-themes.py "$(mktemp -d)" ui/painz/PainzPresets.sys.mjs
           node scripts/print-theme-css.mjs > theme-engine.css
@@ -115,12 +115,12 @@ jobs:
                 echo 'user_pref("sidebar.verticalTabs", true);' >> "profile-shot-$i/user.js"
                 ;;
             esac
-            "$APP/firefox" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &
+            "$APP/$BIN" --no-remote --profile "$PWD/profile-shot-$i" "$url" >/dev/null 2>&1 &
             pid=$!
             sleep 30
             import -display :99 -window root "shots/shot-$i.png" || true
             kill $pid 2>/dev/null || true
-            pkill -9 -f "$APP/firefox" 2>/dev/null || true
+            pkill -9 -f "$APP/$BIN" 2>/dev/null || true
             sleep 5
           done
           ls -la shots

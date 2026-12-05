@@ -38,7 +38,7 @@ port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 opts = Options()
-opts.binary_location = str(app / "firefox") if (app / "firefox").exists() else str(app / "firefox.exe")
+opts.binary_location = next((str(app / n) for n in ("painz", "firefox", "painz.exe", "firefox.exe") if (app / n).exists()), str(app / "firefox"))
 opts.add_argument("--no-remote")
 for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
     opts.set_preference(k, v)

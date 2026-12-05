@@ -24,19 +24,20 @@ AD="$TMP/Painz.AppDir"
 mkdir -p "$AD/usr/lib"
 cp -r "$APP" "$AD/usr/lib/painz"
 
-cat > "$AD/AppRun" <<'RUN'
+BIN=firefox; [ -x "$APP/painz" ] && BIN=painz
+cat > "$AD/AppRun" <<RUN
 #!/bin/sh
-HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/usr/lib/painz/firefox" "$@"
+HERE="\$(dirname "\$(readlink -f "\$0")")"
+exec "\$HERE/usr/lib/painz/$BIN" "\$@"
 RUN
 chmod +x "$AD/AppRun"
 
-cat > "$AD/painz.desktop" <<'DESK'
+cat > "$AD/painz.desktop" <<DESK
 [Desktop Entry]
 Type=Application
 Name=Painz Browser
 Comment=A private, accessible browser built on Firefox
-Exec=firefox %u
+Exec=$BIN %u
 Icon=painz
 Categories=Network;WebBrowser;
 MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;

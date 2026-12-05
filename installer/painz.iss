@@ -67,7 +67,7 @@ begin
   if not Exec(ExpandConstant('{sys}\tar.exe'), '-xf "' + ExpandConstant('{tmp}\payload.zip') + '" -C "' + Work + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
     ExitProcess(5);                      { PZ-HASH-05 family: the payload would not unpack }
 
-  Exe := Work + '\painz\firefox.exe';
+  Exe := Work + '\painz\painz.exe';
   Dir := SwitchValue('dir');
 
   if HasSwitch('uninstall') then
