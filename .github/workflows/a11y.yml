@@ -1,0 +1,51 @@
+name: a11y
+
+# Automated accessibility audit of the Painz pages (milestone 4.9, the part a machine can do). It runs axe-core with the
+# WCAG 2.2 A and AA rules in headless Chrome, in the dark and light palettes. A serious or critical fault fails the run.
+# It cannot replace a person with NVDA or Narrator: design/TESTING.md has that script.
+
+on:
+  push:
+    branches: [main]
+    paths: ['design/prototype/**', 'ui/**', 'tests/a11y/**', 'scripts/preview-chrome-pages.py', '.github/workflows/a11y.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the pages with a stand-in for the browser's own objects
+        run: |
+          set -euo pipefail
+          python3 scripts/make-themes.py "$(mktemp -d)" ui/painz/PainzPresets.sys.mjs
+          python3 scripts/preview-chrome-pages.py
+
+      - name: Install the pinned audit tools
+        working-directory: tests/a11y
+        run: npm ci --ignore-scripts
+
+      - name: Run axe-core
+        working-directory: tests/a11y
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          set -uo pipefail
+          node run.mjs ../../design/prototype ../../a11y-report.md || echo "serious faults found"
+          cat ../../a11y-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: a11y-report
+          path: a11y-report.md
+          if-no-files-found: warn

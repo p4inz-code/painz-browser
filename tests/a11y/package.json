@@ -1,0 +1,10 @@
+{
+  "name": "painz-a11y",
+  "private": true,
+  "description": "Automated accessibility checks for the Painz pages. Run by .github/workflows/a11y.yml.",
+  "type": "module",
+  "dependencies": {
+    "axe-core": "4.10.2",
+    "puppeteer-core": "23.11.1"
+  }
+}

@@ -33,18 +33,29 @@ export class PainzCommandLine {
       return;
     }
 
+    const reportPath = cmdLine.handleFlagWithParam("report", false);
+    const note = async text => {
+      if (reportPath) {
+        try {
+          await IOUtils.writeUTF8(reportPath, text + String.fromCharCode(10), { mode: "append" });
+        } catch (e) {}
+      }
+    };
+    note(`handler reached: action=${action}`);
     const opts = {
       dest: cmdLine.handleFlagWithParam("dest", false),
       data: cmdLine.handleFlagWithParam("data", false) || "keep",
       silent: cmdLine.handleFlag("silent", false),
     };
     lazy.PainzSetup.run(action, opts).then(
-      result => {
+      async result => {
         console.log("painz-setup:", JSON.stringify(result));
+        await note("result: " + JSON.stringify(result));
         Services.startup.quit(Ci.nsIAppStartup.eForceQuit, result.exit ?? 0);
       },
-      err => {
+      async err => {
         console.error("painz-setup failed:", err);
+        await note("failed: " + String(err) + " " + (err && err.stack));
         Services.startup.quit(Ci.nsIAppStartup.eForceQuit, 1);
       }
     );

@@ -45,8 +45,10 @@ jobs:
           $prof = Join-Path $env:RUNNER_TEMP 'pz-profile'
           $report = New-Object System.Collections.Generic.List[string]
           function Run($action, $extra) {
-            $a = @('-wait-for-browser','--no-remote','-profile',$prof,'--painz-setup',$action,'--dest',$dest,'--silent') + $extra
+            $rp = Join-Path $env:RUNNER_TEMP ('pz-' + $action + '.log')
+            $a = @('-wait-for-browser','--no-remote','-profile',$prof,'--painz-setup',$action,'--dest',$dest,'--silent','--report',$rp) + $extra
             $p = Start-Process -FilePath $exe -ArgumentList $a -Wait -PassThru
+            if (Test-Path $rp) { Get-Content $rp | ForEach-Object { $script:report.Add('  [' + $action + '] ' + $_) } } else { $script:report.Add('  [' + $action + '] the command line handler wrote nothing') }
             return $p.ExitCode
           }
           New-Item -ItemType Directory -Force $prof | Out-Null

@@ -47,6 +47,17 @@ jobs:
           tar -xzf gd.tgz
           python3 -m pip install -r tests/browser/requirements.txt
 
+      # The setup command line must be reachable in the real binary. On Linux the install itself cannot run (it is Windows
+      # only), so the proof here is that the handler runs and reports, even when it reports that it could not do the work.
+      - name: Setup command line is reachable
+        run: |
+          set -uo pipefail
+          APP="$(ls -d app/*/ | head -1)"; BIN=firefox; [ -x "${APP}painz" ] && BIN=painz
+          mkdir -p pz-profile
+          xvfb-run -a "$APP/$BIN" --no-remote --profile "$PWD/pz-profile" --painz-setup doctor --silent --report "$PWD/setup-cli.log"; echo "exit code: $?"
+          cat setup-cli.log || echo "the handler wrote nothing"
+          grep -q "handler reached" setup-cli.log
+
       - name: Run the browser tests
         run: |
           set -uo pipefail
