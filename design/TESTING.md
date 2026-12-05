@@ -46,6 +46,17 @@ In the browser console on index.html run the contrast block from `design/README.
 ## 5. Honesty read-through (5 minutes)
 Read every screen and post against `WORDING.md`. Anything that claims more than it can prove is rewritten.
 
+## 6. On the real browser, after a build (30 minutes, Windows)
+The automated suites cover what a machine can see (see `docs/PROOF_MATRIX.md`). This part is only for a person.
+1. Install with the setup from the draft release. Note what SmartScreen says. Start Painz.
+2. Press `Alt+B`, then `Ctrl+K`. Both windows open, both close with `Esc`, and focus returns to the page.
+3. Open Painz settings from the toolbar. Change the palette, the accent (type a hex value), the corner cut with the arrow keys, the text size and the tab options. Each change shows in the window at once.
+4. Open the protection button on a site, change the level, reload. Check the status bar text matches.
+5. Open Workspaces, add one, open a tab in it, sign in to a site in one workspace and check the other is signed out.
+6. With NVDA, then Narrator: go through the toolbar buttons, the Burn window, the settings page and the first-run page. Every control has a name and a role, and the selected tab is announced.
+7. Zoom to 200% and 400%. Nothing is cut off and the toolbar stays usable.
+8. Uninstall from Apps and features. Read the screen that says what was removed, then look in the install folder, `%LOCALAPPDATA%` and the registry yourself.
+
 ## Result log
 | Date | Tester | Keyboard | NVDA | Narrator | Zoom | Notes |
 |---|---|---|---|---|---|---|
