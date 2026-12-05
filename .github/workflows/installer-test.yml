@@ -39,7 +39,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           $app  = (Get-ChildItem payload -Directory | Select-Object -First 1).FullName
-          $exe  = Join-Path $app 'firefox.exe'
+          $exe  = Join-Path $app 'painz.exe'
+          if (-not (Test-Path $exe)) { Write-Error "no painz.exe in the payload"; exit 1 }
           $dest = Join-Path $env:LOCALAPPDATA 'Programs\Painz'
           $prof = Join-Path $env:RUNNER_TEMP 'pz-profile'
           $report = New-Object System.Collections.Generic.List[string]
@@ -64,7 +65,14 @@ jobs:
           $report.Add("LocalAppData\Painz exists: " + (Test-Path (Join-Path $env:LOCALAPPDATA 'Painz')))
           $report.Add("AppData\Painz exists: " + (Test-Path (Join-Path $env:APPDATA 'Painz')))
           $report.Add("temp painz-setup exists: " + (Test-Path (Join-Path $env:TEMP 'painz-setup')))
+          # A scan is only worth reading if the install really happened. Say so, and fail, when it did not.
+          $failed = @()
+          if ($report -notcontains 'install exit: 0') { $failed += 'the install did not exit with 0' }
+          if ($report -notcontains 'install record present: True') { $failed += 'no install record was written' }
+          if ($report -notcontains 'uninstall exit: 0') { $failed += 'the uninstall did not exit with 0' }
+          if ($failed.Count) { $report.Add('RESULT: FAILED, ' + ($failed -join '; ')) } else { $report.Add('RESULT: the install, Doctor and uninstall ran and the places listed above were looked at') }
           $report | Tee-Object -FilePath lifecycle-report.txt
+          if ($failed.Count) { Write-Error ($failed -join '; '); exit 1 }
           "## Lifecycle report`n``````n" + ($report -join "`n") + "`n``````" | Out-File -Append $env:GITHUB_STEP_SUMMARY
 
       - uses: actions/upload-artifact@v7
