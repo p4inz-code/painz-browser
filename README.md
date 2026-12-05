@@ -27,41 +27,41 @@ It is a fork of Firefox ESR, not a new engine. That means a mature engine, stron
 
 There is no account, no cloud and no sponsored content. Painz is free software under the GPLv3 and is paid for by donations.
 
-> Painz Browser is in development and **has no download yet**. The interface is finished as a prototype. The Firefox-based browser is being built: branding, the privacy layer and the build pipeline exist, and the first Linux build has compiled and a Windows build is in progress. Please do not install anything from this repository yet.
+> Painz Browser is in development and **has no download yet**. The interface is designed as a clickable prototype, and the Firefox-based browser is being built on GitHub Actions: a Linux and a Windows build have compiled as Painz, and the interface, Burn, the Tor window, the theme engine and the setup are written but not yet proven in a running build. Please do not install anything from this repository yet.
 
 <p align="center">
-  <img src="design/social/contact-sheet.png" alt="Six Painz Browser cards: a browser that keeps quiet, zero telemetry, one button and everything gone, Tor when you want it, made for everyone, open honest free" width="100%">
+  <img src="design/social/contact-sheet.png" alt="Six Painz Browser cards: a browser that keeps quiet, zero telemetry, one button and everything gone, Tor when you want it, made for everyone, free software paid for by donations. Design preview cards." width="100%">
 </p>
 
 <table>
 <tr>
 <td width="50%" align="center">
 <sub>Privacy settings</sub><br><br>
-<img src="design/screenshots/02-privacy-settings.png" alt="Painz privacy settings with three fingerprint protection levels" width="100%">
+<img src="design/prototype/assets/shots/settings.webp" alt="Painz privacy settings with three fingerprint protection levels" width="100%">
 </td>
 <td width="50%" align="center">
 <sub>The Tor window, in its own colour</sub><br><br>
-<img src="design/screenshots/03-tor-window.png" alt="A Painz Tor window in cyan showing an onion site" width="100%">
+<img src="design/prototype/assets/shots/tor.webp" alt="A Painz Tor window in cyan showing an onion site" width="100%">
 </td>
 </tr>
 <tr>
 <td width="50%" align="center">
-<sub>Plain-language warnings</sub><br><br>
-<img src="design/screenshots/04-https-warning.png" alt="Painz warning page: secure connection not available" width="100%">
+<sub>On a page that looks like the real web</sub><br><br>
+<img src="design/prototype/assets/shots/site-daily-planet.webp" alt="A demo news website open in Painz with vertical tabs and the protection button" width="100%">
 </td>
 <td width="50%" align="center">
 <sub>Burn: erase it all in one step</sub><br><br>
-<img src="design/screenshots/05-burn.png" alt="Painz Burn dialog listing tabs, history, cookies and cache" width="100%">
+<img src="design/prototype/assets/shots/burn.webp" alt="Painz Burn dialog listing tabs, history, cookies and cache" width="100%">
 </td>
 </tr>
 <tr>
 <td width="50%" align="center">
-<sub>Light theme, Bone</sub><br><br>
-<img src="design/screenshots/06-light-theme.png" alt="Painz appearance settings in the light Bone theme" width="100%">
+<sub>A light palette, Bone</sub><br><br>
+<img src="design/prototype/assets/shots/light.webp" alt="Painz in the light Bone palette on a wiki article" width="100%">
 </td>
 <td width="50%" align="center">
 <sub>Mocha theme on a web page</sub><br><br>
-<img src="design/screenshots/08-mocha-theme.png" alt="Painz showing a news page in the Mocha theme" width="100%">
+<img src="design/prototype/assets/shots/mocha.webp" alt="Painz in the Mocha palette on a shop page" width="100%">
 </td>
 </tr>
 </table>
