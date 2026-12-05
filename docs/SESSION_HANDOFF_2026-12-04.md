@@ -2,7 +2,26 @@
 
 The most recent session. Read this before anything else.
 
-## Update, later on 2026-12-04 (read this first)
+## Beta runbook (written 2026-12-05, the owner is offline and asked for unattended work)
+
+Standing order: keep going, check the running build about every 30 minutes, do not stop between steps. The owner wants Sprint 2 finished with suites and audits, then a beta release. A release here means a DRAFT pre-release made by `beta-release.yml`: it publishes nothing, and the owner presses Publish.
+
+State at this point:
+
+- Linux build with all Sprint 2 work: `build.yml` run 47496601421 (started 2026-12-05). Windows build with the early work: run 47386095516 (compiled, 134 MB, painz.exe). a11y audit passes (run 47496566559).
+- The Windows install test (`installer-test.yml`) failed honestly on the old Windows build because `painz.exe` is a launcher. The fix (`-wait-for-browser`, a `--report` file) is in the repo but only a new Windows build contains the handler change.
+
+Steps, in order. Never run two builds of one platform at once.
+
+1. When the Linux build finishes: read its failure if any and fix. If it passed, run `browser-tests.yml` (build_run_id = the Linux run), `smoke.yml` with `idle_seconds=600` and `overlay_config=false`, and `package-linux.yml`. Read each report. Fix real failures, rebuild only if needed.
+2. Start `build-windows.yml` on the latest commit (it reuses the compiler cache, so it should be faster). When it finishes run `package-windows.yml` and `installer-test.yml` on it. The test must report `RESULT: the install, Doctor and uninstall ran`.
+3. Run `a11y.yml` on the latest commit.
+4. Run `beta-release.yml` with version `0.1.0-beta.1` and the run ids. It refuses unless the evidence is good. Never edit it to get past a refusal: fix the cause.
+5. Report in the final message exactly what passed, what failed and what is unverified. The owner's own Windows keyboard and screen reader pass (design/TESTING.md section 6) is never claimed as done.
+
+Do not weaken a check to make it pass. Do not publish. Do not touch the AGENTS.md rule about builds.
+
+## Update, later on 2026-12-04
 
 State: the owner gave the go for Sprints 2 to 4 (decision 50). Run them without stopping until the public beta, make no release, spend nothing, keep the owner's PC cool (all builds on GitHub Actions). See the standing orders in `AGENTS.md`.
 
