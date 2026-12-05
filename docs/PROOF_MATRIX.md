@@ -15,8 +15,9 @@ Last updated 2026-12-05.
 | Setup installs for one user with no administrator rights | `installer-test.yml` on a Windows runner | Yes | Not run |
 | Uninstall leaves nothing, and says what it looked at | `installer-test.yml` scan after uninstall | Yes | Not run |
 | Every release file has a checksum | The build workflows write a `.sha256` file for every artifact | Yes | Yes for the Linux archive on 2026-12-04. |
-| Interface text meets contrast rules | The contrast script on every palette (prototype), and on the generated theme files | Prototype only | Prototype yes. Real theme files not checked. |
-| Works with a screen reader | The manual run in `design/TESTING.md` with NVDA and Narrator | Yes (manual) | Not done |
+| Interface text meets contrast rules | The contrast script on every palette (prototype), a unit test of all eight palettes in the theme engine, and axe-core in `a11y.yml` | Yes | Palettes: yes (unit test, 2026-12-05). Pages: axe found no serious fault in dark or light after one fix. The real browser window is not measured. |
+| Works with a screen reader | The manual run in `design/TESTING.md` with NVDA and Narrator | Yes (manual) | Not done. Automated axe rules pass on Painz's pages. |
+| The Painz interface works in a built browser (theme, status bar, buttons, first run, workspaces, Painz pages) | `browser-tests.yml` | Yes | Not run on a build that has it yet |
 | Built on Firefox ESR 153.8 | `upstream/VERSION`, `upstream/SHA256`, the verified fetch in every build | Yes | Yes |
 | No automatic updates | `smoke.yml` capture shows no update request, and `DisableAppUpdate` is set | Yes | Not read yet |
 
