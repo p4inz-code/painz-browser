@@ -5,6 +5,8 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Evidence-gated beta draft. `beta-release.yml` makes a draft pre-release from existing builds only if the install and uninstall test passed, the browser tests report no failure, a 600 second idle capture passes the privacy gate and the automated accessibility audit has no serious fault. It writes the notes from those reports and publishes nothing.
+- An automated accessibility audit. `a11y.yml` runs axe-core with the WCAG 2.2 A and AA rules over the website, the prototype and the browser's own pages, in dark and light palettes. It does not replace a screen reader pass.
 - Workspaces (milestone 2.5). A toolbar button opens a panel that lists workspaces (Firefox containers) with a colour each, opens a new tab in one, adds one with a name and a colour, and removes one after a second click. Each keeps its own cookies and logins. The Tor window's container is not listed.
 - The first Windows build compiled and packaged on a free runner (run 47386095516, 134 MB archive). It was built before the settings page, status bar, palette and workspaces were added, so it is the first proof of the pipeline, not of those features.
 - The command palette (milestone 2.9). `Ctrl+K` opens Painz's own palette: type to filter, arrow keys to choose, Enter to run. It lists new tab and window, reload, Burn, Painz settings, tab layout, downloads, history, bookmarks, the eight palettes, cut tab corners and reduce motion, and the Tor window actions when Tor is on. The list and the filter are tested.

@@ -1,0 +1,119 @@
+name: beta-release
+
+# Makes a DRAFT pre-release from builds that already exist. Nothing is published: the owner reads the draft and presses
+# Publish by hand (docs/RELEASING.md). It collects the Linux archive, the Linux AppImage, the Windows archive and the
+# one-file Windows setup, writes the checksums, and writes the notes from the measured reports only.
+#
+# It refuses to make the draft unless the evidence is there: the install and uninstall test must have run and passed, the
+# browser tests must report no failures, the idle capture must pass the privacy gate, and the accessibility audit must have
+# no serious faults. A refusal prints which check failed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, for example 0.1.0-beta.1'
+        required: true
+        type: string
+      linux_build_run:
+        description: 'Run id of the build run with the Linux archive'
+        required: true
+        type: string
+      windows_build_run:
+        description: 'Run id of the build-windows run with the Windows archive'
+        required: true
+        type: string
+      windows_setup_run:
+        description: 'Run id of the package-windows run with the setup'
+        required: true
+        type: string
+      appimage_run:
+        description: 'Run id of the package-linux run with the AppImage'
+        required: true
+        type: string
+      lifecycle_run:
+        description: 'Run id of the installer-test run'
+        required: true
+        type: string
+      browser_tests_run:
+        description: 'Run id of the browser-tests run'
+        required: true
+        type: string
+      smoke_run:
+        description: 'Run id of the smoke run (use a 600 second capture)'
+        required: true
+        type: string
+      a11y_run:
+        description: 'Run id of the a11y run'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the evidence
+        run: |
+          set -euo pipefail
+          mkdir -p ev dist
+          gh run download "${{ inputs.lifecycle_run }}" -R "$REPO" -n lifecycle-report -D ev/lifecycle
+          gh run download "${{ inputs.browser_tests_run }}" -R "$REPO" -n browser-test-report -D ev/browser
+          gh run download "${{ inputs.smoke_run }}" -R "$REPO" -n smoke-report -D ev/smoke
+          gh run download "${{ inputs.a11y_run }}" -R "$REPO" -n a11y-report -D ev/a11y
+
+      - name: Check the evidence, and refuse if it is not good enough
+        run: |
+          set -uo pipefail
+          fail=0
+          grep -q "^RESULT: the install, Doctor and uninstall ran" ev/lifecycle/lifecycle-report.txt || { echo "REFUSED: the install and uninstall test did not pass"; fail=1; }
+          grep -qE "^[0-9]+ passed, 0 failed" ev/browser/report.md || { echo "REFUSED: the browser tests report failures or did not finish"; fail=1; }
+          python3 scripts/check-capture.py ev/smoke/report.md || { echo "REFUSED: the idle capture shows a host that is not on the allowed list"; fail=1; }
+          grep -q "^## Idle seconds" ev/smoke/report.md && [ "$(sed -n '/^## Idle seconds/{n;p}' ev/smoke/report.md | tr -d '[:space:]')" -ge 600 ] || { echo "REFUSED: the idle capture was shorter than 600 seconds"; fail=1; }
+          grep -q "No serious or critical faults" ev/a11y/a11y-report.md || { echo "REFUSED: the accessibility audit found serious faults"; fail=1; }
+          exit $fail
+
+      - name: Collect the files
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.linux_build_run }}" -R "$REPO" -n painz-browser-linux-x86_64 -D dist
+          gh run download "${{ inputs.windows_build_run }}" -R "$REPO" -n painz-browser-windows-x86_64 -D dist
+          gh run download "${{ inputs.windows_setup_run }}" -R "$REPO" -n painz-setup-windows -D dist
+          gh run download "${{ inputs.appimage_run }}" -R "$REPO" -n painz-appimage-linux -D dist
+          cd dist
+          for f in *.sha256; do sha256sum -c "$f"; done
+          ls -la
+
+      - name: Write the notes from the reports
+        run: |
+          set -euo pipefail
+          python3 scripts/make-release-notes.py "${{ inputs.version }}" ev/smoke/report.md ev/lifecycle/lifecycle-report.txt > notes.md
+          {
+            echo
+            echo "## Browser tests"
+            echo
+            cat ev/browser/report.md
+            echo
+            echo "## Accessibility audit (automated)"
+            echo
+            sed -n '1,8p' ev/a11y/a11y-report.md
+            echo
+            echo "A screen reader pass by a person (NVDA and Narrator) is listed in design/TESTING.md. Its result is not part of this release unless the notes above say so."
+          } >> notes.md
+          cat notes.md
+
+      - name: Make the draft pre-release
+        run: |
+          set -euo pipefail
+          gh release create "v${{ inputs.version }}" dist/* --repo "$REPO" --draft --prerelease --target main \
+            --title "Painz Browser ${{ inputs.version }} (pre-release)" --notes-file notes.md
+          echo "A draft pre-release was made. It is not public. Read it, then publish it by hand."

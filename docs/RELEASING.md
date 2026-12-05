@@ -54,6 +54,10 @@ Tags are protected by a ruleset once the repository has releases, so deleting on
 4. Publish the pre-release from the GitHub releases page.
 5. Update the version in the README badge and the website, if either names one.
 
+## Making the beta draft
+
+`beta-release.yml` (Actions, Run workflow) makes a draft pre-release from builds that already exist. It needs the run ids of the Linux build, the Windows build, the Windows setup, the AppImage, the install test, the browser tests, a 600 second smoke run and the accessibility audit. It refuses, and says why, unless the install test ran and passed, the browser tests report no failure, the idle capture passes the privacy gate and lasted 600 seconds, and the audit found no serious fault. The draft is not public. The owner reads it and publishes it by hand.
+
 ## The beta checklist (what has to exist before the owner publishes)
 
 Nothing here publishes anything. Each item is a CI artifact the owner can look at.
