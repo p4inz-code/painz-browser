@@ -94,7 +94,7 @@ jobs:
           df -h / /mnt
 
       # Its post step reads stats from a cache server that can be gone by then, and fails a finished build.
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
         continue-on-error: true
 
       - name: Cache Firefox source tarball
