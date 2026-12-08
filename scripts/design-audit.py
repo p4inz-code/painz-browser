@@ -55,7 +55,7 @@ if len(big) > 3:
 items = [i for i in re.findall(r"animation[^;]*infinite[^;]*", all_css) if "scanning" not in i]  # a scan in progress is feedback, not decoration
 if items:
     add("warn", "ambient-motion", "css", f"{len(items)} infinite animation(s). Motion should answer an action, not decorate.")
-if re.search(r"@keyframes\s+(float|pulse|glow|shimmer|drift|bounce)\b", all_css):
+if re.search(r"@keyframes\s+(float|pulse|glow|shimmer|drift|bounce|rise|fadeup|fadeUp|slideUp|spin)\b", all_css):
     add("error", "stock-keyframes", "css", "Stock decorative keyframes (float, pulse, glow, shimmer, drift, bounce).")
 if re.search(r"border-radius\s*:\s*(?!0\s*[;}!])", all_css):
     add("error", "radius", "css", "border-radius found. The shape language is cut corners.")

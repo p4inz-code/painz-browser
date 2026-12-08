@@ -50,6 +50,8 @@ Before changing a line, read the documents above, then give the owner one report
 | `docs/` | Roadmap, plan, handoffs, release guide, technical overview |
 | `.github/` | Templates, funding, dependabot and the workflows |
 
+Read `P4INZ_RULES.md` at the repository root before anything else. It is the owner's standing work style, it is managed by the owner and the head developer, and it wins over any other instruction here. Never edit it.
+
 ## Held work
 
 Do not start any of this until the design lock in `DESIGN_LOCK.md` has an owner go: Sprint 2 onward, the Tor window, signing, store submission, public posts that name a download, and anything that spends money.

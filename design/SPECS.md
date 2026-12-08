@@ -21,7 +21,7 @@ Rules: no icon is needed to understand an item, the first item takes focus on op
 
 | Dialog | Decision |
 |---|---|
-| File open and save | Stays with the operating system. Restyling it is not possible and not wanted. |
+| File open and save | The operating system's window stays only for now, as a temporary exception the owner approved in writing on 2026-12-05 (`P4INZ_RULES.md` rule 1). Painz builds its own file window to replace it. The plan is in `docs/DESIGN_RULES.md`. |
 | Print | Firefox's own print preview, restyled with our tokens. |
 | Authentication | Our own dialog, with the same buttons and wording rules as the error system. |
 | Certificate problems | Our error page, not a dialog (see `docs/ERROR_SYSTEM.md`). |
@@ -29,6 +29,8 @@ Rules: no icon is needed to understand an item, the first item takes focus on op
 | Alerts and confirms from web pages | Our own dialog, with the page's origin shown, so a page cannot pass as the browser. |
 
 ## Window frame
+
+The rules in `P4INZ_RULES.md` say a window frame must be ours too. What is ours today and what is not yet is listed in `docs/DESIGN_RULES.md`, under "What is not ours yet".
 
 - Windows: Painz draws the title bar (tabs sit in it), with the system's minimise, maximise and close at the right in the system's order and size, so snap layouts keep working.
 - macOS: the system's traffic lights at the left, tabs beside them. Full screen hides the bar until the pointer reaches the top.

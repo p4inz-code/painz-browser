@@ -5,6 +5,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Design rules. `docs/DESIGN_RULES.md` is the project's own design language (the shattered disc, cut corners, crack lines, accent marks, settle motion, our own icons), the list of template marks that are banned, and an honest table of what the operating system still draws and the plan to replace it, as `P4INZ_RULES.md` requires. The website's fade-up entrance was removed and the design audit now rejects fade-up and spin keyframes.
 - Evidence-gated beta draft. `beta-release.yml` makes a draft pre-release from existing builds only if the install and uninstall test passed, the browser tests report no failure, a 600 second idle capture passes the privacy gate and the automated accessibility audit has no serious fault. It writes the notes from those reports and publishes nothing.
 - An automated accessibility audit. `a11y.yml` runs axe-core with the WCAG 2.2 A and AA rules over the website, the prototype and the browser's own pages, in dark and light palettes. It does not replace a screen reader pass.
 - Workspaces (milestone 2.5). A toolbar button opens a panel that lists workspaces (Firefox containers) with a colour each, opens a new tab in one, adds one with a name and a colour, and removes one after a second click. Each keeps its own cookies and logins. The Tor window's container is not listed.
