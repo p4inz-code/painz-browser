@@ -1,1 +1,0 @@
-Closing: this and the other puppeteer-core bump make the same change. Puppeteer 25 and later need Node 22, so it is being replaced by one manual change that pins Node 22 in the accessibility workflow first (docs/PR_AND_ISSUE_PLAN.md).
