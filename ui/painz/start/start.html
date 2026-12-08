@@ -36,8 +36,9 @@ document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   const text = document.getElementById('q').value.trim();
   if (!text) return;
-  await Services.search.init();
-  const engine = await Services.search.getDefault();
+  const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+  await SearchService.init();
+  const engine = await SearchService.getDefault();
   location.href = engine.getSubmission(text).uri.spec;
 });
 </script>

@@ -47,7 +47,7 @@ window.ChromeUtils = { importESModule: u => {
   if (u.includes('PainzWorkspaces')) return { ...WS, PainzWorkspaces: { list: () => WS.listFrom([{ userContextId: 1, name: 'Work', color: 'blue' }, { userContextId: 2, name: 'Shopping', color: 'orange' }]), create() {}, remove() {}, openTab() {} } };
   if (u.includes('PainzPalette')) return { ...Palette, PainzPalette: { commands: () => Palette.commandList({ tor: true }), run: async () => {} } };
   return { PainzBurn: { run: async () => ({ cleared: ['history'], failed: [] }) }, BURN_DEFAULT: ['tabs', 'history', 'cookies', 'cache'],
-           AddonManager: { getAddonsByTypes: async () => [], getAddonByID: async () => ({ enable: async () => {} }) }, PainzSetup: {}, AboutNewTab: {} };
+           AddonManager: { getAddonsByTypes: async () => [], getAddonByID: async () => ({ enable: async () => {} }) }, PainzSetup: {}, AboutNewTab: {}, SearchService: { init: async () => {}, getDefault: async () => ({ getSubmission: q => ({ uri: { spec: 'about:blank' } }) }) } };
 } };
 window.gBrowser = { currentURI: { scheme: 'https', host: 'example.org' }, reload() {} };
 window.__mockReady = true;

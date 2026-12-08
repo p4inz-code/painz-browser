@@ -160,9 +160,10 @@ async function applyFirstRun(P) {
     done.push('tabs');
   } catch (e) { console.error(e); }
   try { // search engine
-    await Services.search.init();
-    const eng = Services.search.getEngineByName(P.eng);
-    if (eng) { await Services.search.setDefault(eng, Ci.nsISearchService.CHANGE_REASON_USER); done.push('search'); }
+    const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+    await SearchService.init();
+    const eng = SearchService.getEngineByName(P.eng);
+    if (eng) { await SearchService.setDefault(eng, Ci.nsISearchService.CHANGE_REASON_USER); done.push('search'); }
   } catch (e) { console.error(e); }
   Services.prefs.setBoolPref('painz.firstrun.done', true);
   return done;

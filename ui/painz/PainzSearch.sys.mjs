@@ -28,11 +28,12 @@ export const PainzSearch = {
     if (!Services.prefs.getBoolPref("painz.tor.enabled", false)) {
       return [];
     }
-    await Services.search.init();
+    const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
+    await SearchService.init();
     const added = [];
     for (const e of ONION_ENGINES) {
-      if (!Services.search.getEngineByName(e.name)) {
-        await Services.search.addUserEngine({ name: e.name, url: e.url, alias: "" });
+      if (!SearchService.getEngineByName(e.name)) {
+        await SearchService.addUserEngine({ name: e.name, url: e.url, alias: "" });
         added.push(e.name);
       }
     }

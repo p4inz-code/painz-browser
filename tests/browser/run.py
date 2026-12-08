@@ -40,6 +40,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 opts = Options()
 opts.binary_location = next((str(app / n) for n in ("painz", "firefox", "painz.exe", "firefox.exe") if (app / n).exists()), str(app / "firefox"))
 opts.add_argument("--no-remote")
+opts.set_preference("extensions.installDistroAddons", True)  # drivers turn this off, and Painz bundles uBlock Origin as a distribution add-on
 for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
     opts.set_preference(k, v)
 try:
@@ -117,9 +118,9 @@ try:
     url = chrome("const {AboutNewTab} = ChromeUtils.importESModule('resource:///modules/AboutNewTab.sys.mjs'); return AboutNewTab.newTabURL")
     rec("pass" if "painz/start.html" in str(url) else "fail", "new tab is the local Painz page", str(url))
 
-    # 6. The default theme is the Painz one.
-    theme = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => cb(l.filter(a => a.isActive).map(a => a.id)))")
-    rec("pass" if any(t.startswith("painz-") for t in theme) else "fail", "a Painz theme is active", json.dumps(theme))
+    # 6. The eight built-in Painz themes are installed.
+    ids = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => cb(l.map(a => a.id).filter(i => i.startsWith('painz-'))))")
+    rec("pass" if ids and len(ids) == 8 else "fail", "the eight built-in Painz themes are installed", json.dumps(ids))
 
     # 8. The interface Painz adds, seen from inside the window.
     def win_js(body):
@@ -161,7 +162,7 @@ try:
     rec("pass" if navbg2 == "rgb(247, 245, 251)" else "fail", "choosing the Bone palette changes the toolbar", str(navbg2))
 
     # 9. Search: the engines from the policy are there, the removed ones are not, no onion engine without the Tor feature.
-    engines = chrome_async("const cb = arguments[arguments.length-1]; Services.search.init().then(async () => cb({names: (await Services.search.getEngines()).map(e => e.name), def: (await Services.search.getDefault()).name}))")
+    engines = chrome_async("const cb = arguments[arguments.length-1]; const {SearchService} = ChromeUtils.importESModule('moz-src:///toolkit/components/search/SearchService.sys.mjs'); SearchService.init().then(async () => cb({names: (await SearchService.getEngines()).map(e => e.name), def: (await SearchService.getDefault()).name}))")
     names = engines.get("names", []) if engines else []
     want = ["DuckDuckGo", "Startpage", "Brave Search", "Ecosia", "Qwant"]
     rec("pass" if all(n in names for n in want) and engines.get("def") == "DuckDuckGo" else "fail", "the search engine list and the default are as designed", json.dumps(engines)[:160])

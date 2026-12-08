@@ -68,6 +68,9 @@ jobs:
       - name: Check that every module URL Painz loads exists in the source
         run: python3 scripts/check-imports.py work/src
 
+      - name: Check that every Services property Painz uses exists
+        run: python3 scripts/check-services.py work/src
+
       - name: Check that every pref name exists in the source
         run: python3 scripts/check-prefs.py work/src
 
