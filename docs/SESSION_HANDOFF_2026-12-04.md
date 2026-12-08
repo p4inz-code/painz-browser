@@ -2,7 +2,13 @@
 
 The most recent session. Read this before anything else.
 
-## PAUSED by the owner on 2026-12-05 (read this before anything else)
+## Resumed on 2026-12-08, then the owner's PC was closed (read this first)
+
+The owner said go on 2026-12-08, so the pause below was lifted. Done since: pull requests 1 to 4 merged, 15 and 16 closed, every action pinned to a commit hash, the accessibility audit on puppeteer 26 and Node 22 (green), search engines and more browser tests written. The Linux build with all of Sprint 2 is running on GitHub (run 47971957778, started 02:3x UTC). It runs in the cloud, so it finishes whether or not any computer is on. Nothing local needs to stay running.
+
+When a session resumes: read `gh run view 47971957778`. If it passed, continue the runbook at step 1 below (browser tests, a 600 second smoke capture, the AppImage), then the Windows steps and `beta-release.yml`. If it failed, read the log, fix the cause and start it again. Artifacts stay on GitHub for 90 days.
+
+## PAUSED by the owner on 2026-12-05 (lifted on 2026-12-08) (read this before anything else)
 
 The owner was called away and asked for work to stop at a safe point and for every process related to the project to end. Nothing is running: the last Linux build (run 47497446121) was cancelled, no workflow is in progress, the local preview server and every watcher were stopped, and everything is committed and pushed. Do not start a build, a test run or a release until the owner says go. The standing orders to run without stopping, and the beta runbook below, resume only on that word.
 
