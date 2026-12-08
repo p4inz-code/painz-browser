@@ -2,7 +2,11 @@
 
 Written 2026-12-07. This is a plan only. Nothing was built, run, merged or closed. The owner's rules still apply: no build starts without the owner's word, nothing is published, no spending.
 
-## Why the pull requests were not merged
+## Status on 2026-12-08, after the owner said go
+
+Pull requests 1 to 4 were merged. Pull requests 15 and 16 were closed with a note, and the accessibility audit was moved to puppeteer-core 26 with Node 22 pinned (the lock file now reports no known vulnerabilities, and the audit ran green). Every action is pinned to a commit hash and the validator enforces it. The search engines for issue 12 are written (policy list, typing suggestions off, a tested hidden onion group). The browser tests gained checks for the engine list, the brand files, Burn closing tabs, onion addresses opening in the Tor window and no private address from WebRTC there. The next step is the Linux build.
+
+## Why the pull requests were not merged (as first written, 2026-12-07)
 
 Merging was attempted for the first one and the permission layer refused it, so none were merged. That is the right outcome until the owner says so. This page gives the owner what is needed to decide in one read.
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { levelOf, withLevel, parseList, LEVELS } from "../ui/painz/PainzShield.sys.mjs";
 import { commandList, filterCommands } from "../ui/painz/PainzPalette.sys.mjs";
 import { validName, listFrom, COLORS } from "../ui/painz/PainzWorkspaces.sys.mjs";
+import { ONION_ENGINES, isOnionUrl } from "../ui/painz/PainzSearch.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc } from "../ui/painz/PainzTor.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
@@ -100,5 +101,10 @@ t("workspaces: names are checked, Personal comes first, the Tor container is hid
   const l = listFrom([{ userContextId: 5, name: "Work", color: "blue" }, { userContextId: 6, name: "Painz Tor", color: "purple" }]);
   assert.deepEqual(l.map(w => w.name), ["Personal", "Work"]);
   assert.ok(COLORS.includes("blue"));
+});
+t("search: the onion engines have valid version 3 addresses and unique names", () => {
+  assert.ok(ONION_ENGINES.every(e => isOnionUrl(e.url)));
+  assert.equal(new Set(ONION_ENGINES.map(e => e.name)).size, ONION_ENGINES.length);
+  assert.ok(!isOnionUrl("https://example.com/?q={searchTerms}") && !isOnionUrl("https://short.onion/?q={searchTerms}"));
 });
 console.log(`${n} tests passed`);

@@ -12,6 +12,7 @@ EXTRA_JS_MODULES.painz += [
     "PainzCommandLine.sys.mjs",
     "PainzPalette.sys.mjs",
     "PainzPresets.sys.mjs",
+    "PainzSearch.sys.mjs",
     "PainzSetup.sys.mjs",
     "PainzShield.sys.mjs",
     "PainzStartup.sys.mjs",

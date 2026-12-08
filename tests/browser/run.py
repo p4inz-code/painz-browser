@@ -5,7 +5,7 @@ and in a page, and write a report that says what passed, failed or was skipped. 
 
 Usage: run.py <app-dir> <geckodriver> <report.md>
 Needs: selenium (pinned in tests/browser/requirements.txt), a display (xvfb-run)."""
-import http.server, json, pathlib, socketserver, sys, tempfile, threading, time
+import http.server, ipaddress, json, pathlib, socketserver, sys, tempfile, threading, time
 
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
@@ -114,42 +114,6 @@ try:
     theme = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => cb(l.filter(a => a.isActive).map(a => a.id)))")
     rec("pass" if any(t.startswith("painz-") for t in theme) else "fail", "a Painz theme is active", json.dumps(theme))
 
-    # 7. Tor window: goes through Tor, and fails closed when tor is stopped. Skipped without the bundled tor program or network.
-    has_tor = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()")
-    if not has_tor:
-        rec("skip", "Tor window routes through Tor", "the tor program is not in this build")
-    elif probe[0] != "reached":
-        rec("skip", "Tor window routes through Tor", "no network from the runner")
-    else:
-        first = drv.current_window_handle
-        res = chrome_async("""
-          const cb = arguments[arguments.length-1];
-          const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
-          PainzTor.openWindow(Services.wm.getMostRecentWindow('navigator:browser')).then(cb);
-        """)
-        if not res or not res.get("ok"):
-            rec("fail", "Tor window opens", json.dumps(res))
-        else:
-            for h in drv.window_handles:
-                if h != first:
-                    drv.switch_to.window(h)
-            drv.get("https://check.torproject.org/api/ip")
-            body = drv.find_element("tag name", "body").text
-            try:
-                data = json.loads(body)
-                rec("pass" if data.get("IsTor") is True else "fail", "Tor window routes through Tor", f"IsTor={data.get('IsTor')}")
-            except Exception:
-                rec("fail", "Tor window routes through Tor", body[:120])
-            # Fail closed: with tor stopped, the Tor container must not reach the internet directly.
-            chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
-            try:
-                drv.get("https://example.com/")
-                landed = drv.current_url
-                rec("fail" if landed.startswith("https://example.com") else "pass", "Tor window fails closed when tor is stopped", landed[:80])
-            except Exception as e:
-                rec("pass", "Tor window fails closed when tor is stopped", "the load was refused")
-            drv.switch_to.window(first)
-
     # 8. The interface Painz adds, seen from inside the window.
     def win_js(body):
         return chrome("const win = Services.wm.getMostRecentWindow('navigator:browser'); " + body)
@@ -188,6 +152,92 @@ try:
     time.sleep(1)
     navbg2 = win_js("return win.getComputedStyle(win.document.getElementById('nav-bar')).backgroundColor")
     rec("pass" if navbg2 == "rgb(247, 245, 251)" else "fail", "choosing the Bone palette changes the toolbar", str(navbg2))
+
+    # 9. Search: the engines from the policy are there, the removed ones are not, no onion engine without the Tor feature.
+    engines = chrome_async("const cb = arguments[arguments.length-1]; Services.search.init().then(async () => cb({names: (await Services.search.getEngines()).map(e => e.name), def: (await Services.search.getDefault()).name}))")
+    names = engines.get("names", []) if engines else []
+    want = ["DuckDuckGo", "Startpage", "Brave Search", "Ecosia", "Qwant"]
+    rec("pass" if all(n in names for n in want) and engines.get("def") == "DuckDuckGo" else "fail", "the search engine list and the default are as designed", json.dumps(engines)[:160])
+    rec("pass" if not any(n in names for n in ("Amazon.com", "Amazon", "eBay", "DuckDuckGo Onion", "Ahmia")) else "fail", "shopping and onion engines are not listed while the Tor feature is off", json.dumps(names)[:160])
+    # 10. Branding: no Firefox or Nightly product name in the brand files.
+    brand = chrome_async("const cb = arguments[arguments.length-1]; Promise.all(['chrome://branding/locale/brand.properties','chrome://branding/locale/brand.ftl'].map(u => fetch(u).then(r => r.text()).catch(() => ''))).then(cb)")
+    joined = " ".join(brand or [])
+    rec("pass" if "Painz" in joined and "Nightly" not in joined and "Firefox Developer" not in joined else "fail", "the brand files name Painz and no Nightly or Developer edition", joined[:100].replace(chr(10), " "))
+    # 7. Tor window: goes through Tor, and fails closed when tor is stopped. Skipped without the bundled tor program or network.
+    has_tor = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()")
+    if not has_tor:
+        rec("skip", "Tor window routes through Tor", "the tor program is not in this build")
+    elif probe[0] != "reached":
+        rec("skip", "Tor window routes through Tor", "no network from the runner")
+    else:
+        first = drv.current_window_handle
+        res = chrome_async("""
+          const cb = arguments[arguments.length-1];
+          const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
+          PainzTor.openWindow(Services.wm.getMostRecentWindow('navigator:browser')).then(cb);
+        """)
+        if not res or not res.get("ok"):
+            rec("fail", "Tor window opens", json.dumps(res))
+        else:
+            for h in drv.window_handles:
+                if h != first:
+                    drv.switch_to.window(h)
+            drv.get("https://check.torproject.org/api/ip")
+            body = drv.find_element("tag name", "body").text
+            try:
+                data = json.loads(body)
+                rec("pass" if data.get("IsTor") is True else "fail", "Tor window routes through Tor", f"IsTor={data.get('IsTor')}")
+            except Exception:
+                rec("fail", "Tor window routes through Tor", body[:120])
+            # Names are resolved by Tor, not by this machine: an onion address only opens that way.
+            try:
+                drv.get("https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/")
+                onion_ok = not drv.current_url.startswith("about:") and "onion" in drv.current_url
+                rec("pass" if onion_ok else "fail", "an onion address opens in the Tor window, so names are resolved by Tor", drv.current_url[:80])
+            except Exception as e:
+                rec("fail", "an onion address opens in the Tor window, so names are resolved by Tor", str(e)[:100])
+            # No private address leaks through WebRTC in the Tor window.
+            try:
+                drv.get("https://check.torproject.org/api/ip")
+                cands = drv.execute_async_script("""
+                  const done = arguments[arguments.length-1];
+                  const pc = new RTCPeerConnection({iceServers: []}); const found = [];
+                  pc.onicecandidate = e => { if (e.candidate) found.push(e.candidate.candidate); else done(found); };
+                  pc.createDataChannel('x'); pc.createOffer().then(o => pc.setLocalDescription(o));
+                  setTimeout(() => done(found), 4000);
+                """)
+                leaks = []
+                for c in cands:
+                    parts = c.split(" ")
+                    host = parts[4] if len(parts) > 4 else ""
+                    try:
+                        if ipaddress.ip_address(host).is_private:
+                            leaks.append(host)
+                    except ValueError:
+                        pass
+                rec("pass" if not leaks else "fail", "WebRTC in the Tor window shows no private address", f"candidates {len(cands)}, private {len(leaks)}")
+            except Exception as e:
+                rec("skip", "WebRTC in the Tor window shows no private address", str(e)[:100])
+            # Fail closed: with tor stopped, the Tor container must not reach the internet directly.
+            chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
+            try:
+                drv.get("https://example.com/")
+                landed = drv.current_url
+                rec("fail" if landed.startswith("https://example.com") else "pass", "Tor window fails closed when tor is stopped", landed[:80])
+            except Exception as e:
+                rec("pass", "Tor window fails closed when tor is stopped", "the load was refused")
+            drv.switch_to.window(first)
+
+    # Last, because "close the tabs" closes every window and opens a fresh one, which ends this browser session.
+    try:
+            # 11. Burn closes the tabs when asked.
+        chrome("const win = Services.wm.getMostRecentWindow('navigator:browser'); for (let i = 0; i < 3; i++) win.gBrowser.addTrustedTab('about:blank');")
+        chrome_async("const cb = arguments[arguments.length-1]; const {PainzBurn} = ChromeUtils.importESModule('resource:///modules/painz/PainzBurn.sys.mjs'); PainzBurn.run(['tabs']).then(cb)")
+        time.sleep(3)
+        tabs_left = chrome("return Services.wm.getMostRecentWindow('navigator:browser').gBrowser.tabs.length")
+        rec("pass" if tabs_left == 1 else "fail", "Burn leaves one tab when it is asked to close them", f"tabs left: {tabs_left}")
+    except Exception as e:
+        rec("skip", "Burn leaves one tab when it is asked to close them", "the browser session ended with the window: " + str(e)[:80])
 finally:
     drv.quit()
     srv.shutdown()

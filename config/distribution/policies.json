@@ -28,7 +28,39 @@
       "EmailTracking": true
     },
     "SearchEngines": {
-      "Default": "DuckDuckGo"
+      "Default": "DuckDuckGo",
+      "PreventInstalls": true,
+      "Remove": [
+        "Amazon.com",
+        "Amazon",
+        "eBay"
+      ],
+      "Add": [
+        {
+          "Name": "Startpage",
+          "URLTemplate": "https://www.startpage.com/sp/search?query={searchTerms}",
+          "Method": "GET",
+          "Description": "Startpage search"
+        },
+        {
+          "Name": "Brave Search",
+          "URLTemplate": "https://search.brave.com/search?q={searchTerms}",
+          "Method": "GET",
+          "Description": "Brave Search"
+        },
+        {
+          "Name": "Ecosia",
+          "URLTemplate": "https://www.ecosia.org/search?q={searchTerms}",
+          "Method": "GET",
+          "Description": "Ecosia search"
+        },
+        {
+          "Name": "Qwant",
+          "URLTemplate": "https://www.qwant.com/?q={searchTerms}",
+          "Method": "GET",
+          "Description": "Qwant search"
+        }
+      ]
     },
     "DisableSystemAddonUpdate": true,
     "ExtensionUpdate": false,

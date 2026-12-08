@@ -5,6 +5,8 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Added
+- Search engines (milestone 1.8). The policy sets DuckDuckGo as the default, adds Startpage, Brave Search, Ecosia and Qwant, removes the shopping engines and blocks installing others, and typing suggestions are off so nothing is sent while you type. A hidden onion group (DuckDuckGo Onion and Ahmia) is added only when the Tor feature is on. The addresses were checked against several public lists and have a unit test for their shape.
+- More browser tests: the engine list, the brand files, Burn closing tabs, an onion address opening in the Tor window (names resolved by Tor) and no private address from WebRTC there.
 - Design rules. `docs/DESIGN_RULES.md` is the project's own design language (the shattered disc, cut corners, crack lines, accent marks, settle motion, our own icons), the list of template marks that are banned, and an honest table of what the operating system still draws and the plan to replace it, as `P4INZ_RULES.md` requires. The website's fade-up entrance was removed and the design audit now rejects fade-up and spin keyframes.
 - Evidence-gated beta draft. `beta-release.yml` makes a draft pre-release from existing builds only if the install and uninstall test passed, the browser tests report no failure, a 600 second idle capture passes the privacy gate and the automated accessibility audit has no serious fault. It writes the notes from those reports and publishes nothing.
 - An automated accessibility audit. `a11y.yml` runs axe-core with the WCAG 2.2 A and AA rules over the website, the prototype and the browser's own pages, in dark and light palettes. It does not replace a screen reader pass.
@@ -59,6 +61,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - Roadmap. Six sprints of ten milestones each, with an honest time to a stable build (about 60 weeks).
 
 ### Changed
+- Dependabot pull requests 1 to 4 (cache, release, sccache and download-artifact actions) were reviewed against their release notes and merged. Every GitHub Action is now pinned to a commit hash and the validator rejects any that is not. The accessibility audit uses puppeteer-core 26 on Node 22.
 - The build no longer fails on the sccache post step. The compile had finished, but the cache server was gone when the step read its stats.
 - Removed the ambient effects (storm shards, film grain, light sweeps, logo float). Motion now answers an action: popups, tab marks and theme changes.
 - The website is now an editorial page: a status line, a ruled list of what each feature is and how far along it is, plain answers, and no feature cards, giant statistic or accordion. Two social cards were rewritten to drop three-beat slogans.
