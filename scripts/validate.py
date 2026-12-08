@@ -89,6 +89,14 @@ for dp, dn, fn in os.walk(os.path.join(ROOT, 'ui')):
                 items = re.findall(r'"([^"]+)"', lm.group(1))
                 if items != sorted(items): err(f'{os.path.relpath(os.path.join(dp, name), ROOT)}: a list is not in alphabetical order')
 
+# Every GitHub Action is pinned to a full commit hash (AGENTS.md). A tag can move, a hash cannot.
+wfd = os.path.join(ROOT, '.github', 'workflows')
+for name in sorted(os.listdir(wfd)) if os.path.isdir(wfd) else []:
+    for i, line in enumerate(open(os.path.join(wfd, name), encoding='utf-8').read().splitlines(), 1):
+        m = re.match(r'\s*-?\s*uses:\s*([^@\s]+)@(\S+)', line)
+        if m and not m.group(1).startswith('./') and not re.fullmatch(r'[0-9a-f]{40}', m.group(2)):
+            err(f'.github/workflows/{name}:{i}: {m.group(1)} is not pinned to a commit hash')
+
 # 4. Upstream pin and patch series --------------------------------------------------------------------
 v = read(os.path.join(ROOT, 'upstream/VERSION')).strip() if os.path.exists(os.path.join(ROOT, 'upstream/VERSION')) else ''
 if not re.fullmatch(r'\d+\.\d+(\.\d+)?esr', v): err(f'upstream/VERSION is not a Firefox ESR version: "{v}"')
