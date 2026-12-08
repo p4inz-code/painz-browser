@@ -37,7 +37,7 @@ export class PainzCommandLine {
     const note = async text => {
       if (reportPath) {
         try {
-          await IOUtils.writeUTF8(reportPath, text + String.fromCharCode(10), { mode: "append" });
+          await IOUtils.writeUTF8(reportPath, text + String.fromCharCode(10), { mode: "appendOrCreate" });
         } catch (e) {}
       }
     };

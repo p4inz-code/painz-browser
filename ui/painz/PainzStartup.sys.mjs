@@ -64,7 +64,7 @@ export class PainzStartup {
 
   // A button for Painz's own settings page: theme, tab layout, default protection level and the Tor switch.
   addSettingsButton() {
-    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     CustomizableUI.createWidget({
       id: "painz-settings-button",
       type: "button",
@@ -81,7 +81,7 @@ export class PainzStartup {
 
   // The workspaces button and its panel (milestone 2.5): containers with a name, a colour and a clear way to open a tab in one.
   addWorkspaces() {
-    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     CustomizableUI.createWidget({
       id: "painz-workspaces-button",
       type: "button",
@@ -115,7 +115,7 @@ export class PainzStartup {
 
   // The protection button and its panel (milestone 3.1): the level for the site in the current tab.
   addShield() {
-    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     CustomizableUI.createWidget({
       id: "painz-shield-button",
       type: "button",
@@ -159,7 +159,7 @@ export class PainzStartup {
 
   // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
   addTor() {
-    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     const { PainzTor } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
     CustomizableUI.createWidget({
       id: "painz-tor-button",
@@ -187,7 +187,7 @@ export class PainzStartup {
 
   // The Burn button in the toolbar and Alt+B in every browser window (milestone 3.2).
   addBurn() {
-    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     const { PainzBurn } = ChromeUtils.importESModule("resource:///modules/painz/PainzBurn.sys.mjs");
     CustomizableUI.createWidget({
       id: "painz-burn-button",

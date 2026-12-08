@@ -40,6 +40,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 opts = Options()
 opts.binary_location = next((str(app / n) for n in ("painz", "firefox", "painz.exe", "firefox.exe") if (app / n).exists()), str(app / "firefox"))
 opts.add_argument("--no-remote")
+opts.add_argument("-remote-allow-system-access")  # needed for the chrome (privileged) context
 for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
     opts.set_preference(k, v)
 drv = webdriver.Firefox(options=opts, service=Service(gd))
@@ -238,6 +239,8 @@ try:
         rec("pass" if tabs_left == 1 else "fail", "Burn leaves one tab when it is asked to close them", f"tabs left: {tabs_left}")
     except Exception as e:
         rec("skip", "Burn leaves one tab when it is asked to close them", "the browser session ended with the window: " + str(e)[:80])
+except Exception as e:
+    rec("fail", "the test run itself stopped", (type(e).__name__ + ": " + str(e))[:300])
 finally:
     drv.quit()
     srv.shutdown()
