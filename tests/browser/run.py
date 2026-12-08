@@ -40,10 +40,16 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 opts = Options()
 opts.binary_location = next((str(app / n) for n in ("painz", "firefox", "painz.exe", "firefox.exe") if (app / n).exists()), str(app / "firefox"))
 opts.add_argument("--no-remote")
-opts.add_argument("-remote-allow-system-access")  # needed for the chrome (privileged) context
 for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
     opts.set_preference(k, v)
-drv = webdriver.Firefox(options=opts, service=Service(gd))
+try:
+    # --allow-system-access is geckodriver's own flag; it lets the tests run code in the browser's privileged (chrome) context.
+    drv = webdriver.Firefox(options=opts, service=Service(gd, service_args=["--allow-system-access"]))
+except Exception as e:
+    nl = chr(10)
+    report_path.write_text("# Browser test report" + nl + nl + "- fail: the browser could not be started by the test driver (" + (type(e).__name__ + ": " + str(e))[:300] + ")" + nl + nl + "0 passed, 1 failed, 0 skipped" + nl, encoding="utf-8")
+    print("driver start failed:", e)
+    sys.exit(1)
 drv.set_page_load_timeout(60)
 
 
