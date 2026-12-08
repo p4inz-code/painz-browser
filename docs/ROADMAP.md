@@ -8,34 +8,38 @@ One milestone is roughly one working week of one full-time developer, including 
 
 Last updated 2026-12-05. Status: **Sprints 1 to 4 in parallel, by the owner's go on 2026-12-04.** The first Linux build compiled. Most later milestones have first-version code and none has run in a build yet. See the status table below. Design phase is finished and lives in [`design/`](../design/).
 
-## Status by milestone (2026-12-05)
+## Status by milestone (2026-12-08)
 
-"Written" means the code exists in the repository and has passed the checks that can run without a build (validator, patch simulation, syntax checks, unit tests, the automated accessibility audit). "Proven" means it ran in a real build and the result was looked at. Nothing below is proven except where it says so.
+"Proven" means it ran in a real build and the result was read. "Written" means the code exists and has passed the checks that do not need a build. The browser-test results below come from the Sprint 2 Linux build (run 47971957778, 14 passed and 9 failed on the first full run). The failures were fixed in code and need one more build to confirm.
 
 | Milestone | State |
 |---|---|
-| 1.1 Linux build | Proven. Compiled, Painz strings, checksum verified. A second Linux build with the Sprint 2 work is compiling. |
-| 1.3 Branding and app name | Proven on Windows: the program is `painz.exe` with its own profile folder. |
-| 1.4, 1.5 Privacy layer | Mozilla background calls gone in a 90 second idle capture (proven). The ten minute capture and the privacy gate on the new build are not run. |
-| 1.6 uBlock Origin | Installed and active in a test run (proven). Blocking is tested by `browser-tests.yml`, not yet run. |
-| 1.7 Start page | Written, looked at in a local preview. |
-| 1.9 Windows build | Proven. A free runner compiled and packaged Firefox as Painz (run 47386095516, 134 MB). That build predates the Sprint 2 work. |
-| 2.1 to 2.4 Shapes, icons, toolbar, tabs | Square corners, accent line and dark palette seen in a real window in CI previews. The theme engine now drives tab shape, mark, width and density. Not yet seen in a build with the engine in it. |
-| 2.5 Sidebar and workspaces | Workspaces panel written and previewed. Vertical tabs seen in a real window. |
-| 2.6 Widgets | Custom switch, slider, choice tiles and hex fields in Painz's own pages, previewed and checked by axe. |
-| 2.7 Settings pages | Full appearance settings written and previewed. The browser's own settings page is cleaned up (removed sections, mascot, banner), seen once, new version unseen. |
-| 2.8 Theme engine | Written with unit tests: every palette passes the contrast rules. Eight built-in themes. Live in the preview. |
-| 2.9 Status bar, command palette | Written with unit tests. Not yet seen in a real window. |
-| 3.1 Fingerprint levels | Engine with tests, protection panel, settings. |
-| 3.2 Burn | Button, Alt+B, window. The test that checks cookies and history are gone is written, not run. |
-| 3.7 to 3.9 Tor | Pinned bundle, manager, window with a fail-closed filter, New identity. Tests written, not run. The circuit panel is not built. |
-| 4.3 Windows setup | Engine, window, one-file wrapper written. The install and uninstall test ran on the first Windows build and showed the program is a launcher that exits at once: fixed, rerun waits on a new build. |
-| 4.4 Linux AppImage | Written. |
-| 4.5 First run | Written. |
-| 4.7 Release notes and draft | Notes generator and an evidence-gated draft workflow written. |
-| 4.8 Privacy audit | Privacy gate and 600 second capture written. Not run on the new build. |
-| 4.9 Accessibility audit | Automated axe audit runs in CI. It found one real fault (a button inside a tab), which is fixed. The screen reader pass is the owner's. |
-| 3.3 to 3.6, 4.6, 4.10 | Everyday screens are Firefox's own, styled by the theme engine. Not separately checked. The public beta gate is not reached. |
+| 1.1 Linux build | Proven. Two Linux builds compiled. |
+| 1.3 Branding and app name | Proven: the app name is Painz and the Windows program is `painz.exe`. The brand-file scan is written, not yet run. |
+| 1.4, 1.5 Privacy layer | A 90 second capture showed no Mozilla hosts. A 600 second capture on the Sprint 2 build is running. |
+| 1.6 uBlock Origin | Installed and active in an earlier run. The test profile did not install it (distribution add-ons are off under the test driver), now fixed. Blocking is not yet proven. |
+| 1.7 Start page | Proven: the new tab is the local Painz page and it loads. The search box used a removed object and is fixed, not yet rebuilt. |
+| 1.8 Search engines | Written (policy list, hidden onion group, typing suggestions off). Not yet proven. |
+| 1.9 Windows build | Proven on the early work. A rebuild with everything is needed. |
+| 2.1, 2.2 Square corners, icons | Square corners and the Fracture palette seen in a real window. Icons not yet looked at in a build. |
+| 2.3, 2.4 Toolbar and tabs | Proven in part: the theme engine reaches the window and the toolbar wears the palette. Tab options not yet checked. |
+| 2.5 Workspaces | Proven in part: a workspace can be added, listed and removed. The toolbar button did not appear (see below). |
+| 2.6 to 2.8 Widgets, settings, themes | Proven in part: the settings page loads and choosing the Bone palette changes the toolbar. The built-in theme check is rewritten, not yet run. |
+| 2.9 Status bar, palette | Proven in part: the status bar shows the level and the network. The palette window is untested in a build. |
+| 3.1 Fingerprint levels | Engine and unit tests. The panel's button did not appear. |
+| 3.2 Burn | Proven in part: Burn cleared cookies and history on a real browser. Closing tabs is written, not yet run. |
+| 3.7 to 3.9 Tor | Written. Tests written, not run. |
+| 4.3 Windows setup | The setup command line runs on a real build and Doctor returned its result. The report file bug is fixed. Not yet run on Windows after the fix. |
+| 4.4 Linux AppImage | Proven: the AppImage built. Not yet started and checked. |
+| 4.5 First run | The page did not open (same cause as the toolbar buttons), fixed in code. |
+| 4.7 Release draft | Written, waiting on evidence. |
+| 4.8 Privacy audit | 600 second capture running. |
+| 4.9 Accessibility audit | Automated audit passes on puppeteer 26 with Node 22 (dark and light). The screen reader pass is the owner's. |
+| 3.3 to 3.6, 4.6, 4.10 | Not separately checked. The public beta gate is not reached. |
+
+### What the first real test run found
+
+The toolbar buttons (Burn, protection, settings, workspaces) and the first-run page did not appear because one Firefox module moved to a new address, and search did not work because one Firefox object no longer exists. Both mistakes were invisible until a built browser ran. They are fixed, and two new CI checks (`check-imports.py`, `check-services.py`) now catch these kinds of mistake before any build.
 
 ## At a glance
 
