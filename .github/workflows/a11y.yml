@@ -30,6 +30,10 @@ jobs:
           python3 scripts/make-themes.py "$(mktemp -d)" ui/painz/PainzPresets.sys.mjs
           python3 scripts/preview-chrome-pages.py
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
       - name: Install the pinned audit tools
         working-directory: tests/a11y
         run: npm ci --ignore-scripts

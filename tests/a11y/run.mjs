@@ -34,7 +34,7 @@ const PAGES = [
   ["Painz settings", "_live/settings.html"], ["command palette", "_live/palette.html"], ["workspaces", "_live/workspaces.html"],
 ];
 const chrome = process.env.CHROME_PATH || "/usr/bin/google-chrome";
-const browser = await puppeteer.launch({ executablePath: chrome, headless: "new", args: ["--no-sandbox", "--disable-gpu"] });
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox", "--disable-gpu"] });
 const lines = ["# Accessibility audit (automated)", "", "axe-core 4.10.2, rules tagged WCAG 2.0, 2.1 and 2.2 A and AA, headless Chrome. This does not replace a screen reader pass.", ""];
 let bad = 0;
 for (const theme of ["dark", "light"]) {
