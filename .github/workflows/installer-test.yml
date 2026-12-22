@@ -48,8 +48,15 @@ jobs:
             $rp = Join-Path $env:RUNNER_TEMP ('pz-' + $action + '.log')
             $a = @('-wait-for-browser','--no-remote','-profile',$prof,'--painz-setup',$action,'--dest',$dest,'--silent','--report',$rp) + $extra
             $p = Start-Process -FilePath $exe -ArgumentList $a -Wait -PassThru
-            if (Test-Path $rp) { Get-Content $rp | ForEach-Object { $script:report.Add('  [' + $action + '] ' + $_) } } else { $script:report.Add('  [' + $action + '] the command line handler wrote nothing') }
-            return $p.ExitCode
+            if (-not (Test-Path $rp)) { $script:report.Add('  [' + $action + '] the command line handler wrote nothing'); return 'none (no report)' }
+            $lines = Get-Content $rp
+            $lines | ForEach-Object { $script:report.Add('  [' + $action + '] ' + $_) }
+            # The launcher may not pass the exit code through, so the handler's own result line is the source of truth.
+            $res = $lines | Where-Object { $_ -like 'result: *' } | Select-Object -Last 1
+            if (-not $res) { return 'none (no result line)' }
+            try { $j = $res.Substring(8) | ConvertFrom-Json } catch { return 'none (unreadable result line)' }
+            if ($null -eq $j.exit) { return 'none (result has no exit)' }
+            return $j.exit
           }
           New-Item -ItemType Directory -Force $prof | Out-Null
           $report.Add("payload files: " + (Get-ChildItem $app -Recurse -File | Measure-Object).Count)
