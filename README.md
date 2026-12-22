@@ -13,7 +13,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-pre--release%20%C2%B7%20sprint%201%20of%206-9b72ff?style=flat-square&labelColor=0d0a18" alt="Status: pre-release, sprint 1 of 6">
-  <img src="https://img.shields.io/badge/upstream-Firefox%20ESR%20153.8.0-7a6fa6?style=flat-square&labelColor=0d0a18" alt="Based on Firefox ESR 153.8.0">
+  <img src="https://img.shields.io/badge/upstream-Firefox%20ESR%20153.9.0-7a6fa6?style=flat-square&labelColor=0d0a18" alt="Based on Firefox ESR 153.9.0">
   <a href="https://github.com/p4inz-code/painz-browser/stargazers"><img src="https://img.shields.io/github/stars/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=4de1ff&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=ffc857&label=license" alt="GPLv3 license"></a>
   <a href="https://github.com/p4inz-code/painz-browser/commits/main"><img src="https://img.shields.io/github/last-commit/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=6ee7a8&label=last%20commit" alt="Last commit"></a>

@@ -4,7 +4,11 @@ All notable changes to Painz Browser are documented here. There is no release ye
 
 ## [Unreleased]
 
+### Changed
+- The Firefox base moves from ESR 153.8.0 to ESR 153.9.0, Mozilla's newest ESR (it carries their security fixes). The source hash is the one in Mozilla's published `SHA256SUMS`. The five patches are not yet proven to apply to it: the next CI build checks that before it compiles anything.
+
 ### Added
+- `docs/MISTAKES.md`, the list of mistakes that reached a build or the owner, why each happened and the check that now stops it.
 - First real results from the browser tests on the Sprint 2 build (14 passed, 9 failed). Passed: the program is Painz, Burn clears cookies and history, the local start page, the theme engine reaches the toolbar and the Fracture palette shows, the status bar, workspaces, and the settings and start pages load. Failed, and now fixed in code: the toolbar buttons and first-run page (CustomizableUI moved to a new module address), search (the `Services.search` object was removed in this Firefox, so the start page search, first run and onion engines used a missing object), and two test setup problems (bundled uBlock Origin needs distribution add-ons switched on under the test driver, and the manifest theme is not what colours the window). New CI checks catch both kinds of mistake before a build: `check-imports.py` for module addresses and `check-services.py` for `Services` properties.
 - Search engines (milestone 1.8). The policy sets DuckDuckGo as the default, adds Startpage, Brave Search, Ecosia and Qwant, removes the shopping engines and blocks installing others, and typing suggestions are off so nothing is sent while you type. A hidden onion group (DuckDuckGo Onion and Ahmia) is added only when the Tor feature is on. The addresses were checked against several public lists and have a unit test for their shape.
 - More browser tests: the engine list, the brand files, Burn closing tabs, an onion address opening in the Tor window (names resolved by Tor) and no private address from WebRTC there.

@@ -35,7 +35,7 @@ window.Services = {
     clearUserPref: k => { localStorage.removeItem('pref:' + k); (obs[k] || []).forEach(f => f()); },
     addObserver: (k, f) => { (obs[k] = obs[k] || []).push(typeof f === 'function' ? f : () => f.observe()); },
   },
-  appinfo: { version: '153.8.0' },
+  appinfo: { version: '153.9.0' },
   search: { init: async () => {}, getDefault: async () => ({ getSubmission: q => ({ uri: { spec: 'about:blank' } }) }) },
 };
 window.Cc = {}; window.Ci = {};

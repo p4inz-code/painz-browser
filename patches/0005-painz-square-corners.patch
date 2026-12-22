@@ -4,7 +4,7 @@
 # Why:  the design has no rounded corners (design/SPECS.md). These tokens are used by the settings page, error pages,
 #       panels, buttons and inputs, in the browser window and in pages such as about:preferences. A stylesheet in the browser
 #       window cannot reach those pages, and one token file reaches all of them.
-# Applies to: Firefox ESR 153.8.0 (upstream/VERSION).
+# Applies to: Firefox ESR 153.9.0 (upstream/VERSION).
 
 --- a/toolkit/themes/shared/design-system/dist/tokens-shared.css
 +++ b/toolkit/themes/shared/design-system/dist/tokens-shared.css
