@@ -52,6 +52,14 @@ What happened: some privacy prefs no longer exist in this Firefox, and the Remot
 
 Check: `scripts/check-prefs.py` checks every pref and policy name against the Firefox source. Remote Settings is turned off by policy.
 
+## Three browser test failures that were the tests' own fault
+
+What happened: on the first ESR 153.9 build (browser-tests run 51342012643, 23 passed, 3 failed) three checks failed for reasons in the tests, not the browser.
+
+Why: the first-run tab is the selected tab, and the test navigated it to its own page before checking for it. The ad-blocking probe ran a second after start, before uBlock Origin had loaded its filter lists. The Tor window call had the default 30 second script limit, and tor can take two minutes to start.
+
+Check: the first-run check now runs before any navigation, the ad probe repeats for up to a minute, and the Tor calls have a 240 second limit. A test that waits on something slow says so in a comment next to it.
+
 ## A pinned Tor file that moved off its server
 
 What happened: the Linux build of 2026-12-22 (run 51127227200) compiled Firefox ESR 153.9.0 for about 90 minutes and then failed in its last step with a 404 when it fetched the Tor expert bundle 16.0.3.

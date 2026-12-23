@@ -75,6 +75,12 @@ try:
     name = chrome("return Services.appinfo.name")
     rec("pass" if name == "Painz" else "fail", "app name is Painz", f"got {name!r}")
 
+    # The first-run page opens on a new profile. Checked before the driver navigates anything: the first-run tab is the
+    # selected tab, and a later drv.get() would load the test page into it and hide it.
+    time.sleep(2)
+    firstrun = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); return w.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec).filter(u => u.includes('flow=first'))")
+    rec("pass" if firstrun else "fail", "the first-run page opens on a new profile", json.dumps(firstrun))
+
     # 2. The Painz module is present.
     try:
         ok = chrome("ChromeUtils.importESModule('resource:///modules/painz/PainzBurn.sys.mjs'); return true")
@@ -86,11 +92,17 @@ try:
     ext = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonByID('uBlock0@raymondhill.net').then(a => cb(a ? {active: a.isActive, v: a.version} : null))")
     rec("pass" if ext and ext["active"] else "fail", "uBlock Origin is installed and active", json.dumps(ext))
     drv.get(f"http://127.0.0.1:{port}/")
-    probe = drv.execute_async_script("""
-      const done = arguments[arguments.length-1];
-      const t = u => fetch(u, {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
-      Promise.all([t('https://example.com/'), t('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')]).then(done);
-    """)
+    # uBlock Origin loads its filter lists for some seconds after a first install, so the probe is repeated for up to a minute.
+    probe = None
+    for _ in range(12):
+        probe = drv.execute_async_script("""
+          const done = arguments[arguments.length-1];
+          const t = u => fetch(u, {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
+          Promise.all([t('https://example.com/'), t('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')]).then(done);
+        """)
+        if probe[0] != "reached" or probe[1] == "failed":
+            break
+        time.sleep(5)
     if probe[0] != "reached":
         rec("skip", "known ad script is blocked", "no network from the runner")
     else:
@@ -134,8 +146,6 @@ try:
     for wid in ("painz-burn-button", "painz-shield-button", "painz-settings-button", "painz-workspaces-button"):
         found = win_js("return !!win.document.getElementById('%s')" % wid)
         rec("pass" if found else "fail", "toolbar button %s is present" % wid, str(found))
-    firstrun = win_js("return win.gBrowser.tabs.some(t => t.linkedBrowser.currentURI.spec.includes('flow=first'))")
-    rec("pass" if firstrun else "fail", "the first-run page opens on a new profile", str(firstrun))
     # Painz's own pages load with no script error and the right heading.
     for page, expect in (("settings.html", "Painz settings"), ("start.html", "Painz"), ("workspaces.html", "Workspaces")):
         title = chrome_async("""
@@ -207,6 +217,7 @@ try:
         rec("skip", "Tor window routes through Tor", "no network from the runner")
     else:
         first = drv.current_window_handle
+        drv.set_script_timeout(240)  # tor can take up to two minutes to finish starting
         res = chrome_async("""
           const cb = arguments[arguments.length-1];
           const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
