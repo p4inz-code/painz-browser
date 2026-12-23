@@ -1,8 +1,11 @@
-# The Tor daemon, bundled into every Painz build (milestone 3.7). The Tor Project's own "expert bundle" from Tor Browser 16.0.3.
-# Pinned by version and SHA-256. The checksums below match the Tor Project's published sha256sums-signed-build.txt for 16.0.3
-# (checked on 2026-12-04). To update: change the version and both hashes together, compare them with the signed list, run CI.
-VERSION=16.0.3
-URL_linux_x86_64=https://dist.torproject.org/torbrowser/16.0.3/tor-expert-bundle-linux-x86_64-16.0.3.tar.gz
-SHA256_linux_x86_64=a3fae0d3c263b81ba09e3446bd2af92bc9f8f6edf5bd8f16ab666c6140dc29f7
-URL_windows_x86_64=https://dist.torproject.org/torbrowser/16.0.3/tor-expert-bundle-windows-x86_64-16.0.3.tar.gz
-SHA256_windows_x86_64=b70cabe2b93b5b1fd144466e42afaabe7a1a470228912657b3b5776e9cb7a9f1
+# The Tor daemon, bundled into every Painz build (milestone 3.7). The Tor Project's own "expert bundle" from Tor Browser 16.0.4.
+# Pinned by version and SHA-256. The checksums below match the Tor Project's sha256sums-signed-build.txt for 16.0.4, whose
+# signature was checked on 2026-12-23 (good signature, Tor Browser Developers key EF6E286DDA85EA2A4BA7DE684E2C6E8793298290).
+# The files come from archive.torproject.org, which keeps every version. dist.torproject.org drops old ones, which broke
+# the build of 2026-12-22 (see docs/MISTAKES.md).
+# To update: change the version and both hashes together, check the signed list, run CI.
+VERSION=16.0.4
+URL_linux_x86_64=https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
+SHA256_linux_x86_64=a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7
+URL_windows_x86_64=https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-expert-bundle-windows-x86_64-16.0.4.tar.gz
+SHA256_windows_x86_64=a604c095282582fb7a466a47c945715f0ea148cbe8bbfe71a070970c702dbbd9

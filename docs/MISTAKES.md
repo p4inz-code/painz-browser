@@ -52,6 +52,14 @@ What happened: some privacy prefs no longer exist in this Firefox, and the Remot
 
 Check: `scripts/check-prefs.py` checks every pref and policy name against the Firefox source. Remote Settings is turned off by policy.
 
+## A pinned Tor file that moved off its server
+
+What happened: the Linux build of 2026-12-22 (run 51127227200) compiled Firefox ESR 153.9.0 for about 90 minutes and then failed in its last step with a 404 when it fetched the Tor expert bundle 16.0.3.
+
+Why: `upstream/TOR` pointed at `dist.torproject.org`, which keeps only the newest Tor Browser versions. When 16.0.4 came out, 16.0.3 was removed there.
+
+Check: the pin now uses `archive.torproject.org`, which keeps every version. The weekly check has a new job that asks every pinned address in `upstream/` (and the Firefox source) for its headers and fails if one is gone. It was tested both ways: all five current addresses answer, and the old 16.0.3 address returns 404.
+
 ## A pinned Firefox that fell behind
 
 What happened: the weekly check of 2026-12-21 failed because Mozilla shipped ESR 153.9.0 while we were pinned to 153.8.0.

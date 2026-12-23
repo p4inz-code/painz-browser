@@ -33,3 +33,27 @@ jobs:
             echo "::warning title=Firefox ESR is out of date::upstream/VERSION is $pinned but Mozilla's latest ESR is $latest. Update upstream/ and rebase patches/ (see docs/RELEASING.md)."
             exit 1
           fi
+
+  downloads:
+    name: Do the pinned downloads still exist?
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The build of 2026-12-22 compiled for hours and then failed on a Tor file that had moved off its server.
+      # This asks every pinned address in upstream/ for its headers, so a moved file shows up within a week.
+      - name: Ask every pinned address for its headers
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r url; do
+            if curl -fsSIL --proto '=https' --retry 3 --retry-delay 5 -o /dev/null "$url"; then
+              echo "ok      $url"
+            else
+              echo "::error title=A pinned download is gone::$url"
+              bad=1
+            fi
+          done < <(grep -hoE '^URL[A-Za-z0-9_]*=https://[^[:space:]]+' upstream/* | cut -d= -f2-)
+          ver="$(tr -d '[:space:]' < upstream/VERSION)"
+          src="https://archive.mozilla.org/pub/firefox/releases/$ver/source/firefox-$ver.source.tar.xz"
+          if curl -fsSIL --proto '=https' -o /dev/null "$src"; then echo "ok      $src"; else echo "::error title=A pinned download is gone::$src"; bad=1; fi
+          exit "$bad"

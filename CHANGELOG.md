@@ -5,9 +5,12 @@ All notable changes to Painz Browser are documented here. There is no release ye
 ## [Unreleased]
 
 ### Changed
-- The Firefox base moves from ESR 153.8.0 to ESR 153.9.0, Mozilla's newest ESR (it carries their security fixes). The source hash is the one in Mozilla's published `SHA256SUMS`. The five patches are not yet proven to apply to it: the next CI build checks that before it compiles anything.
+- The Firefox base moves from ESR 153.8.0 to ESR 153.9.0, Mozilla's newest ESR (it carries their security fixes). The source hash is the one in Mozilla's published `SHA256SUMS`. All five patches apply to it, and every module address, Services name and pref Painz uses exists in its source (CI run 51127227200, check job). It compiled in the same run, which then stopped on the Tor download fixed below.
+
+- The bundled Tor daemon moves from the Tor Browser 16.0.3 expert bundle to 16.0.4. The hashes come from the Tor Project's signed checksum list, and its signature was checked against the Tor Browser Developers key. The files now come from the Tor Project's archive server, which keeps old versions, because the main server dropped 16.0.3 and broke a build.
 
 ### Added
+- A weekly check that every pinned download (Firefox source, Tor, uBlock Origin, geckodriver, appimagetool) still exists.
 - `docs/MISTAKES.md`, the list of mistakes that reached a build or the owner, why each happened and the check that now stops it.
 - First real results from the browser tests on the Sprint 2 build (14 passed, 9 failed). Passed: the program is Painz, Burn clears cookies and history, the local start page, the theme engine reaches the toolbar and the Fracture palette shows, the status bar, workspaces, and the settings and start pages load. Failed, and now fixed in code: the toolbar buttons and first-run page (CustomizableUI moved to a new module address), search (the `Services.search` object was removed in this Firefox, so the start page search, first run and onion engines used a missing object), and two test setup problems (bundled uBlock Origin needs distribution add-ons switched on under the test driver, and the manifest theme is not what colours the window). New CI checks catch both kinds of mistake before a build: `check-imports.py` for module addresses and `check-services.py` for `Services` properties.
 - Search engines (milestone 1.8). The policy sets DuckDuckGo as the default, adds Startpage, Brave Search, Ecosia and Qwant, removes the shopping engines and blocks installing others, and typing suggestions are off so nothing is sent while you type. A hidden onion group (DuckDuckGo Onion and Ahmia) is added only when the Tor feature is on. The addresses were checked against several public lists and have a unit test for their shape.
