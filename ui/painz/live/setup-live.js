@@ -165,6 +165,21 @@ async function applyFirstRun(P) {
     const eng = SearchService.getEngineByName(P.eng);
     if (eng) { await SearchService.setDefault(eng, Ci.nsISearchService.CHANGE_REASON_USER); done.push('search'); }
   } catch (e) { console.error(e); }
+  if (P.imp && P.imp !== 'none') { // import: bookmarks, history and logins only. Cookies never, as the page says.
+    try {
+      const { MigrationUtils } = ChromeUtils.importESModule('resource:///modules/MigrationUtils.sys.mjs');
+      const m = await MigrationUtils.getMigrator(P.imp);
+      if (!m) {
+        console.warn(`Painz first run: no ${P.imp} data was found on this computer, so nothing was imported.`);
+      } else {
+        const profiles = (await m.getSourceProfiles()) || [];
+        const profile = profiles[0] || null;
+        const T = MigrationUtils.resourceTypes;
+        const items = (T.BOOKMARKS | T.HISTORY | T.PASSWORDS) & (await m.getMigrateData(profile));
+        if (items) { await m.migrate(items, false, profile); done.push('import'); }
+      }
+    } catch (e) { console.error('Painz first run: the import did not finish.', e); }
+  }
   Services.prefs.setBoolPref('painz.firstrun.done', true);
   return done;
 }

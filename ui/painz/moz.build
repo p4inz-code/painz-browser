@@ -10,6 +10,7 @@ JAR_MANIFESTS += ["jar.mn"]
 EXTRA_JS_MODULES.painz += [
     "PainzBurn.sys.mjs",
     "PainzCommandLine.sys.mjs",
+    "PainzOnion.sys.mjs",
     "PainzPalette.sys.mjs",
     "PainzPresets.sys.mjs",
     "PainzSearch.sys.mjs",

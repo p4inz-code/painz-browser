@@ -169,3 +169,12 @@ tooltip {
   scrollbar-color: var(--painz-bstrong, var(--painz-line)) transparent; /* the same as the Painz pages (design/prototype/styles.css) */
   scrollbar-width: thin;
 }
+
+/* The Onion-Location button (PainzOnion.sys.mjs). Its icon is a Painz drawing used as a mask, so it takes the toolbar colour. */
+#painz-onion-button > .toolbarbutton-icon {
+  list-style-image: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3l7 9-7 9-7-9zM12 8l3 4-3 4-3-4z'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}

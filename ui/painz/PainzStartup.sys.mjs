@@ -56,6 +56,7 @@ export class PainzStartup {
       if (Services.prefs.getBoolPref("painz.tor.enabled", false)) {
         this.addTor();
         ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs").PainzSearch.ensureOnionEngines().catch(e => console.error("Painz onion engines:", e));
+        ChromeUtils.importESModule("resource:///modules/painz/PainzOnion.sys.mjs").PainzOnion.init();
       }
     } catch (ex) {
       console.error("Painz could not add the Tor window button:", ex);

@@ -4,6 +4,7 @@ import { levelOf, withLevel, parseList, LEVELS } from "../ui/painz/PainzShield.s
 import { commandList, filterCommands } from "../ui/painz/PainzPalette.sys.mjs";
 import { validName, listFrom, COLORS } from "../ui/painz/PainzWorkspaces.sys.mjs";
 import { ONION_ENGINES, isOnionUrl } from "../ui/painz/PainzSearch.sys.mjs";
+import { onionTarget, pageKey } from "../ui/painz/PainzOnion.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc } from "../ui/painz/PainzTor.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
@@ -107,4 +108,18 @@ t("search: the onion engines have valid version 3 addresses and unique names", (
   assert.equal(new Set(ONION_ENGINES.map(e => e.name)).size, ONION_ENGINES.length);
   assert.ok(!isOnionUrl("https://example.com/?q={searchTerms}") && !isOnionUrl("https://short.onion/?q={searchTerms}"));
 });
+const V3 = "http://" + "a".repeat(56) + ".onion/";
+t("an HTTPS page may advertise a v3 onion address", () => assert.equal(onionTarget(V3 + "path?q=1", "https://example.com/x"), V3 + "path?q=1"));
+t("an HTTP page may not advertise", () => assert.equal(onionTarget(V3, "http://example.com/"), null));
+t("a v2 or malformed onion host is ignored", () => {
+  assert.equal(onionTarget("http://abcdefghijklmnop.onion/", "https://example.com/"), null);
+  assert.equal(onionTarget("http://" + "a".repeat(56) + ".onion.evil.com/", "https://example.com/"), null);
+  assert.equal(onionTarget("not a url", "https://example.com/"), null);
+});
+t("other schemes and user info are ignored", () => {
+  assert.equal(onionTarget("javascript:alert(1)", "https://example.com/"), null);
+  assert.equal(onionTarget("ftp://" + "a".repeat(56) + ".onion/", "https://example.com/"), null);
+  assert.equal(onionTarget("http://u:p@" + "a".repeat(56) + ".onion/", "https://example.com/"), null);
+});
+t("the page key drops the fragment", () => assert.equal(pageKey("https://example.com/a#b"), "https://example.com/a"));
 console.log(`${n} tests passed`);
