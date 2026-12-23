@@ -20,3 +20,4 @@ Thumbs.db
 !/.claude/skills/
 design/prototype/_live/
 ui/painz/PainzPresets.sys.mjs
+__pycache__/
