@@ -55,3 +55,117 @@
 #painz-workspaces-button {
   list-style-image: url("chrome://browser/skin/painz-workspaces.svg");
 }
+
+/* Window caption buttons (minimise, maximise, restore, close), drawn by Painz on every system (owner, 2026-12-23,
+   decision 52, P4INZ_RULES rule 1). Firefox 153 draws them with the Windows "Segoe Fluent Icons" font on Windows and the
+   desktop's GTK icons on Linux. Both are replaced by our own icons: 24 unit drawings, 2 unit stroke, square caps, used as
+   masks so they take the theme's text colour. On Windows -moz-default-appearance stays as Firefox set it, because
+   Windows 11 snap layouts need it; only the look changes. All three buttons always show, in one order, on every system. */
+.titlebar-buttonbox-container {
+  display: flex !important;
+}
+.titlebar-button {
+  appearance: none !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 0 !important;
+  border: none;
+  margin: 0 !important;
+  color: var(--painz-text, var(--toolbar-color, inherit));
+  background: transparent;
+  font: inherit !important;
+  -moz-window-dragging: no-drag;
+  order: 0 !important;
+}
+.titlebar-min { order: 1 !important; }
+.titlebar-max, .titlebar-restore { order: 2 !important; }
+.titlebar-close { order: 3 !important; }
+.titlebar-button::before {
+  content: none !important; /* the Windows icon font glyph */
+}
+.titlebar-button > .toolbarbutton-icon {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: currentColor !important;
+  mask-size: 16px 16px;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  transition: none !important;
+  outline: none !important;
+}
+.titlebar-min > .toolbarbutton-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+.titlebar-max > .toolbarbutton-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 5h14v14H5z'/%3E%3C/svg%3E");
+}
+.titlebar-restore > .toolbarbutton-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 9h10v10H5zM9 5h10v10'/%3E%3C/svg%3E");
+}
+.titlebar-close > .toolbarbutton-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+/* States (rule 19): rest, hover, press, focus, inactive window. Colours come from the theme only (rule 22). Close inverts to
+   the palette's ink, so it stands apart from the other two in every palette without a colour of its own. */
+.titlebar-button:hover {
+  background: var(--painz-surface2, var(--toolbarbutton-hover-background)) !important;
+}
+.titlebar-button:hover:active {
+  background: var(--painz-surface3, var(--toolbarbutton-active-background)) !important;
+}
+.titlebar-close:hover {
+  background: var(--painz-ink, var(--toolbar-color)) !important;
+  color: var(--painz-bg, var(--toolbar-bgcolor)) !important;
+}
+.titlebar-close:hover:active {
+  background: var(--painz-text, var(--toolbar-color)) !important;
+}
+.titlebar-button:focus-visible {
+  outline: var(--painz-focus-width) solid var(--focus-outline-color, currentColor) !important;
+  outline-offset: calc(var(--painz-focus-width) * -1) !important;
+}
+.titlebar-button:-moz-window-inactive:not(:hover) {
+  color: var(--painz-dim, var(--toolbar-color));
+}
+
+/* Menus, hover hints and scroll bars in the browser window (P4INZ_RULES rule 1, docs/DESIGN_RULES.md "What is not ours yet").
+   Firefox 153 colours menus with system colours (Menu, MenuText, ThreeDShadow), can hand them to the Windows "mica"
+   backdrop, and draws hover hints natively in InfoBackground and InfoText. Here they all use Painz drawing and palette
+   colours. The active menu item carries the accent mark on its leading edge, as the design asks. */
+menupopup,
+panel:not([type="arrow"]) {
+  appearance: none !important;
+  --panel-background-color: var(--painz-surface, Menu) !important;
+  --panel-text-color: var(--painz-text, MenuText) !important;
+  --panel-border-color: var(--painz-line, ThreeDShadow) !important;
+  --panel-border-radius: 0 !important;
+  --menuitem-border-radius: 0 !important;
+}
+menupopup :is(menuitem, menu)[_moz-menuactive]:not([disabled]) {
+  background-color: var(--painz-surface2, SelectedItem) !important;
+  color: var(--painz-text, SelectedItemText) !important;
+  box-shadow: inset 2px 0 0 var(--painz-accent, currentColor) !important;
+}
+menupopup :is(menuitem, menu)[disabled] {
+  color: var(--painz-dim, GrayText) !important;
+}
+menuseparator {
+  border-color: var(--painz-line, ThreeDShadow) !important;
+}
+tooltip {
+  appearance: none !important;
+  background-color: var(--painz-surface, InfoBackground) !important;
+  color: var(--painz-text, InfoText) !important;
+  border: 1px solid var(--painz-line, ThreeDShadow) !important;
+  padding: 4px 8px !important;
+  font-family: var(--painz-font, inherit) !important;
+  font-size: 12px !important;
+  box-shadow: none !important;
+}
+:root {
+  scrollbar-color: var(--painz-bstrong, var(--painz-line)) transparent; /* the same as the Painz pages (design/prototype/styles.css) */
+  scrollbar-width: thin;
+}

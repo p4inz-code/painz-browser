@@ -160,6 +160,32 @@ try:
     time.sleep(1)
     navbg2 = win_js("return win.getComputedStyle(win.document.getElementById('nav-bar')).backgroundColor")
     rec("pass" if navbg2 == "rgb(247, 245, 251)" else "fail", "choosing the Bone palette changes the toolbar", str(navbg2))
+    # Rule 1: the window frame, menus and hover hints are drawn by Painz (decision 52). Read from the real window.
+    tb = chrome("return {v: Services.prefs.getIntPref('browser.tabs.inTitlebar'), locked: Services.prefs.prefIsLocked('browser.tabs.inTitlebar')}")
+    rec("pass" if tb and tb.get("v") == 1 and tb.get("locked") else "fail", "tabs sit in the title bar on every system (pref locked to 1)", json.dumps(tb))
+    caps = win_js("""
+      const out = {};
+      for (const c of ['titlebar-min', 'titlebar-max', 'titlebar-close']) {
+        const b = win.document.querySelector('.' + c);
+        if (!b) { out[c] = null; continue; }
+        const icon = b.querySelector('.toolbarbutton-icon');
+        out[c] = {shown: win.getComputedStyle(b).display !== 'none', glyph: win.getComputedStyle(b, '::before').content,
+                  mask: icon ? win.getComputedStyle(icon).maskImage.slice(0, 30) : null};
+      }
+      return out;
+    """)
+    caps_ok = caps and all(v and v["shown"] and v["glyph"] in ("none", "normal") and v["mask"] and "svg" in v["mask"] for v in caps.values())
+    rec("pass" if caps_ok else "fail", "minimise, maximise and close show with Painz icons, no system glyph", json.dumps(caps)[:220])
+    pops = win_js("""
+      const root = win.getComputedStyle(win.document.documentElement).getPropertyValue('--painz-surface').trim();
+      const m = win.document.getElementById('contentAreaContextMenu');
+      const t = win.document.getElementById('remoteBrowserTooltip') || win.document.querySelector('tooltip');
+      const ms = m && win.getComputedStyle(m), ts = t && win.getComputedStyle(t);
+      return {surface: root, menuAppearance: ms && ms.appearance, menuBg: ms && ms.getPropertyValue('--panel-background-color').trim(),
+              tipAppearance: ts && ts.appearance, tipBg: ts && ts.backgroundColor};
+    """)
+    pops_ok = pops and pops.get("menuAppearance") == "none" and pops.get("tipAppearance") == "none" and pops.get("surface") and pops.get("menuBg") == pops.get("surface")
+    rec("pass" if pops_ok else "fail", "page menus and hover hints use the Painz drawing and palette, not the system look", json.dumps(pops)[:220])
 
     # 9. Search: the engines from the policy are there, the removed ones are not, no onion engine without the Tor feature.
     engines = chrome_async("const cb = arguments[arguments.length-1]; const {SearchService} = ChromeUtils.importESModule('moz-src:///toolkit/components/search/SearchService.sys.mjs'); SearchService.init().then(async () => cb({names: (await SearchService.getEngines()).map(e => e.name), def: (await SearchService.getDefault()).name}))")

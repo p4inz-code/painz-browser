@@ -52,8 +52,8 @@ Only the tokens in `styles.css` and the eight palettes. Text pairs are at least 
 | Part | State | Plan |
 |---|---|---|
 | Windows file Open, Save and Import windows | Approved exception, temporary (owner, 2026-12-05) | Build Painz's own file window with folders, back, forward, up, places, drives, search, sort, list and grid views, previews, new folder, multi-select, a file type filter and a name field for Save. Then remove the exception. |
-| Scroll bars | Firefox draws them from the system theme | Style them with `scrollbar-width` and `scrollbar-color` in the window and the pages as a first step. Draw them in full if that is not enough. |
-| Window frame and caption buttons (minimise, maximise, close) | Drawn by the system on Windows | The title bar and tabs are ours. Whether the three buttons can be drawn by Painz on Windows needs a spike. Until then this is an open question for the owner. |
-| Right-click and page menus | Firefox draws its own, but they follow system styling on some systems | Replace with Painz menus using the shared menu part. |
-| Hover hints on browser buttons | Firefox tooltips | Use the shared hover hint part. |
+| Scroll bars | Coloured by Painz in the window and the Painz pages, not yet seen in a build | The window and the pages use `scrollbar-color` and `scrollbar-width: thin` in the palette. Web pages keep Firefox's own non-native scroll bars, which Firefox draws itself (not the system). Drawing them in full stays open if this is not enough. |
+| Window frame and caption buttons (minimise, maximise, close) | Drawn by Painz (owner decision 52, 2026-12-23), not yet seen in a build | Tabs sit in the title bar on every system (`browser.tabs.inTitlebar` locked to 1). The three buttons use Painz icons as masks in the theme colours, with hover, press, focus and inactive states. Windows 11 snap layouts still work, because Firefox keeps the button roles. The window edge used for resizing is still the system's, and it has no visible drawing. |
+| Right-click and page menus | Drawn by Painz in the palette, not yet seen in a build | `ui/chrome/painz.css` turns off the native and Windows "mica" menu look, uses palette colours, square corners and an accent mark on the active item. |
+| Hover hints on browser buttons | Drawn by Painz in the palette, not yet seen in a build | The native tooltip look is turned off. Hints use the surface, text and line colours, the Painz font and square corners. |
 | Notifications from the system | Not used by Painz | None needed. |
