@@ -108,11 +108,13 @@ try:
           const done = arguments[arguments.length-1];
           const net = fetch('https://example.com/', {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
           const ad = new Promise(res => {
-            window.addEventListener('message', e => { if (e.data && e.data.painzAd) res(e.data.painzAd); }, {once: true});
+            // The page answers with a plain string: the driver's sandbox cannot read the fields of an object the page made.
+            window.addEventListener('message', e => { if (typeof e.data === 'string' && e.data.startsWith('painzAd:')) res(e.data.slice(8)); });
+            setTimeout(() => res('no answer from the page'), 20000);
             const s = document.createElement('script');
-            s.textContent = "const t = u => fetch(u + Math.random(), {mode: 'no-cors', cache: 'no-store'}).then(() => 'reached', () => 'failed');" +
+            s.textContent = "{ const t = u => fetch(u + Math.random(), {mode: 'no-cors', cache: 'no-store'}).then(() => 'reached', () => 'failed');" +
               "Promise.all([t('https://ad.doubleclick.net/ddm/ad/painz-test-'), t('https://pagead2.googlesyndication.com/pagead/gen_204?painz=')])" +
-              ".then(r => postMessage({painzAd: r.every(x => x === 'failed') ? 'failed' : 'reached (' + r.join(', ') + ')'}, '*'));";
+              ".then(r => postMessage('painzAd:' + (r.every(x => x === 'failed') ? 'failed' : 'reached (' + r.join(', ') + ')'), '*')); }";
             document.head.appendChild(s);
           });
           Promise.all([net, ad]).then(done);
