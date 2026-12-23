@@ -52,14 +52,42 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not add the protection button:", ex);
     }
+    if (Services.prefs.getBoolPref("painz.tor.enabled", false)) {
+      this.startTorFeature();
+    }
+    this.applySetupChoices().catch(ex => console.error("Painz could not apply the setup choices:", ex));
+  }
+
+  startTorFeature() {
     try {
-      if (Services.prefs.getBoolPref("painz.tor.enabled", false)) {
-        this.addTor();
-        ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs").PainzSearch.ensureOnionEngines().catch(e => console.error("Painz onion engines:", e));
-        ChromeUtils.importESModule("resource:///modules/painz/PainzOnion.sys.mjs").PainzOnion.init();
-      }
+      this.addTor();
+      ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs").PainzSearch.ensureOnionEngines().catch(e => console.error("Painz onion engines:", e));
+      ChromeUtils.importESModule("resource:///modules/painz/PainzOnion.sys.mjs").PainzOnion.init();
     } catch (ex) {
       console.error("Painz could not add the Tor window button:", ex);
+    }
+  }
+
+  // The choices made in setup that belong to the profile (Tor features, default browser) are kept in the install record,
+  // because no profile is open during setup. They are applied once per profile and then left to the person.
+  async applySetupChoices() {
+    if (Services.prefs.getBoolPref("painz.setup.choicesApplied", false)) {
+      return;
+    }
+    const file = PathUtils.join(Services.dirsvc.get("GreD", Ci.nsIFile).path, "painz-install.json");
+    const record = (await IOUtils.exists(file)) ? await IOUtils.readJSON(file) : null;
+    Services.prefs.setBoolPref("painz.setup.choicesApplied", true);
+    if (!record?.choices) {
+      return;
+    }
+    if (record.choices.tor && !Services.prefs.getBoolPref("painz.tor.enabled", false)) {
+      Services.prefs.setBoolPref("painz.tor.enabled", true);
+      this.startTorFeature();
+    }
+    if (record.choices.makeDefault) {
+      // Windows 10 and 11 let only the person choose the default browser, so this opens Windows' own page for it.
+      const { ShellService } = ChromeUtils.importESModule("moz-src:///browser/components/shell/ShellService.sys.mjs");
+      await ShellService.setDefaultBrowser(false);
     }
   }
 

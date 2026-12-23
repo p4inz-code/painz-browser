@@ -43,7 +43,8 @@ export class PainzCommandLine {
     };
     note(`handler reached: action=${action}`);
     const opts = {
-      dest: cmdLine.handleFlagWithParam("dest", false),
+      // No --dest gives null, and a default parameter only replaces undefined, so it is turned into undefined here.
+      dest: cmdLine.handleFlagWithParam("dest", false) || undefined,
       data: cmdLine.handleFlagWithParam("data", false) || "keep",
       silent: cmdLine.handleFlag("silent", false),
     };

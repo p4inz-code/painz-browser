@@ -15,7 +15,7 @@ After a go, Sprints 2 to 4 run one after another without stopping, until the pub
 3. The Tor daemon is the Tor Project's own binaries, pinned.
 4. Builds and tests run on GitHub Actions. Nothing heavy runs on the owner's PC.
 5. The owner tests on a Windows PC. Linux is tested in CI and in a headless run.
-6. Nothing is signed and there is no in-app updater (decision 48). The beta is unsigned and says so.
+6. Nothing is signed (decision 48). The beta is unsigned and says so. The beta has no in-app updater: its setup updates an installed Painz in place. An in-app updater is required for the first major release after the beta (decision 54).
 7. No release is made on the way. Each sprint ends with a draft or an internal build, and the owner publishes by hand.
 
 ## What the beta must be able to show

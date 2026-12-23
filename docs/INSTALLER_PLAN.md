@@ -147,3 +147,19 @@ A script runs the whole life cycle on a clean machine or runner: install, update
 - Does Firefox's updater accept an install that our setup wrote, or does the update need to go through the setup too? Test in Sprint 4 before choosing.
 - Whether to ship an ARM64 build of the wrapper at launch.
 - Whether the Microsoft Store listing needs a different wording for the Tor option.
+
+## Compared with the Kanvaz installer (2026-12-23)
+
+The owner wants every P4inz installer to work the same way. Kanvaz's setup (its `demo/installer/DESIGN_SPEC.txt`) has these parts. Where Painz stands on each:
+
+| Kanvaz part | Painz |
+|---|---|
+| Install with folder and shortcuts | Done. Per user only, by design. |
+| Progress and a done screen | Done. |
+| Launcher with version and "check updates" | The Manage screen shows the version. The update check waits for the in-app updater (decision 54). |
+| Recognises an installed copy and updates it | Done for the beta: found from the uninstall entry, wherever it is. |
+| Doctor with copy info and a way to report a problem | Doctor and Copy details are done. A "report a problem" link to the issue tracker is planned. |
+| Uninstall with a switch for user data | Done, with keep, choose or remove all. |
+| First run with look and update choices | Done for the look. The update choice comes with the updater. |
+| Quiet updates, off by default | Comes with the updater, off by default. |
+| File types ("Open with") | Setup offers to make Painz the default browser. Windows only lets the person choose, so Painz opens Windows' Default apps page on its first start. |

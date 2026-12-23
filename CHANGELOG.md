@@ -83,6 +83,12 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
 
 ### Fixed
+- Three of setup's four options did nothing: start with Windows, make Painz the default browser, and the Tor features. Start with Windows now adds one value under the current user's Run key, which uninstall removes. The other two are saved in the install record and applied once when Painz first starts, because no profile is open during setup. For the default browser, Windows 10 and 11 only let the person choose, so Painz opens Windows' own page for it.
+- An update kept no record of the desktop shortcut, so a later uninstall could leave it behind. An update now keeps every choice the install had.
+- A silent install without `--dest` had no folder to install to. It now uses the usual folder, or the one Painz is already in.
+- Running a newer setup over an installed Painz now opens on Update, with the real versions, wherever Painz was installed. Before, it only found an install in the default folder and showed the Manage screen.
+- When Painz is still open during an update, setup now says so (PZ-BUSY-02) instead of a general write error. Nothing is replaced in that case.
+- The buttons on setup's error screens did nothing. Each one now does what it says, and the two it could not do (close Painz for you, go back a version) are gone.
 - The Tor window never finished opening. Its start-up wait called a timer that system modules do not have, so it stopped with an error. It now uses Firefox's own timer module.
 - On Linux the tor program could not start: it could not find its own libevent and OpenSSL, which sit next to it. Painz now points the loader at tor's folder for that one launch.
 - The circuit panel said a site had no circuit yet when it did. Tor now often carries a site over a Conflux circuit (two linked circuits for one connection), and the panel only looked at ordinary ones. It reads both now.

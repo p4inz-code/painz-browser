@@ -113,7 +113,7 @@ Older names in the design docs map like this: **M0 + M1 = Sprint 1**, **M2 = Spr
 | # | Milestone | Done when |
 |---|---|---|
 | 4.1 | Malicious-site protection | Replacement for Firefox's Google-backed lists (open item O1) decided and built |
-| 4.2 | Updates without an updater | No signing and no in-app updater (decision 48); the installer upgrades in place and keeps the profile |
+| 4.2 | Updates without an updater | No signing (decision 48). The setup finds an installed Painz wherever it is and updates it in place, keeps the profile, and puts the old version back if the swap fails (decision 54). An in-app updater follows after the beta, required for the first major release |
 | 4.3 | Windows packaging | MSIX for the Microsoft Store prepared; installer tested |
 | 4.4 | macOS and Linux packaging | `.dmg`, AppImage and tarball, each with a checksum |
 | 4.5 | First-run wizard | Import, privacy level, look, search engine |

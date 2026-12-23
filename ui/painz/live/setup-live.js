@@ -8,6 +8,9 @@ const { PainzSetup } = ChromeUtils.importESModule("resource:///modules/painz/Pai
 const LIVE = {
   version: Services.appinfo.version + ' (pre-release)',
   vshort: Services.appinfo.version,
+  installed: '',
+  base: 'ESR ' + Services.appinfo.platformVersion,
+  errFrom: 'inst',
   os: 'Checking', space: 'Checking', files: 'Checking',
   result: null,
 };
@@ -48,6 +51,7 @@ function mapError(res) {
   if (/PZ-HASH/.test(code)) return 'bad';
   if (/PZ-NEWER/.test(code)) { ERRS.newer.what = `You have ${res.installed} and this setup is ${LIVE.vshort}. Installing it would take you back a version.`; return 'newer'; }
   if (/PZ-BUSY/.test(code)) return 'use';
+  if (/PZ-WRITE/.test(code)) { ERRS.write.det = [String(res.detail || '').slice(0, 160)]; }
   return 'write';
 }
 
@@ -78,15 +82,17 @@ function setProgress(sel, pct, text) {
 async function realInstall(sel, done) {
   KEYS.pct = 0; logs = [];
   const log = l => { logs.push(l); const lg = $('#lg'); if (lg) lg.innerHTML = logs.slice(-5).map(x => `<div class="${/ok/.test(x) ? 'ok' : ''}">${esc(x)}</div>`).join(''); };
+  // A fresh install uses the options on screen. An update shows no options, so it keeps what the install had.
+  const opts = sel === 'up' ? {} : { desktopShortcut: !!KEYS.opt.desk, startWithWindows: !!KEYS.opt.start, tor: !!KEYS.opt.onion, makeDefault: !!KEYS.opt.def };
   const res = await PainzSetup.install({
-    dest: KEYS.path, desktopShortcut: !!KEYS.opt.desk,
+    dest: KEYS.path, ...opts,
     onProgress: p => setProgress(sel, p.step === 'verify' ? Math.round((p.done / Math.max(1, p.total)) * 40) : 60, p.step === 'verify' ? 'Checking every file' : 'Copying the files'),
   });
   LIVE.result = res;
   for (const s of res.steps || []) {
     log(s.error ? `${s.step}: ${s.error}` : `${s.step}: ${s.bad ? s.bad + ' differ' : 'ok'} (${s.checked ?? ''} checked)`);
   }
-  if (res.exit !== 0) { KEYS.flow = 'err'; KEYS.err = mapError(res); render(); return; }
+  if (res.exit !== 0) { LIVE.errFrom = sel === 'up' ? 'upd' : 'inst'; KEYS.flow = 'err'; KEYS.err = mapError(res); render(); return; }
   setProgress(sel, 100); log('Install record written: ok'); done();
 }
 
@@ -126,15 +132,42 @@ function bootLive() {
     const b = e.target.closest('[data-act=min],[data-act=close]'); if (!b) return;
     if (b.dataset.act === 'min') window.minimize(); else window.close();
   });
+  // Error screens: the live setup offers only what it can really do. It can not close Painz for you or go back a
+  // version, so those buttons say what to do instead.
+  ERRS.use.p = 'Close setup'; ERRS.use.todo = ['Close every Painz window, then choose Try again. Your profile is not touched.'];
+  ERRS.use.det = ['The install folder could not be moved aside, so nothing was replaced.'];
+  ERRS.newer.s = '';
+  document.addEventListener('click', e => {
+    if (KEYS.flow !== 'err') return;
+    const b = e.target.closest('.foot .btn'); if (!b || b.dataset.act) return;
+    const label = b.textContent.trim();
+    if (/^(Close|Close setup|Keep the newer version)$/.test(label)) { window.close(); return; }
+    if (label === 'Open the releases page') {
+      Cc['@mozilla.org/uriloader/external-protocol-service;1'].getService(Ci.nsIExternalProtocolService)
+        .loadURI(Services.io.newURI('https://github.com/p4inz-code/painz-browser/releases'));
+      return;
+    }
+    if (/^(Try again|Choose another drive|Choose another folder)$/.test(label)) {
+      if (LIVE.errFrom === 'upd' && label === 'Try again') { KEYS.flow = 'upd'; KEYS.u = 0; }
+      else { KEYS.flow = 'inst'; KEYS.i = 2; }
+      render();
+    }
+  });
   // Drag the window by its drawn title bar.
   const st = document.createElement('style');
   st.textContent = '.tbar{-moz-window-dragging:drag}.tbar button{-moz-window-dragging:no-drag}html,body{overflow:hidden}.stage{padding:0;place-items:start}.win{filter:none!important}';
   document.head.appendChild(st);
   loadFileSystem().then(async () => {
-    // Run from an installed copy, or with an install at the default place: show Manage. Otherwise: the installer.
+    // Run from an installed copy: Manage. A setup that is newer than the installed Painz: Update, wherever Painz is
+    // installed (the folder comes from its uninstall entry). Anything else installed: Manage. Nothing installed: Install.
     let rec = await PainzSetup.readRecord(PainzSetup.appDir).catch(() => null);
-    if (rec) { KEYS.path = PainzSetup.appDir; } else { rec = await PainzSetup.readRecord(PainzSetup.defaultDest).catch(() => null); if (rec) KEYS.path = rec.dest; }
-    if (rec) { KEYS.flow = 'man'; render(); return; }
+    if (rec) { KEYS.path = PainzSetup.appDir; KEYS.flow = 'man'; render(); return; }
+    rec = await PainzSetup.readRecord(PainzSetup.defaultDest).catch(() => null);
+    if (rec) {
+      KEYS.path = rec.dest; LIVE.installed = rec.version;
+      KEYS.flow = Services.vc.compare(LIVE.vshort, rec.version) > 0 ? 'upd' : 'man'; KEYS.u = 0;
+      render(); return;
+    }
     render(); realWelcome();
   });
 }

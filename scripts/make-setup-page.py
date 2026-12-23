@@ -35,6 +35,19 @@ h = h.replace("'Version 0.1.0 (pre-release)'", "'Version '+LIVE.version")
 h = h.replace("win('Setup 0.1.0'", "win('Setup '+LIVE.vshort")
 h = h.replace("<span>0.1.0 (pre-release)</span>", "<span>${LIVE.version}</span>")
 h = h.replace("Painz 0.1.0 is installed", "Painz ${LIVE.vshort} is installed")
+# 4b. The update screens: real versions, and only what the live setup does (it checks the new files, copies them beside
+#     the old ones, swaps, and puts the old ones back if the swap fails; Painz must be closed first).
+sub("head('Update','Painz 0.1.1 is ready','You have 0.1.0. The update was checked against its published SHA-256 before it was kept.',true)",
+    "head('Update','Painz '+LIVE.vshort+' is ready','You have '+LIVE.installed+'. Every file of the new version is checked against its published SHA-256 before anything is replaced.',true)")
+sub("<div class=\"row\"><span>Installed</span><span>0.1.0</span></div><div class=\"row\"><span>New</span><span>0.1.1</span></div><div class=\"row\"><span>Firefox base</span><span>ESR 153.8.1</span></div>",
+    "<div class=\"row\"><span>Installed</span><span>${esc(LIVE.installed)}</span></div><div class=\"row\"><span>New</span><span>${esc(LIVE.vshort)}</span></div><div class=\"row\"><span>Firefox base</span><span>${esc(LIVE.base)}</span></div>")
+sub("<p class=\"sub\">Your tabs, bookmarks and settings are kept. If anything goes wrong, the old version comes back.</p>",
+    "<p class=\"sub\">Close Painz first. Your profile is not touched, so bookmarks, passwords and settings stay. If the swap fails, the old version is put back.</p>")
+sub("Update and restart</button>", "Update</button>")
+sub("head('Updating','Swapping the files','Painz closes, swaps the files and opens again.')",
+    "head('Updating','Swapping the files','The new version is copied beside the old one and checked, then the two are swapped.')")
+sub("<h1>Painz 0.1.1 is installed</h1><p class=\"sub\">Your tabs, bookmarks and settings are exactly as you left them.</p>",
+    "<h1>Painz ${esc(LIVE.vshort)} is installed</h1><p class=\"sub\">Your bookmarks, passwords and settings are as you left them.</p>")
 # 5. Paths in the uninstall list use the real folder.
 h = h.replace("'D:\\\\Programs\\\\Painz\\\\  (the program and its files)','D:\\\\Programs\\\\Painz\\\\uninstall  (this setup)'", "KEYS.path+'  (the program and its files)'")
 # 6. The receipt shows what the uninstall looked at, and only that.

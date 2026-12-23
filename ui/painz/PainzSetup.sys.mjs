@@ -12,6 +12,7 @@ const MANIFEST = "painz-files.sha256";
 const RECORD = "painz-install.json";
 const UNINSTALL_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Painz";
 const MB = 1024 * 1024;
+const RUN_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
 const fileOf = path => {
   const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
@@ -42,8 +43,25 @@ export const PainzSetup = {
     return Services.dirsvc.get("GreD", Ci.nsIFile).path;
   },
 
+  // Where Painz is installed: the folder its uninstall entry names, so a newer setup updates it where it is. With no
+  // install yet, the usual per-user programs folder.
   get defaultDest() {
-    return join(Services.dirsvc.get("LocalAppData", Ci.nsIFile).path, "Programs", "Painz");
+    return this.registeredDest() || join(Services.dirsvc.get("LocalAppData", Ci.nsIFile).path, "Programs", "Painz");
+  },
+
+  registeredDest() {
+    if (Services.appinfo.OS !== "WINNT") {
+      return "";
+    }
+    try {
+      const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+      key.open(key.ROOT_KEY_CURRENT_USER, UNINSTALL_KEY, key.ACCESS_READ);
+      const dest = key.hasValue("InstallLocation") ? key.readStringValue("InstallLocation") : "";
+      key.close();
+      return dest;
+    } catch (ex) {
+      return "";
+    }
   },
 
   // Reads "<hash>  <relative path>" lines. Returns [] if the manifest is missing, which the caller treats as damaged.
@@ -104,7 +122,10 @@ export const PainzSetup = {
     }
   },
 
-  async install({ dest = this.defaultDest, desktopShortcut = false, onProgress } = {}) {
+  // Options left out keep what the existing install had, so an update never drops a shortcut or a choice.
+  // tor and makeDefault are saved in the record and applied once by Painz itself on its next start, because the
+  // profile they belong to is not open during setup.
+  async install({ dest = this.defaultDest, desktopShortcut, startWithWindows, tor, makeDefault, onProgress } = {}) {
     const src = this.appDir;
     const result = { action: "install", dest, steps: [] };
 
@@ -120,6 +141,10 @@ export const PainzSetup = {
     if (existing && Services.vc.compare(existing.version, this.currentVersion()) > 0) {
       return { ...result, exit: EXIT.NEWER, error: "PZ-NEWER-03", installed: existing.version };
     }
+    const had = existing || {};
+    desktopShortcut ??= (had.shortcuts || []).some(s => s.folder === "Desktop");
+    startWithWindows ??= !!had.startWithWindows;
+    const choices = { tor: tor ?? !!had.choices?.tor, makeDefault: makeDefault ?? !!had.choices?.makeDefault };
 
     // 3. Space: the payload size plus a margin, on the destination drive.
     let need = 0;
@@ -147,7 +172,12 @@ export const PainzSetup = {
       }
       const hadOld = await IOUtils.exists(dest);
       if (hadOld) {
-        await IOUtils.move(dest, old);
+        try {
+          await IOUtils.move(dest, old);
+        } catch (ex) {
+          // The old folder could not be moved aside: Painz is almost always still open. Nothing was replaced.
+          throw Object.assign(new Error("install folder in use: " + ex), { code: EXIT.BUSY });
+        }
       }
       try {
         await IOUtils.move(fresh, dest);
@@ -161,6 +191,9 @@ export const PainzSetup = {
     } catch (ex) {
       await IOUtils.remove(fresh, { recursive: true, ignoreAbsent: true });
       const hash = ex?.code === EXIT.HASH;
+      if (ex?.code === EXIT.BUSY) {
+        return { ...result, exit: EXIT.BUSY, error: "PZ-BUSY-02", detail: String(ex) };
+      }
       return { ...result, exit: hash ? EXIT.HASH : EXIT.GENERAL, error: hash ? "PZ-HASH-05" : "PZ-WRITE-06", detail: String(ex) };
     }
 
@@ -172,6 +205,9 @@ export const PainzSetup = {
       shortcuts: [],
       registry: [`HKCU\\${UNINSTALL_KEY}`],
       files: listedCount(v),
+      startWithWindows: false,
+      // Applied once by Painz on its next start (PainzStartup.applySetupChoices), then left alone.
+      choices,
     };
     const exe = fileOf(join(dest, Services.dirsvc.get("XREExeF", Ci.nsIFile).leafName));
     try {
@@ -193,6 +229,21 @@ export const PainzSetup = {
       this.writeUninstallEntry(dest, exe.path, record.version);
     } catch (ex) {
       result.steps.push({ step: "uninstall entry", error: String(ex) });
+    }
+    // Start with Windows: one value under the current user's Run key, removed again on uninstall or when turned off.
+    try {
+      const run = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+      run.create(run.ROOT_KEY_CURRENT_USER, RUN_KEY, run.ACCESS_ALL);
+      if (startWithWindows) {
+        run.writeStringValue("Painz", `"${exe.path}"`);
+        record.startWithWindows = true;
+        record.registry.push(`HKCU\\${RUN_KEY}\\Painz`);
+      } else if (run.hasValue("Painz")) {
+        run.removeValue("Painz");
+      }
+      run.close();
+    } catch (ex) {
+      result.steps.push({ step: "start with Windows", error: String(ex) });
     }
     await IOUtils.writeJSON(join(dest, RECORD), record);
     return { ...result, exit: EXIT.OK, record };
@@ -258,6 +309,15 @@ export const PainzSetup = {
       root.close();
       removed.push(`HKCU\\${UNINSTALL_KEY}`);
     } catch (ex) {}
+    try {
+      const run = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+      run.open(run.ROOT_KEY_CURRENT_USER, RUN_KEY, run.ACCESS_ALL);
+      if (run.hasValue("Painz")) {
+        run.removeValue("Painz");
+        removed.push(`HKCU\\${RUN_KEY}\\Painz`);
+      }
+      run.close();
+    } catch (ex) {}
 
     // Cache and temp: always removed. The profile only when asked.
     const local = Services.dirsvc.get("LocalAppData", Ci.nsIFile).path;
@@ -284,7 +344,7 @@ export const PainzSetup = {
     } catch (ex) {
       installLeft = true;
       try {
-        const cmd = fileOf(Services.env.get("ComSpec") || "C:\Windows\System32\cmd.exe");
+        const cmd = fileOf(Services.env.get("ComSpec") || "C:\\Windows\\System32\\cmd.exe");
         const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
         proc.init(cmd);
         proc.runwAsync(["/c", `ping -n 4 127.0.0.1 >nul & rmdir /s /q "${dest}"`], 2);
