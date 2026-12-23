@@ -121,7 +121,24 @@ try:
     if probe[0] != "reached":
         rec("skip", "known ad script is blocked", "no network from the runner")
     else:
-        rec("pass" if probe[1] == "failed" else "fail", "known ad script is blocked", f"neutral site {probe[0]}, ad script {probe[1]}")
+        diag = ""
+        if probe[1] != "failed":
+            # Say why: what uBlock Origin itself reports about its lists, and whether it may run in this window.
+            diag = chrome_async("""
+              const cb = arguments[arguments.length-1];
+              const pol = WebExtensionPolicy.getByID('uBlock0@raymondhill.net');
+              if (!pol) { cb('no extension policy'); return; }
+              const win = Services.wm.getMostRecentWindow('navigator:browser');
+              const {PrivateBrowsingUtils} = ChromeUtils.importESModule('resource://gre/modules/PrivateBrowsingUtils.sys.mjs');
+              const info = 'active=' + pol.active + ' private-allowed=' + pol.privateBrowsingAllowed + ' window-private=' + PrivateBrowsingUtils.isWindowPrivate(win);
+              const tab = win.gBrowser.addTrustedTab('moz-extension://' + pol.mozExtensionHostname + '/3p-filters.html');
+              setTimeout(() => {
+                let t = '';
+                try { t = tab.linkedBrowser.contentDocument.body.innerText.replace(/\\s+/g, ' ').slice(0, 260); } catch (e) { t = 'ERR ' + e; }
+                win.gBrowser.removeTab(tab); cb(info + ' | ' + t);
+              }, 5000);
+            """)
+        rec("pass" if probe[1] == "failed" else "fail", "known ad script is blocked", f"neutral site {probe[0]}, ad script {probe[1]} {diag or ''}")
 
     # 4. Burn erases what was chosen, and leaves passwords, bookmarks and settings.
     drv.get(f"http://127.0.0.1:{port}/")
