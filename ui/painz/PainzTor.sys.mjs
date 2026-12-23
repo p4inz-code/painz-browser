@@ -84,7 +84,12 @@ export const PainzTor = {
       if (li.externalContentPolicyType === Ci.nsIContentPolicy.TYPE_DOCUMENT) {
         return base(channel.URI);
       }
-      const top = li.browsingContext?.top?.currentWindowGlobal?.documentPrincipal;
+      // A request made by the top page itself belongs to that page's site, even while a navigation is still committing.
+      const bc = li.browsingContext;
+      if (bc && bc === bc.top && li.loadingPrincipal?.baseDomain) {
+        return li.loadingPrincipal.baseDomain;
+      }
+      const top = bc?.top?.currentWindowGlobal?.documentPrincipal;
       if (top?.baseDomain) {
         return top.baseDomain;
       }
@@ -216,18 +221,34 @@ export const PainzTor = {
   async newIdentity(parentWindow) {
     const id = this.ensureContainer();
     const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
+    // A window that holds only Tor tabs would close with its last tab (and with it, perhaps the whole browser). Such a
+    // window first gets one fresh, empty Tor tab, which is kept and becomes the new identity's first tab.
+    let kept = null;
     for (const w of BrowserWindowTracker.orderedWindows) {
-      for (const tab of [...w.gBrowser.tabs]) {
-        if (tab.userContextId === id) {
-          w.gBrowser.removeTab(tab);
-        }
+      const tor = w.gBrowser.tabs.filter(t => t.userContextId === id);
+      if (!tor.length) {
+        continue;
+      }
+      let fresh = null;
+      if (tor.length === w.gBrowser.tabs.length) {
+        fresh = w.gBrowser.addTab("about:blank", { userContextId: id, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+        w.gBrowser.selectedTab = fresh;
+        kept = kept || fresh;
+      }
+      for (const tab of tor) {
+        w.gBrowser.removeTab(tab);
       }
     }
     await new Promise(resolve => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: id }, { onDataDeleted: resolve }));
     this.identity = String(Math.floor(Math.random() * 1e12));
     this.siteRounds.clear();
     this.stop();
-    return this.openWindow(parentWindow);
+    if (kept) {
+      const started = await this.start();
+      return started.ok ? { ok: true, socksPort: started.socksPort } : started;
+    }
+    const opener = parentWindow && !parentWindow.closed ? parentWindow : BrowserWindowTracker.getTopWindow();
+    return this.openWindow(opener);
   },
 
   // Opens a Tor window: starts tor if needed, then a new window whose first tab is in the Tor container.

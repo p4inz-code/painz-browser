@@ -176,6 +176,8 @@ try:
     """)
     caps_ok = caps and all(v and v["shown"] and v["glyph"] in ("none", "normal") and v["mask"] and "svg" in v["mask"] for v in caps.values())
     rec("pass" if caps_ok else "fail", "minimise, maximise and close show with Painz icons, no system glyph", json.dumps(caps)[:220])
+    restore = win_js("const r = win.document.querySelector('.titlebar-restore'); return {sizemode: win.document.documentElement.getAttribute('sizemode'), shown: !!r && win.getComputedStyle(r).display !== 'none', boxes: [...win.document.querySelectorAll('.titlebar-buttonbox-container')].filter(b => win.getComputedStyle(b).display !== 'none').length}")
+    rec("pass" if restore and restore.get("boxes") == 1 and (restore.get("sizemode") == "maximized") == restore.get("shown") else "fail", "one set of caption buttons, and restore shows only when the window is maximised", json.dumps(restore))
     pops = win_js("""
       const root = win.getComputedStyle(win.document.documentElement).getPropertyValue('--painz-surface').trim();
       const m = win.document.getElementById('contentAreaContextMenu');

@@ -61,12 +61,8 @@
    desktop's GTK icons on Linux. Both are replaced by our own icons: 24 unit drawings, 2 unit stroke, square caps, used as
    masks so they take the theme's text colour. On Windows -moz-default-appearance stays as Firefox set it, because
    Windows 11 snap layouts need it; only the look changes. All three buttons always show, in one order, on every system. */
-.titlebar-buttonbox-container {
-  display: flex !important;
-}
 .titlebar-button {
   appearance: none !important;
-  display: flex !important;
   align-items: center;
   justify-content: center;
   min-width: 46px;
@@ -78,6 +74,14 @@
   font: inherit !important;
   -moz-window-dragging: no-drag;
   order: 0 !important;
+}
+/* Linux hides buttons the desktop's own settings leave out; Painz shows all three. Firefox still picks maximise or restore
+   by the window state, still hides the box where it would be a duplicate, and Windows 10 tablet mode still keeps only close. */
+:root:not([win10-tablet-mode]) .titlebar-min,
+:root:not([win10-tablet-mode], [sizemode="maximized"], [sizemode="fullscreen"]) .titlebar-max,
+:root:not([win10-tablet-mode]):is([sizemode="maximized"], [sizemode="fullscreen"]) .titlebar-restore,
+.titlebar-close {
+  display: flex !important;
 }
 .titlebar-min { order: 1 !important; }
 .titlebar-max, .titlebar-restore { order: 2 !important; }

@@ -139,9 +139,15 @@ class Control {
     }
   }
 
-  send(cmd) {
+  // Every command has a time limit, so a silent or busy tor can never leave the panel waiting.
+  send(cmd, timeoutMs = 5000) {
+    const { setTimeout, clearTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
     return new Promise((resolve, reject) => {
-      this.waiting.push({ resolve, reject });
+      const timer = setTimeout(() => {
+        this.fail(new Error("tor did not answer in time"));
+        this.close();
+      }, timeoutMs);
+      this.waiting.push({ resolve: r => { clearTimeout(timer); resolve(r); }, reject: e => { clearTimeout(timer); reject(e); } });
       const line = cmd + "\r\n";
       this.out.write(line, line.length);
     });

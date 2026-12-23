@@ -184,10 +184,15 @@ async function applyFirstRun(P) {
   return done;
 }
 
+let applyingFirstRun = false;
 document.addEventListener('click', e => {
   if (KEYS.flow !== 'first') return;
   const b = e.target.closest('[data-go=restart]'); if (!b) return;
   e.stopImmediatePropagation();
+  if (applyingFirstRun) return; // one press only: a second one would import everything twice
+  applyingFirstRun = true;
+  b.setAttribute('aria-disabled', 'true');
+  b.textContent = KEYS.pick && KEYS.pick.imp && KEYS.pick.imp !== 'none' ? 'Importing, this can take a minute' : 'Applying your choices';
   applyFirstRun(KEYS.pick).then(() => { location.href = 'chrome://browser/content/painz/start.html'; });
 }, true);
 
