@@ -97,7 +97,8 @@ try:
     rec("pass" if ext and ext["active"] else "fail", "uBlock Origin is installed and active", json.dumps(ext))
     drv.get(f"http://127.0.0.1:{port}/")
     # The ad request is made by the page's own script, so it carries the page's own principal. (A script element is no
-    # good: uBlock Origin answers adsbygoogle.js with a harmless stand-in, which still fires onload.) A fetch() from the
+    # good, and neither is adsbygoogle.js: a page fetch of it got an answer while uBlock Origin had 416,338 filters loaded,
+    # most likely its harmless stand-in for that file, which it serves so anti-adblock checks do not notice.) A fetch() from the
     # driver's sandbox carries a privileged one, and extensions never see those requests, so it could never be blocked.
     # The neutral fetch only checks that the runner has a network. uBlock Origin loads its lists for some seconds after a
     # first install, so the probe is repeated for up to a minute.
@@ -109,13 +110,14 @@ try:
           const ad = new Promise(res => {
             window.addEventListener('message', e => { if (e.data && e.data.painzAd) res(e.data.painzAd); }, {once: true});
             const s = document.createElement('script');
-            s.textContent = "fetch('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?r=' + Math.random(), {mode: 'no-cors', cache: 'no-store'})" +
-              ".then(() => postMessage({painzAd: 'reached'}, '*'), () => postMessage({painzAd: 'failed'}, '*'));";
+            s.textContent = "const t = u => fetch(u + Math.random(), {mode: 'no-cors', cache: 'no-store'}).then(() => 'reached', () => 'failed');" +
+              "Promise.all([t('https://ad.doubleclick.net/ddm/ad/painz-test-'), t('https://pagead2.googlesyndication.com/pagead/gen_204?painz=')])" +
+              ".then(r => postMessage({painzAd: r.every(x => x === 'failed') ? 'failed' : 'reached (' + r.join(', ') + ')'}, '*'));";
             document.head.appendChild(s);
           });
           Promise.all([net, ad]).then(done);
         """)
-        if probe[0] != "reached" or probe[1] == "failed":
+        if probe[0] != "reached" or probe[1] == "failed":  # both ad addresses blocked
             break
         time.sleep(5)
     if probe[0] != "reached":
