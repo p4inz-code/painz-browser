@@ -102,9 +102,7 @@ try:
     # driver's sandbox carries a privileged one, and extensions never see those requests, so it could never be blocked.
     # The neutral fetch only checks that the runner has a network. uBlock Origin loads its lists for some seconds after a
     # first install, so the probe is repeated for up to a minute.
-    probe = None
-    for _ in range(12):
-        probe = drv.execute_async_script("""
+    AD_PROBE = """
           const done = arguments[arguments.length-1];
           const net = fetch('https://example.com/', {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
           const ad = new Promise(res => {
@@ -118,7 +116,10 @@ try:
             document.head.appendChild(s);
           });
           Promise.all([net, ad]).then(done);
-        """)
+        """
+    probe = None
+    for _ in range(12):
+        probe = drv.execute_async_script(AD_PROBE)
         if probe[0] != "reached" or probe[1] == "failed":  # both ad addresses blocked
             break
         time.sleep(5)
@@ -144,7 +145,13 @@ try:
                     text = " ".join(drv.find_element("tag name", "body").text.split())[:300]
                 except Exception as e:
                     text = "ERR " + str(e)[:120]
-                diag = diag["info"] + " | " + text
+                # The same probe from a public https page, to tell a local-address exemption from a real fault.
+                try:
+                    drv.get("https://example.com/")
+                    public = drv.execute_async_script(AD_PROBE)[1]
+                except Exception as e:
+                    public = "ERR " + str(e)[:80]
+                diag = diag["info"] + " | from https://example.com: " + public + " | " + text
                 drv.get(f"http://127.0.0.1:{port}/")
         rec("pass" if probe[1] == "failed" else "fail", "known ad script is blocked", f"neutral site {probe[0]}, ad script {probe[1]} {diag or ''}")
 
