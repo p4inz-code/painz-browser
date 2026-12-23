@@ -92,90 +92,67 @@ try:
     except Exception as e:
         rec("fail", "Painz modules are in the build", str(e)[:200])
 
-    # 3. uBlock Origin is installed and blocks a known ad script. Needs the network, so it is skipped without it.
+    # 3. uBlock Origin is installed and blocks known ad requests. Needs the network, so it is skipped without it.
     ext = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonByID('uBlock0@raymondhill.net').then(a => cb(a ? {active: a.isActive, v: a.version} : null))")
     rec("pass" if ext and ext["active"] else "fail", "uBlock Origin is installed and active", json.dumps(ext))
-    drv.get(f"http://127.0.0.1:{port}/")
-    # The ad request is made by the page's own script, so it carries the page's own principal. (A script element is no
-    # good, and neither is adsbygoogle.js: a page fetch of it got an answer while uBlock Origin had 416,338 filters loaded,
-    # most likely its harmless stand-in for that file, which it serves so anti-adblock checks do not notice.) A fetch() from the
-    # driver's sandbox carries a privileged one, and extensions never see those requests, so it could never be blocked.
-    # The neutral fetch only checks that the runner has a network. uBlock Origin loads its lists for some seconds after a
-    # first install, so the probe is repeated for up to a minute.
+    # The ad requests are made by the page's own script, so they carry the page's principal (a fetch() from the driver's
+    # sandbox carries a privileged one, and extensions never see those). The page can not tell a blocked request from
+    # one uBlock Origin answered with its harmless stand-in (it does that for pagead2.googlesyndication.com, with
+    # redirect-rule=noop.js), so uBlock Origin's own logger is the judge: it is open in a second tab during the probe,
+    # and every ad request must show there with a blocking filter. The neutral fetch only checks the runner's network.
+    AD_HOSTS = ("ad.doubleclick.net", "pagead2.googlesyndication.com")
     AD_PROBE = """
-          const done = arguments[arguments.length-1];
-          const net = fetch('https://example.com/', {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
-          const ad = new Promise(res => {
-            // The page answers with a plain string: the driver's sandbox cannot read the fields of an object the page made.
-            window.addEventListener('message', e => { if (typeof e.data === 'string' && e.data.startsWith('painzAd:')) res(e.data.slice(8)); });
-            setTimeout(() => res('no answer from the page'), 20000);
-            const s = document.createElement('script');
-            s.textContent = "{ const t = u => fetch(u + Math.random(), {mode: 'no-cors', cache: 'no-store'}).then(() => 'reached', () => 'failed');" +
-              "Promise.all([t('https://ad.doubleclick.net/ddm/ad/painz-test-'), t('https://pagead2.googlesyndication.com/pagead/gen_204?painz=')])" +
-              ".then(r => postMessage('painzAd:' + (r.every(x => x === 'failed') ? 'failed' : 'reached (' + r.join(', ') + ')'), '*')); }";
-            document.head.appendChild(s);
-          });
-          Promise.all([net, ad]).then(done);
-        """
-    probe = None
-    for _ in range(12):
-        probe = drv.execute_async_script(AD_PROBE)
-        if probe[0] != "reached" or probe[1] == "failed":  # both ad addresses blocked
-            break
-        time.sleep(5)
+      const done = arguments[arguments.length-1];
+      const net = fetch('https://example.com/', {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
+      const ad = new Promise(res => {
+        // The page answers with a plain string: the driver's sandbox cannot read the fields of an object the page made.
+        window.addEventListener('message', e => { if (typeof e.data === 'string' && e.data.startsWith('painzAd:')) res(e.data.slice(8)); });
+        setTimeout(() => res('no answer from the page'), 20000);
+        const s = document.createElement('script');
+        s.textContent = "{ const t = u => fetch(u + Math.random(), {mode: 'no-cors', cache: 'no-store'}).then(() => 'reached', () => 'failed');" +
+          "Promise.all([t('https://ad.doubleclick.net/ddm/ad/painz-test-'), t('https://pagead2.googlesyndication.com/pagead/gen_204?painz=')])" +
+          ".then(r => postMessage('painzAd:' + r.join(','), '*')); }";
+        document.head.appendChild(s);
+      });
+      Promise.all([net, ad]).then(done);
+    """
+    host = chrome("const p = WebExtensionPolicy.getByID('uBlock0@raymondhill.net'); return p ? p.mozExtensionHostname : null")
+    probe = ["failed", ""]
+    verdict = {}
+    if host:
+        probe_tab = drv.current_window_handle
+        drv.switch_to.new_window("tab")
+        logger_tab = drv.current_window_handle
+        drv.get("moz-extension://%s/logger-ui.html" % host)
+        time.sleep(3)
+        drv.switch_to.window(probe_tab)
+        drv.get(f"http://127.0.0.1:{port}/")
+        # uBlock Origin loads its lists for some seconds after a first install, so the probe is repeated for up to a minute.
+        for _ in range(12):
+            probe = drv.execute_async_script(AD_PROBE)
+            drv.switch_to.window(logger_tab)
+            time.sleep(2)
+            lines = [" ".join(l.split()) for l in drv.find_element("tag name", "body").text.splitlines()]
+            drv.switch_to.window(probe_tab)
+            # A blocking filter in the logger starts with || and names the domain it blocks (an exception starts with @@).
+            # The address itself must be in the logger too, so an old row for another page can not count.
+            for h in AD_HOSTS:
+                domain = h.split(".", 1)[1]
+                if any(h in l and not l.startswith(("||", "@@")) for l in lines):
+                    hit = next((l for l in lines if l.startswith("||") and domain in l), None)
+                    if hit:
+                        verdict[h] = hit
+            if probe[0] != "reached" or len(verdict) == len(AD_HOSTS):
+                break
+            time.sleep(3)
+        drv.switch_to.window(logger_tab)
+        drv.close()
+        drv.switch_to.window(probe_tab)
     if probe[0] != "reached":
-        rec("skip", "known ad script is blocked", "no network from the runner")
+        rec("skip", "known ad requests are blocked", "no network from the runner")
     else:
-        diag = ""
-        if probe[1] != "failed":
-            # Say why: what uBlock Origin itself reports about its lists, and whether it may run in this window.
-            diag = chrome("""
-              const pol = WebExtensionPolicy.getByID('uBlock0@raymondhill.net');
-              if (!pol) return null;
-              const win = Services.wm.getMostRecentWindow('navigator:browser');
-              const {PrivateBrowsingUtils} = ChromeUtils.importESModule('resource://gre/modules/PrivateBrowsingUtils.sys.mjs');
-              return {host: pol.mozExtensionHostname, info: 'active=' + pol.active + ' window-private=' + PrivateBrowsingUtils.isWindowPrivate(win)};
-            """)
-            if diag:
-                # uBlock Origin's own page lists how many filters it has loaded. It runs in the extension process, so it
-                # is opened in the tab and read from there.
-                try:
-                    drv.get("moz-extension://%s/3p-filters.html" % diag["host"])
-                    time.sleep(5)
-                    text = " ".join(drv.find_element("tag name", "body").text.split())[:300]
-                except Exception as e:
-                    text = "ERR " + str(e)[:120]
-                # uBlock Origin's own logger: does it see the ad requests at all, and what did it decide?
-                try:
-                    probe_tab = drv.current_window_handle
-                    drv.switch_to.new_window("tab")
-                    drv.get("moz-extension://%s/logger-ui.html" % diag["host"])
-                    logger_tab = drv.current_window_handle
-                    time.sleep(3)
-                    drv.switch_to.window(probe_tab)
-                    drv.get(f"http://127.0.0.1:{port}/")
-                    drv.execute_async_script(AD_PROBE)
-                    drv.switch_to.window(logger_tab)
-                    time.sleep(3)
-                    lines = [l for l in drv.find_element("tag name", "body").text.splitlines() if "doubleclick" in l or "gen_204" in l or "googlesyndication" in l]
-                    logged = " / ".join(" ".join(l.split()) for l in lines[:4]) or "no ad request in uBlock's logger"
-                    drv.close()
-                    drv.switch_to.window(probe_tab)
-                except Exception as e:
-                    logged = "ERR " + str(e)[:120]
-                    try:
-                        drv.switch_to.window(probe_tab)
-                    except Exception:
-                        pass
-                # The same probe from a public https page, to tell a local-address exemption from a real fault.
-                try:
-                    drv.get("https://example.com/")
-                    public = drv.execute_async_script(AD_PROBE)[1]
-                except Exception as e:
-                    public = "ERR " + str(e)[:80]
-                diag = diag["info"] + " | logger: " + logged[:300] + " | from https://example.com: " + public + " | " + text[:120]
-                drv.get(f"http://127.0.0.1:{port}/")
-        rec("pass" if probe[1] == "failed" else "fail", "known ad script is blocked", f"neutral site {probe[0]}, ad script {probe[1]} {diag or ''}")
+        ok = len(verdict) == len(AD_HOSTS)
+        rec("pass" if ok else "fail", "known ad requests are blocked", f"page saw {probe[1]}; uBlock Origin's logger: {json.dumps(verdict)}")
 
     # 4. Burn erases what was chosen, and leaves passwords, bookmarks and settings.
     drv.get(f"http://127.0.0.1:{port}/")
@@ -324,7 +301,8 @@ try:
                 log = pathlib.Path(paths["dir"], "tor.log")
                 why.append("log: " + (" / ".join(log.read_text(errors="replace").splitlines()[-4:]) if log.exists() else "none"))
                 for args in (["--version"], ["--verify-config", "-f", str(pathlib.Path(paths["dir"], "torrc"))]):
-                    out = subprocess.run([paths["exe"], *args], capture_output=True, text=True, timeout=60)
+                    out = subprocess.run([paths["exe"], *args], capture_output=True, text=True, timeout=60,
+                                         env={**__import__("os").environ, "LD_LIBRARY_PATH": str(pathlib.Path(paths["exe"]).parent)})
                     why.append(f"{args[0]} exit {out.returncode}: " + " / ".join((out.stdout + out.stderr).strip().splitlines()[-3:]))
             except Exception as e:
                 why.append("ERR " + str(e)[:120])

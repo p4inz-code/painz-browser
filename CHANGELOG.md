@@ -84,6 +84,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 
 ### Fixed
 - The Tor window never finished opening. Its start-up wait called a timer that system modules do not have, so it stopped with an error. It now uses Firefox's own timer module.
+- On Linux the tor program could not start: it could not find its own libevent and OpenSSL, which sit next to it. Painz now points the loader at tor's folder for that one launch.
 - Primary and danger buttons turned dark on hover. A generic hover rule was more specific than their own, so the fill went dark under dark text. They now keep their colour.
 - Keyboard focus was invisible on cut-corner controls. The corner cut hid the focus ring. The ring is now drawn inside the shape.
 - Reduce motion did not stop every animation. Animations on `::before` and `::after` kept running. They stop now.

@@ -140,7 +140,21 @@ export const PainzTor = {
     await IOUtils.remove(this.controlPortFile(), { ignoreAbsent: true });
     const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
     proc.init(exe);
-    proc.runwAsync(["-f", torrc], 2);
+    // The Linux tor bundle keeps its libevent and OpenSSL next to the program, and the program does not look there by
+    // itself. The loader is pointed at that folder for this one launch and put back straight after, so nothing else
+    // Painz starts later sees it. nsIProcess starts the program inside runwAsync, so the setting is in place in time.
+    const linux = Services.appinfo.OS === "Linux";
+    const oldLibPath = linux && Services.env.exists("LD_LIBRARY_PATH") ? Services.env.get("LD_LIBRARY_PATH") : "";
+    if (linux) {
+      Services.env.set("LD_LIBRARY_PATH", exe.parent.path + (oldLibPath ? ":" + oldLibPath : ""));
+    }
+    try {
+      proc.runwAsync(["-f", torrc], 2);
+    } finally {
+      if (linux) {
+        Services.env.set("LD_LIBRARY_PATH", oldLibPath);
+      }
+    }
     this.proc = proc;
 
     // A system module has no setTimeout of its own.

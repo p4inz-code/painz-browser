@@ -8,7 +8,7 @@ Last updated 2026-12-05.
 |---|---|---|---|
 | No telemetry, no Mozilla background requests | `smoke.yml` with a ten minute idle run, then `scripts/check-capture.py` against `config/allowed-hosts.txt` | Yes | A 90 second run showed no Mozilla hosts except one resolver log name. The ten minute run has not been done. |
 | uBlock Origin is installed | `smoke.yml` lists the profile's add-ons | Yes | Yes, seen installed and active in a run on 2026-12-04. |
-| Trackers are blocked | `browser-tests.yml`: a known ad script must fail to load while a neutral site loads | Yes | Not run |
+| Trackers are blocked | `browser-tests.yml`: two known ad requests made by a page must show in uBlock Origin's own logger with a blocking filter, while a neutral site loads | Yes | Not run |
 | Resists fingerprinting | EFF Cover Your Tracks and BrowserLeaks results per level, driven from CI | No | No |
 | Tor window routes through Tor, and fails closed | `browser-tests.yml`: opens a Tor window, asks check.torproject.org, then stops tor and checks the container cannot connect directly. DNS and WebRTC leak pages are not tested yet | Partly | Not run |
 | Burn erases tabs, history, cookies and cache | `browser-tests.yml`: sets a cookie, runs Burn, counts what is left (tabs are not counted yet) | Partly | Not run |
