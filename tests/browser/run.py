@@ -44,6 +44,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 opts = Options()
 opts.binary_location = next((str(app / n) for n in ("painz", "firefox", "painz.exe", "firefox.exe") if (app / n).exists()), str(app / "firefox"))
 opts.add_argument("--no-remote")
+opts.set_preference("devtools.jsonview.enabled", False)  # the test reads check.torproject.org's raw JSON, not the viewer
 opts.set_preference("extensions.installDistroAddons", True)  # drivers turn this off, and Painz bundles uBlock Origin as a distribution add-on
 for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
     opts.set_preference(k, v)
@@ -325,7 +326,37 @@ try:
               PainzTorControl.circuitFor('torproject.org').then(cb, e => cb({ok: false, message: String(e)}));
             """)
             hops = (circ or {}).get("hops") or []
-            rec("pass" if circ and circ.get("ok") and len(hops) == 3 else "fail", "the circuit panel reads the site's own three-relay circuit from tor", json.dumps(circ)[:200])
+            seen = ""
+            if not (circ and circ.get("ok") and len(hops) == 3):
+                # Ask tor directly which circuits it has: state, purpose and SOCKS user name only, no relay names.
+                try:
+                    import re, socket
+                    tdir = pathlib.Path(chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.dataDir()"))
+                    cport = int(re.search(r":(\d+)", (tdir / "control-port").read_text()).group(1)) if (tdir / "control-port").exists() else None
+                    cfiles = [f.name for f in tdir.iterdir()]
+                    if cport is None:
+                        seen = "no control port file; files: " + ",".join(cfiles)[:200]
+                    else:
+                        with socket.create_connection(("127.0.0.1", cport), timeout=10) as sk:
+                            sk.sendall(b"AUTHENTICATE " + (tdir / "control-cookie").read_bytes().hex().encode() + b"\r\nGETINFO circuit-status\r\nQUIT\r\n")
+                            buf = b""
+                            while True:
+                                chunk = sk.recv(65536)
+                                if not chunk:
+                                    break
+                                buf += chunk
+                        rows = []
+                        for line in buf.decode(errors="replace").splitlines():
+                            m = re.match(r"^(?:250[+-]circuit-status=)?(\d+) ([A-Z]+) \$", line)
+                            if m:
+                                u = re.search(r'SOCKS_USERNAME="([^"]*)"', line)
+                                pur = re.search(r"PURPOSE=(\S+)", line)
+                                rows.append(f"{m.group(2)} {pur.group(1) if pur else '-'} user={u.group(1) if u else '-'}")
+                        head = [l for l in buf.decode(errors="replace").splitlines() if l.startswith(("250 ", "5", "250+"))][:3]
+                        seen = "tor says: " + " / ".join(rows[:12]) + " | replies: " + " / ".join(head)
+                except Exception as e:
+                    seen = "ERR " + str(e)[:150]
+            rec("pass" if circ and circ.get("ok") and len(hops) == 3 else "fail", "the circuit panel reads the site's own three-relay circuit from tor", (json.dumps(circ) + " " + seen)[:700])
             # Names are resolved by Tor, not by this machine: an onion address only opens that way.
             try:
                 drv.get("https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/")
