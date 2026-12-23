@@ -6,7 +6,8 @@ import { validName, listFrom, COLORS } from "../ui/painz/PainzWorkspaces.sys.mjs
 import { ONION_ENGINES, isOnionUrl } from "../ui/painz/PainzSearch.sys.mjs";
 import { onionTarget, pageKey } from "../ui/painz/PainzOnion.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
-import { readTorLog, makeTorrc } from "../ui/painz/PainzTor.sys.mjs";
+import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
+import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
 let n = 0;
@@ -122,4 +123,47 @@ t("other schemes and user info are ignored", () => {
   assert.equal(onionTarget("http://u:p@" + "a".repeat(56) + ".onion/", "https://example.com/"), null);
 });
 t("the page key drops the fragment", () => assert.equal(pageKey("https://example.com/a#b"), "https://example.com/a"));
+
+const FP = c => c.repeat(40);
+const STATUS = [
+  `5 BUILT $${FP("A")}~guardone,$${FP("B")}~middle,$${FP("C")}~exitone BUILD_FLAGS=NEED_CAPACITY PURPOSE=GENERAL SOCKS_USERNAME="example.org" SOCKS_PASSWORD="1:0" TIME_CREATED=2026-12-23T10:00:00`,
+  `6 EXTENDED $${FP("D")}~x PURPOSE=GENERAL SOCKS_USERNAME="example.org"`,
+  `7 BUILT $${FP("A")}~guardone,$${FP("E")}~m2,$${FP("F")}~exittwo PURPOSE=GENERAL SOCKS_USERNAME="other.net"`,
+  `8 BUILT $${FP("A")}~guardone,$${FP("1")}~m3,$${FP("2")}~exit3 PURPOSE=GENERAL SOCKS_USERNAME="example.org"`,
+  "250 OK",
+].join("\n");
+t("tor circuits: parsed with path, purpose and site", () => {
+  const c = parseCircuitStatus(STATUS);
+  assert.equal(c[0].path.length, 3);
+  assert.deepEqual(c[0].path[2], { fp: FP("C"), nick: "exitone" });
+  assert.equal(c[0].username, "example.org");
+});
+t("tor circuits: a site gets its newest built circuit, never another site's", () => {
+  const c = circuitFor(parseCircuitStatus(STATUS), "example.org");
+  assert.equal(c.id, "8");
+  assert.equal(circuitFor(parseCircuitStatus(STATUS), "nobody.example"), null);
+});
+t("tor control: relay address, country and port are read", () => {
+  assert.equal(relayAddress("r nick AAAA BBBB 2026-12-23 10:00:00 203.0.113.9 9001 0\ns Fast Guard"), "203.0.113.9");
+  assert.equal(countryCode("250-ip-to-country/203.0.113.9=de"), "de");
+  assert.equal(countryCode("250-ip-to-country/203.0.113.9=??"), "");
+  assert.equal(controlPortFrom("PORT=127.0.0.1:41254\n"), 41254);
+  assert.equal(controlPortFrom("PORT=10.0.0.1:41254"), null);
+});
+t("tor control: replies are split whole, a partial one waits", () => {
+  const r = splitReplies("250 OK\r\n250+circuit-status=\r\n5 BUILT x\r\n.\r\n250 OK\r\n250-ip-to");
+  assert.equal(r.replies.length, 2);
+  assert.deepEqual(r.replies[1].lines, ["250+circuit-status=", "5 BUILT x", "250 OK"]);
+  assert.equal(r.rest, "250-ip-to");
+});
+t("tor isolation: each site and each new circuit get different SOCKS credentials", () => {
+  const a = socksAuth("a.org", "id1", 0), b = socksAuth("b.org", "id1", 0), a2 = socksAuth("a.org", "id1", 1), a3 = socksAuth("a.org", "id2", 0);
+  assert.notDeepEqual(a, b); assert.notDeepEqual(a, a2); assert.notDeepEqual(a, a3);
+  assert.equal(socksAuth("", "id1", 0).user, "painz-other");
+});
+t("torrc: the control port is local, needs the cookie, and is off without its files", () => {
+  const on = makeTorrc({ dataDir: "/d", logFile: "/d/l", controlPortFile: "/d/cp", cookieFile: "/d/ck" });
+  assert.ok(on.includes("ControlPort auto") && on.includes("CookieAuthentication 1") && on.includes("CookieAuthFile /d/ck") && on.includes("ControlPortWriteToFile /d/cp"));
+  assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("ControlPort 0"));
+});
 console.log(`${n} tests passed`);

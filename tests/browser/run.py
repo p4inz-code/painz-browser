@@ -223,6 +223,14 @@ try:
                 rec("pass" if data.get("IsTor") is True else "fail", "Tor window routes through Tor", f"IsTor={data.get('IsTor')}")
             except Exception:
                 rec("fail", "Tor window routes through Tor", body[:120])
+            # The circuit panel reads this site's own circuit from tor (per-site isolation and the control port, 3.9).
+            circ = chrome_async("""
+              const cb = arguments[arguments.length-1];
+              const {PainzTorControl} = ChromeUtils.importESModule('resource:///modules/painz/PainzTorControl.sys.mjs');
+              PainzTorControl.circuitFor('torproject.org').then(cb, e => cb({ok: false, message: String(e)}));
+            """)
+            hops = (circ or {}).get("hops") or []
+            rec("pass" if circ and circ.get("ok") and len(hops) == 3 else "fail", "the circuit panel reads the site's own three-relay circuit from tor", json.dumps(circ)[:200])
             # Names are resolved by Tor, not by this machine: an onion address only opens that way.
             try:
                 drv.get("https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/")

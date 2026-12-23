@@ -21,6 +21,7 @@ EXTRA_JS_MODULES.painz += [
     "PainzTheme.sys.mjs",
     "PainzThemes.sys.mjs",
     "PainzTor.sys.mjs",
+    "PainzTorControl.sys.mjs",
     "PainzWorkspaces.sys.mjs",
 ]
 

@@ -173,6 +173,36 @@ export class PainzStartup {
         PainzTor.openWindow(event.target.ownerGlobal);
       },
     });
+    // The circuit panel (milestone 3.9): which relays this site's Tor circuit uses, and a new circuit for it.
+    CustomizableUI.createWidget({
+      id: "painz-tor-circuit-button",
+      type: "button",
+      defaultArea: CustomizableUI.AREA_NAVBAR,
+      label: "Tor circuit",
+      tooltiptext: "Tor circuit for this site",
+      localized: false,
+      onCommand(event) {
+        const win = event.target.ownerGlobal;
+        const doc = win.document;
+        let panel = doc.getElementById("painz-tor-circuit-panel");
+        if (!panel) {
+          panel = doc.createXULElement("panel");
+          panel.id = "painz-tor-circuit-panel";
+          panel.setAttribute("type", "arrow");
+          panel.setAttribute("role", "dialog");
+          panel.setAttribute("aria-label", "Tor circuit for this site");
+          doc.getElementById("mainPopupSet").appendChild(panel);
+        }
+        panel.replaceChildren();
+        const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
+        frame.setAttribute("src", "chrome://browser/content/painz/circuit.html");
+        frame.style.width = "340px";
+        frame.style.height = "420px";
+        frame.style.border = "0";
+        panel.appendChild(frame);
+        panel.openPopup(event.target, "bottomright topright");
+      },
+    });
     CustomizableUI.createWidget({
       id: "painz-tor-newid-button",
       type: "button",

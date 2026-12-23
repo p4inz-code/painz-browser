@@ -25,11 +25,15 @@ export function readTorLog(text) {
   return { ready: READY_LINE.test(text), socksPort: port ? Number(port) : null };
 }
 
-export function makeTorrc({ dataDir, logFile, geoip, geoip6 }) {
+export function makeTorrc({ dataDir, logFile, geoip, geoip6, controlPortFile, cookieFile }) {
+  // The control port is only for the circuit panel: it listens on 127.0.0.1 and needs the cookie in the profile.
+  const control = controlPortFile && cookieFile
+    ? ["ControlPort auto", "CookieAuthentication 1", `CookieAuthFile ${cookieFile}`, `ControlPortWriteToFile ${controlPortFile}`]
+    : ["ControlPort 0"];
   return [
     `DataDirectory ${dataDir}`,
     "SocksPort auto",
-    "ControlPort 0",
+    ...control,
     "ClientOnly 1",
     "AvoidDiskWrites 1",
     `Log notice file ${logFile}`,
@@ -38,14 +42,61 @@ export function makeTorrc({ dataDir, logFile, geoip, geoip6 }) {
   ].filter(Boolean).join("\n") + "\n";
 }
 
+// The SOCKS user name and password for a site. tor builds a separate circuit for every different pair, so each site gets
+// its own circuit, a new identity gets new ones for all, and "New circuit for this site" gets a new one for one site.
+export function socksAuth(site, identity, siteRound) {
+  return { user: site || "painz-other", pass: `${identity || "0"}:${siteRound || 0}` };
+}
+
 export const PainzTor = {
   proc: null,
+  identity: String(Math.floor(Math.random() * 1e12)),
+  siteRounds: new Map(),
   socksPort: null,
   filter: null,
   containerId: null,
 
   get running() {
     return !!this.proc && !!this.socksPort;
+  },
+
+  dataDir() {
+    return PathUtils.join(Services.dirsvc.get("ProfD", Ci.nsIFile).path, "painz-tor");
+  },
+  controlPortFile() {
+    return PathUtils.join(this.dataDir(), "control-port");
+  },
+  cookieFile() {
+    return PathUtils.join(this.dataDir(), "control-cookie");
+  },
+
+  // The site a request belongs to: the page's own site for a page load, else the site of the tab's top page.
+  siteFor(channel) {
+    const base = uri => {
+      try {
+        return Services.eTLD.getBaseDomain(uri);
+      } catch (e) {
+        return uri?.host || "";
+      }
+    };
+    try {
+      const li = channel.loadInfo;
+      if (li.externalContentPolicyType === Ci.nsIContentPolicy.TYPE_DOCUMENT) {
+        return base(channel.URI);
+      }
+      const top = li.browsingContext?.top?.currentWindowGlobal?.documentPrincipal;
+      if (top?.baseDomain) {
+        return top.baseDomain;
+      }
+      return li.loadingPrincipal?.baseDomain || "";
+    } catch (e) {
+      return "";
+    }
+  },
+
+  // A fresh circuit for one site: its next request uses a new SOCKS password, so tor builds a new circuit for it.
+  newCircuitForSite(site) {
+    this.siteRounds.set(site, (this.siteRounds.get(site) || 0) + 1);
   },
 
   torPath() {
@@ -65,8 +116,7 @@ export const PainzTor = {
     if (!exe.exists()) {
       return { ok: false, error: "PZ-TOR-01", message: "The tor program is not part of this build." };
     }
-    const profile = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
-    const dataDir = PathUtils.join(profile, "painz-tor");
+    const dataDir = this.dataDir();
     const logFile = PathUtils.join(dataDir, "tor.log");
     await IOUtils.makeDirectory(dataDir, { ignoreExisting: true });
     await IOUtils.remove(logFile, { ignoreAbsent: true });
@@ -79,7 +129,10 @@ export const PainzTor = {
       logFile,
       geoip: (await IOUtils.exists(geoip)) ? geoip : "",
       geoip6: (await IOUtils.exists(geoip6)) ? geoip6 : "",
+      controlPortFile: this.controlPortFile(),
+      cookieFile: this.cookieFile(),
     }));
+    await IOUtils.remove(this.controlPortFile(), { ignoreAbsent: true });
     const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
     proc.init(exe);
     proc.runwAsync(["-f", torrc], 2);
@@ -146,8 +199,10 @@ export const PainzTor = {
           return;
         }
         const port = self.socksPort || 1;
-        const info = pps.newProxyInfo(
-          "socks", "127.0.0.1", port, "", "painz-tor",
+        const site = self.siteFor(channel);
+        const { user, pass } = socksAuth(site, self.identity, self.siteRounds.get(site));
+        const info = pps.newProxyInfoWithAuth(
+          "socks", "127.0.0.1", port, user, pass, "", `painz-tor|${user}|${pass}`,
           Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST, 0xffffffff, null
         );
         callback.onProxyFilterResult(info);
@@ -169,6 +224,8 @@ export const PainzTor = {
       }
     }
     await new Promise(resolve => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: id }, { onDataDeleted: resolve }));
+    this.identity = String(Math.floor(Math.random() * 1e12));
+    this.siteRounds.clear();
     this.stop();
     return this.openWindow(parentWindow);
   },
