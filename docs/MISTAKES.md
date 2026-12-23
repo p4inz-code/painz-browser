@@ -75,3 +75,9 @@ What happened: the weekly check of 2026-12-21 failed because Mozilla shipped ESR
 Why: nothing is wrong with the check. This entry is here so the next update follows the same steps: change `upstream/VERSION` and `upstream/SHA256` from Mozilla's `SHA256SUMS`, change the "Applies to" line in each patch, and let the CI build prove the patches apply before calling it done.
 
 Check: `weekly-check.yml` already fails when the pin is behind.
+
+## The ad check could never pass, and two other checks judged the wrong thing (2026-12-23)
+
+What happened: the browser test for uBlock Origin made its ad request with `fetch()` from the driver's script sandbox. That request carries a privileged principal, and extensions never see those, so the check failed on every run since it was written. The caption-button check expected maximise to show on a maximised window, and expected the button box on a display that gives the window no custom title bar. The Tor check hit the driver's own 120 second HTTP limit, not the script limit that had been raised.
+
+Check now: the ad request is a script element the page adds itself. The caption check reads `sizemode` and `customtitlebar` from the window and judges against them, and skips with the reason when there is no custom title bar. The Tor window is started and its result is read every five seconds. The Burn check names the cookie hosts before and after, so a surviving cookie explains itself.

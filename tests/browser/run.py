@@ -92,13 +92,22 @@ try:
     ext = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonByID('uBlock0@raymondhill.net').then(a => cb(a ? {active: a.isActive, v: a.version} : null))")
     rec("pass" if ext and ext["active"] else "fail", "uBlock Origin is installed and active", json.dumps(ext))
     drv.get(f"http://127.0.0.1:{port}/")
-    # uBlock Origin loads its filter lists for some seconds after a first install, so the probe is repeated for up to a minute.
+    # The ad request is made by a script element the page adds, so it carries the page's own principal. A fetch() from the
+    # driver's sandbox carries a privileged one, and extensions never see those requests, so it could never be blocked.
+    # The neutral fetch only checks that the runner has a network. uBlock Origin loads its lists for some seconds after a
+    # first install, so the probe is repeated for up to a minute.
     probe = None
     for _ in range(12):
         probe = drv.execute_async_script("""
           const done = arguments[arguments.length-1];
-          const t = u => fetch(u, {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
-          Promise.all([t('https://example.com/'), t('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')]).then(done);
+          const net = fetch('https://example.com/', {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
+          const ad = new Promise(res => {
+            const s = document.createElement('script');
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?r=' + Math.random();
+            s.onload = () => res('reached'); s.onerror = () => res('failed');
+            document.head.appendChild(s);
+          });
+          Promise.all([net, ad]).then(done);
         """)
         if probe[0] != "reached" or probe[1] == "failed":
             break
@@ -110,20 +119,23 @@ try:
 
     # 4. Burn erases what was chosen, and leaves passwords, bookmarks and settings.
     drv.get(f"http://127.0.0.1:{port}/")
-    before = chrome("return Services.cookies.cookies.length")
+    hosts = "return Services.cookies.cookies.map(c => c.host + ' ' + c.name)"
+    before_hosts = chrome(hosts)
+    before = len(before_hosts or [])
     r = chrome_async("""
       const cb = arguments[arguments.length-1];
       const {PainzBurn} = ChromeUtils.importESModule('resource:///modules/painz/PainzBurn.sys.mjs');
       PainzBurn.run(['history','cookies','cache','forms']).then(cb);
     """)
-    after = chrome("return Services.cookies.cookies.length")
+    after_hosts = chrome(hosts)
+    after = len(after_hosts or [])
     hist = chrome_async("""
       const cb = arguments[arguments.length-1];
       const {PlacesUtils} = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
       PlacesUtils.promiseDBConnection().then(db => db.execute('SELECT count(*) AS n FROM moz_historyvisits')).then(rows => cb(rows[0].getResultByName('n')));
     """)
     rec("pass" if (r and not r.get("failed")) else "fail", "Burn reports it cleared what was asked", json.dumps(r))
-    rec("pass" if after == 0 and before > 0 else "fail", "Burn removed the cookies", f"before {before}, after {after}")
+    rec("pass" if after == 0 and before > 0 else "fail", "Burn removed the cookies", f"before {before} {before_hosts}, after {after} {after_hosts}")
     rec("pass" if hist == 0 else "fail", "Burn removed the history", f"visits left: {hist}")
 
     # 5. The new tab page is the local Painz page.
@@ -184,10 +196,17 @@ try:
       }
       return out;
     """)
-    caps_ok = caps and all(v and v["shown"] and v["glyph"] in ("none", "normal") and v["mask"] and "svg" in v["mask"] for v in caps.values())
-    rec("pass" if caps_ok else "fail", "minimise, maximise and close show with Painz icons, no system glyph", json.dumps(caps)[:220])
+    state = win_js("const r = win.document.documentElement; return {sizemode: r.getAttribute('sizemode'), customtitlebar: r.hasAttribute('customtitlebar')}")
+    maxed = (state or {}).get("sizemode") in ("maximized", "fullscreen")
+    want_shown = {"titlebar-min": True, "titlebar-max": not maxed, "titlebar-close": True}
+    caps_ok = caps and all(v and v["shown"] == want_shown[k] and v["glyph"] in ("none", "normal") and v["mask"] and "svg" in v["mask"] for k, v in caps.items())
+    rec("pass" if caps_ok else "fail", "caption buttons use Painz icons, no system glyph, and maximise hides while maximised", json.dumps({"state": state, **(caps or {})})[:260])
     restore = win_js("const r = win.document.querySelector('.titlebar-restore'); return {sizemode: win.document.documentElement.getAttribute('sizemode'), shown: !!r && win.getComputedStyle(r).display !== 'none', boxes: [...win.document.querySelectorAll('.titlebar-buttonbox-container')].filter(b => win.getComputedStyle(b).display !== 'none').length}")
-    rec("pass" if restore and restore.get("boxes") == 1 and (restore.get("sizemode") == "maximized") == restore.get("shown") else "fail", "one set of caption buttons, and restore shows only when the window is maximised", json.dumps(restore))
+    if not (state or {}).get("customtitlebar"):
+        rec("skip", "one set of caption buttons, and restore shows only when the window is maximised",
+            "this display gives the window no custom title bar, so Firefox draws no caption buttons here " + json.dumps(restore))
+    else:
+        rec("pass" if restore and restore.get("boxes") == 1 and (restore.get("sizemode") in ("maximized", "fullscreen")) == restore.get("shown") else "fail", "one set of caption buttons, and restore shows only when the window is maximised", json.dumps(restore))
     pops = win_js("""
       const root = win.getComputedStyle(win.document.documentElement).getPropertyValue('--painz-surface').trim();
       const m = win.document.getElementById('contentAreaContextMenu');
@@ -217,12 +236,22 @@ try:
         rec("skip", "Tor window routes through Tor", "no network from the runner")
     else:
         first = drv.current_window_handle
-        drv.set_script_timeout(240)  # tor can take up to two minutes to finish starting
-        res = chrome_async("""
-          const cb = arguments[arguments.length-1];
+        # Tor can take a few minutes to start, longer than the driver's own 120 s HTTP limit, so the call is started
+        # and its result is read every five seconds for up to four minutes.
+        chrome("""
           const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
-          PainzTor.openWindow(Services.wm.getMostRecentWindow('navigator:browser')).then(cb);
+          const w = Services.wm.getMostRecentWindow('navigator:browser');
+          w.__painzTorOpen = null;
+          PainzTor.openWindow(w).then(
+            r => { w.__painzTorOpen = r || {ok: false}; },
+            e => { w.__painzTorOpen = {ok: false, message: String(e)}; });
         """)
+        res = None
+        for _ in range(48):
+            res = chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) { if (w.__painzTorOpen) return w.__painzTorOpen; } return null")
+            if res is not None:
+                break
+            time.sleep(5)
         if not res or not res.get("ok"):
             rec("fail", "Tor window opens", json.dumps(res))
         else:
