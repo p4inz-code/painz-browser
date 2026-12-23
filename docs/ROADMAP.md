@@ -8,34 +8,33 @@ One milestone is roughly one working week of one full-time developer, including 
 
 Last updated 2026-12-05. Status: **Sprints 1 to 4 in parallel, by the owner's go on 2026-12-04.** The first Linux build compiled. Most later milestones have first-version code and none has run in a build yet. See the status table below. Design phase is finished and lives in [`design/`](../design/).
 
-## Status by milestone (2026-12-08)
+## Status by milestone (2026-12-23)
 
-"Proven" means it ran in a real build and the result was read. "Written" means the code exists and has passed the checks that do not need a build. The browser-test results below come from the Sprint 2 Linux build (run 47971957778, 14 passed and 9 failed on the first full run). The failures were fixed in code and need one more build to confirm.
+"Proven" means it ran in a real build and the result was read. "Written" means the code exists and has passed the checks that do not need a build (unit tests, the rules check, the design audit, the module, Services and pref name checks against the Firefox source). The public beta target is 2026-12-31 (decision 53): features first, then a week of testing with the owner's testers.
 
 | Milestone | State |
 |---|---|
-| 1.1 Linux build | Proven. Two Linux builds compiled. |
-| 1.3 Branding and app name | Proven: the app name is Painz and the Windows program is `painz.exe`. The brand-file scan is written, not yet run. |
-| 1.4, 1.5 Privacy layer | A 90 second capture showed no Mozilla hosts. A 600 second capture on the Sprint 2 build is running. |
-| 1.6 uBlock Origin | Installed and active in an earlier run. The test profile did not install it (distribution add-ons are off under the test driver), now fixed. Blocking is not yet proven. |
-| 1.7 Start page | Proven: the new tab is the local Painz page and it loads. The search box used a removed object and is fixed, not yet rebuilt. |
-| 1.8 Search engines | Written (policy list, hidden onion group, typing suggestions off). Not yet proven. |
-| 1.9 Windows build | Proven on the early work. A rebuild with everything is needed. |
-| 2.1, 2.2 Square corners, icons | Square corners and the Fracture palette seen in a real window. Icons not yet looked at in a build. |
-| 2.3, 2.4 Toolbar and tabs | Proven in part: the theme engine reaches the window and the toolbar wears the palette. Tab options not yet checked. |
-| 2.5 Workspaces | Proven in part: a workspace can be added, listed and removed. The toolbar button did not appear (see below). |
-| 2.6 to 2.8 Widgets, settings, themes | Proven in part: the settings page loads and choosing the Bone palette changes the toolbar. The built-in theme check is rewritten, not yet run. |
-| 2.9 Status bar, palette | Proven in part: the status bar shows the level and the network. The palette window is untested in a build. |
-| 3.1 Fingerprint levels | Engine and unit tests. The panel's button did not appear. |
-| 3.2 Burn | Proven in part: Burn cleared cookies and history on a real browser. Closing tabs is written, not yet run. |
-| 3.7 to 3.9 Tor | Written. Tests written, not run. |
-| 4.3 Windows setup | The setup command line runs on a real build and Doctor returned its result. The report file bug is fixed. Not yet run on Windows after the fix. |
-| 4.4 Linux AppImage | Proven: the AppImage built. Not yet started and checked. |
-| 4.5 First run | The page did not open (same cause as the toolbar buttons), fixed in code. |
+| 1.1 Linux build | Proven on Firefox ESR 153.9.0 (run 51337486524, 104 MB archive). The pin moved from 153.8.0, which Mozilla replaced with 153.9.0. |
+| 1.3 Branding and app name | Proven: the app name is Painz and the Windows program is `painz.exe`. |
+| 1.4, 1.5 Privacy layer | A 90 second capture showed no Mozilla hosts. A 600 second capture on the 153.9 build is running. |
+| 1.6 uBlock Origin | Bundled. Filter lists keep updating (decision 51). Blocking is in the browser tests. |
+| 1.7, 1.8 Start page and search | The new tab is the local Painz page (proven). Search was fixed for the removed `Services.search` and is in the browser tests on the 153.9 build. |
+| 1.9 Windows build | Proven on early work. Rebuild with everything is next. |
+| 2.1 to 2.4 Look, toolbar, tabs, window frame | The theme engine and palette are proven in a window. Painz now draws the caption buttons, menus and hover hints as well (decision 52). Written, browser tests added. |
+| 2.5 to 2.9 Workspaces, settings, themes, status bar, palette | Proven in part on the Sprint 2 build. The rest is in the browser tests. |
+| 3.1, 3.2 Protection levels, Burn | Burn cleared cookies and history on a real browser. The rest is in the browser tests. |
+| 3.3 Downloads, find, bookmarks, history | These Firefox panels take the palette from the theme engine and have square corners. Not checked one by one. |
+| 3.4 Passwords and import | The first-run import now really imports bookmarks, history and logins (never cookies). Written. |
+| 3.5 Error pages | Follow the theme's light or dark mode with square corners. Palette accents are after the beta. |
+| 3.6 Split view and connection profiles | Not built. After the beta. |
+| 3.7 to 3.9 Tor | Tor 16.0.4 bundled. Each site now gets its own circuit, with a circuit panel, New circuit for this site, New identity and the Onion-Location button. Written, reviewed, browser tests added. |
+| 4.1 Malicious-site protection | Off, and the beta says so (decision 42). |
+| 4.3 Windows setup | The setup command runs on a real build. The install test now reads the setup's own result. Not yet run on Windows. |
+| 4.4 Linux AppImage | Built before. A new one from the 153.9 build is running. |
+| 4.5 First run | Fixed in code, in the browser tests. |
 | 4.7 Release draft | Written, waiting on evidence. |
 | 4.8 Privacy audit | 600 second capture running. |
-| 4.9 Accessibility audit | Automated audit passes on puppeteer 26 with Node 22 (dark and light). The screen reader pass is the owner's. |
-| 3.3 to 3.6, 4.6, 4.10 | Not separately checked. The public beta gate is not reached. |
+| 4.9 Accessibility audit | Automated audit passes (dark and light). The screen reader pass is the owner's, at the end. |
 
 ### What the first real test run found
 
