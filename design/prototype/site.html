@@ -87,7 +87,7 @@ footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);f
   <p class="kicker">What is in it</p><h2 class="s">Each part, and how far it has got.</h2>
   <p class="lead">"In a real build" means it ran in a compiled Painz and the result was read. "In the tests" means the code is written and the browser tests check it on the next build.</p>
   <ul class="idx">
-    <li><b>Quiet by default</b><span>Telemetry, studies, sponsored tiles and Mozilla's background services are switched off and locked.</span><em class="ok">90 s capture passed</em></li>
+    <li><b>Quiet by default</b><span>Telemetry, studies, sponsored tiles and Mozilla's background services are switched off and locked.</span><em class="ok">10 minute capture passed</em></li>
     <li><b>uBlock Origin</b><span>Bundled and on. It keeps its own filter lists current, and the hosts it uses are listed below.</span><em class="ok">In a real build</em></li>
     <li><b>Your look, all of it</b><span>Eight palettes, any single colour, the corner cut, text size, density, font and the shape of the tabs. The window changes as you set it.</span><em class="ok">In a real build</em></li>
     <li><b>A window Painz draws</b><span>The minimise, maximise and close buttons, the menus and the hover hints use Painz's own drawing and colours on Windows and Linux.</span><em class="wip">In the tests</em></li>
@@ -103,10 +103,10 @@ footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);f
 </div></section>
 
 <section class="screen" id="measured"><div class="w">
-  <div class="two"><div><p class="kicker">Measured, not promised</p><h2 class="s">What an idle copy contacts.</h2><p class="lead">We start a fresh copy, leave it alone and write down every host it names. The first run found Mozilla's services calling out, so we switched them off and ran it again. This is the second run.</p><p class="small">Linux build, new profile, 90 seconds idle, 4 December 2026. It is a short capture. The ten minute capture the project requires before it says "no telemetry" runs on every beta candidate, and its result will be published here.</p></div>
-  <div class="log edge" role="figure" aria-label="Hosts named in the idle capture"><p class="h">host, times named</p><table><tbody>
-    <tr><td>cdn.jsdelivr.net</td><td>10</td></tr><tr><td>ublockorigin.pages.dev</td><td>5</td></tr><tr><td>ublockorigin.github.io</td><td>2</td></tr><tr><td>publicsuffix.org</td><td>2</td></tr><tr><td>pgl.yoyo.org</td><td>2</td></tr><tr><td>malware-filter.gitlab.io</td><td>2</td></tr>
-    <tr class="z"><td>Mozilla services</td><td>none</td></tr></tbody></table><p class="small" style="margin-top:14px">Every host above except the last row is uBlock Origin updating its own filter lists. One Mozilla DNS-over-HTTPS name appeared in a log line with that feature switched off, and is listed separately in the project's allow list.</p></div></div>
+  <div class="two"><div><p class="kicker">Measured, not promised</p><h2 class="s">Ten minutes idle. No call to Mozilla.</h2><p class="lead">We start a fresh copy, leave it alone for ten minutes and write down every host it names. The first test, weeks ago, found Mozilla's services calling out, so we switched them off. This is the run on the current build.</p><p class="small">Painz 153.9.0 on Linux, new profile, 600 seconds idle, 23 December 2026 (CI run 51342028007). Every beta candidate gets the same run, and the release notes carry its result.</p></div>
+  <div class="log edge" role="figure" aria-label="Hosts named in the ten minute idle capture"><p class="h">host, times named</p><table><tbody>
+    <tr><td>ublockorigin.pages.dev</td><td>9</td></tr><tr><td>ublockorigin.github.io</td><td>4</td></tr><tr><td>cdn.jsdelivr.net</td><td>4</td></tr><tr><td>publicsuffix.org</td><td>2</td></tr><tr><td>pgl.yoyo.org</td><td>2</td></tr><tr><td>curbengh.github.io</td><td>2</td></tr>
+    <tr class="z"><td>Mozilla services</td><td>none</td></tr></tbody></table><p class="small" style="margin-top:14px">Every host above is uBlock Origin updating its own filter lists. Two more names appear as text in the log and are not connections: a reporting address that those hosts name in their replies, which Painz never sends to, and a Mozilla DNS-over-HTTPS name that Firefox writes down while that feature is switched off.</p></div></div>
 </div></section>
 
 <section class="screen" id="screens"><div class="w">
@@ -117,7 +117,7 @@ footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);f
 </div></section>
 
 <section class="screen" id="status"><div class="w">
-  <div class="cols"><div><h2 class="s">Where it stands.</h2><ol class="steps"><li><b>22 December</b>Painz builds on Firefox ESR 153.9.0, Mozilla's newest ESR with its security fixes. The Linux build passed.</li><li><b>Now</b>Browser tests, the ten minute privacy capture and the AppImage run on that build. The Windows build and its install and uninstall test follow.</li><li><b>24 to 30 December</b>A week of testing and fixes with our testers.</li><li><b>31 December, planned</b>The public beta, if every check passes and the owner says go. There is no download before then.</li></ol></div>
+  <div class="cols"><div><h2 class="s">Where it stands.</h2><ol class="steps"><li><b>22 December</b>Painz builds on Firefox ESR 153.9.0, Mozilla's newest ESR with its security fixes. The Linux build passed.</li><li><b>23 December</b>On that build the ten minute privacy capture passed, the AppImage was built, and 23 of 26 browser tests passed. The three that failed were faults in the tests, now fixed.</li><li><b>Now</b>The Windows build and its install and uninstall test.</li><li><b>24 to 30 December</b>A week of testing and fixes with our testers.</li><li><b>31 December, planned</b>The public beta, if every check passes and the owner says go. There is no download before then.</li></ol></div>
   <div id="answers"><h2 class="s">Plain answers.</h2>
     <div class="qa"><h3>Is it anonymous?</h3><p>No. For high-risk use, choose Tor Browser.</p></div>
     <div class="qa"><h3>Will it warn me about phishing?</h3><p>No. Safe Browsing is off so no company is asked about the sites you visit.</p></div>

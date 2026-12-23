@@ -6,7 +6,7 @@ Last updated 2026-12-05.
 
 | Claim | Check | Exists | Passed |
 |---|---|---|---|
-| No telemetry, no Mozilla background requests | `smoke.yml` with a ten minute idle run, then `scripts/check-capture.py` against `config/allowed-hosts.txt` | Yes | A 90 second run showed no Mozilla hosts except one resolver log name. The ten minute run has not been done. |
+| No telemetry, no Mozilla background requests | `smoke.yml` with a ten minute idle run, then `scripts/check-capture.py` against `config/allowed-hosts.txt` | Yes | Passed on Painz 153.9.0 (smoke run 51342028007, 600 s idle, 2026-12-23): only uBlock Origin list hosts, plus two names on the allow list that are log text, not connections. |
 | uBlock Origin is installed | `smoke.yml` lists the profile's add-ons | Yes | Yes, seen installed and active in a run on 2026-12-04. |
 | Trackers are blocked | `browser-tests.yml`: a known ad script must fail to load while a neutral site loads | Yes | Not run |
 | Resists fingerprinting | EFF Cover Your Tracks and BrowserLeaks results per level, driven from CI | No | No |
@@ -19,7 +19,7 @@ Last updated 2026-12-05.
 | Works with a screen reader | The manual run in `design/TESTING.md` with NVDA and Narrator | Yes (manual) | Not done. Automated axe rules pass on Painz's pages. |
 | The Painz interface works in a built browser (theme, status bar, buttons, first run, workspaces, Painz pages) | `browser-tests.yml` | Yes | Not run on a build that has it yet |
 | Built on Firefox ESR 153.8 | `upstream/VERSION`, `upstream/SHA256`, the verified fetch in every build | Yes | Yes |
-| No automatic updates | `smoke.yml` capture shows no update request, and `DisableAppUpdate` is set | Yes | Not read yet |
+| No automatic updates | `smoke.yml` capture shows no update request, and `DisableAppUpdate` is set | Yes | Passed: the 600 s capture of run 51342028007 shows no update request. |
 
 ## How to add a row
 
