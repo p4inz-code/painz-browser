@@ -81,3 +81,9 @@ Check: `weekly-check.yml` already fails when the pin is behind.
 What happened: the browser test for uBlock Origin made its ad request with `fetch()` from the driver's script sandbox. That request carries a privileged principal, and extensions never see those, so the check failed on every run since it was written. The caption-button check expected maximise to show on a maximised window, and expected the button box on a display that gives the window no custom title bar. The Tor check hit the driver's own 120 second HTTP limit, not the script limit that had been raised.
 
 Check now: the ad request is a script element the page adds itself. The caption check reads `sizemode` and `customtitlebar` from the window and judges against them, and skips with the reason when there is no custom title bar. The Tor window is started and its result is read every five seconds. The Burn check names the cookie hosts before and after, so a surviving cookie explains itself.
+
+## The Tor window could not start, and the tests hid it (2026-12-23)
+
+What happened: `PainzTor.startTor` waited with a bare `setTimeout`. A system module has no such global, so every Tor window stopped with a ReferenceError. The browser test never saw it, because the driver's own 120 second limit ended the test first. The ad probe also needed a second fix: a script element got uBlock Origin's harmless stand-in for `adsbygoogle.js`, which still fires onload. And the Burn check counted cookies while the test page was still open, and the test server sets its cookie on every request.
+
+Check now: every timer in `ui/painz/*.sys.mjs` is imported from `Timer.sys.mjs` (search for a bare `setTimeout(` before a push). The ad request is a `fetch` made by the page's own script. The Burn check leaves the page before Burn and lists every request the site got afterwards.

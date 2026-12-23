@@ -21,8 +21,12 @@ def rec(status, name, detail=""):
 
 
 # A tiny local site: sets a cookie so Burn has something to erase.
+served = []
+
+
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
+        served.append(self.path)
         body = b"<!doctype html><title>painz test</title><p>hello</p>"
         self.send_response(200)
         self.send_header("Set-Cookie", "painz_test=1; Path=/")
@@ -92,7 +96,8 @@ try:
     ext = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonByID('uBlock0@raymondhill.net').then(a => cb(a ? {active: a.isActive, v: a.version} : null))")
     rec("pass" if ext and ext["active"] else "fail", "uBlock Origin is installed and active", json.dumps(ext))
     drv.get(f"http://127.0.0.1:{port}/")
-    # The ad request is made by a script element the page adds, so it carries the page's own principal. A fetch() from the
+    # The ad request is made by the page's own script, so it carries the page's own principal. (A script element is no
+    # good: uBlock Origin answers adsbygoogle.js with a harmless stand-in, which still fires onload.) A fetch() from the
     # driver's sandbox carries a privileged one, and extensions never see those requests, so it could never be blocked.
     # The neutral fetch only checks that the runner has a network. uBlock Origin loads its lists for some seconds after a
     # first install, so the probe is repeated for up to a minute.
@@ -102,9 +107,10 @@ try:
           const done = arguments[arguments.length-1];
           const net = fetch('https://example.com/', {mode:'no-cors', cache:'no-store'}).then(() => 'reached', () => 'failed');
           const ad = new Promise(res => {
+            window.addEventListener('message', e => { if (e.data && e.data.painzAd) res(e.data.painzAd); }, {once: true});
             const s = document.createElement('script');
-            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?r=' + Math.random();
-            s.onload = () => res('reached'); s.onerror = () => res('failed');
+            s.textContent = "fetch('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?r=' + Math.random(), {mode: 'no-cors', cache: 'no-store'})" +
+              ".then(() => postMessage({painzAd: 'reached'}, '*'), () => postMessage({painzAd: 'failed'}, '*'));";
             document.head.appendChild(s);
           });
           Promise.all([net, ad]).then(done);
@@ -122,6 +128,8 @@ try:
     hosts = "return Services.cookies.cookies.map(c => c.host + ' ' + c.name)"
     before_hosts = chrome(hosts)
     before = len(before_hosts or [])
+    drv.get("about:blank")  # nothing left open on the site, so no later request (its icon, say) can set the cookie again
+    n_served = len(served)
     r = chrome_async("""
       const cb = arguments[arguments.length-1];
       const {PainzBurn} = ChromeUtils.importESModule('resource:///modules/painz/PainzBurn.sys.mjs');
@@ -135,7 +143,7 @@ try:
       PlacesUtils.promiseDBConnection().then(db => db.execute('SELECT count(*) AS n FROM moz_historyvisits')).then(rows => cb(rows[0].getResultByName('n')));
     """)
     rec("pass" if (r and not r.get("failed")) else "fail", "Burn reports it cleared what was asked", json.dumps(r))
-    rec("pass" if after == 0 and before > 0 else "fail", "Burn removed the cookies", f"before {before} {before_hosts}, after {after} {after_hosts}")
+    rec("pass" if after == 0 and before > 0 else "fail", "Burn removed the cookies", f"before {before} {before_hosts}, after {after} {after_hosts}, requests to the site after Burn {served[n_served:]}")
     rec("pass" if hist == 0 else "fail", "Burn removed the history", f"visits left: {hist}")
 
     # 5. The new tab page is the local Painz page.

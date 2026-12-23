@@ -143,6 +143,8 @@ export const PainzTor = {
     proc.runwAsync(["-f", torrc], 2);
     this.proc = proc;
 
+    // A system module has no setTimeout of its own.
+    const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
     const t0 = Date.now();
     while (Date.now() - t0 < timeoutMs) {
       await new Promise(r => setTimeout(r, 750));
