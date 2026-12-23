@@ -18,7 +18,10 @@ nav.n .w{display:flex;align-items:center;gap:28px;height:56px}
 nav.n .b{display:flex;align-items:center;gap:10px;font:600 16px var(--ui);color:var(--text);text-decoration:none}nav.n .b i{width:26px;height:26px;display:block}
 nav.n a.l{color:var(--dim);text-decoration:none;font-size:14px}nav.n a.l:hover{color:var(--text)}
 .sp{flex:1}
-section.screen{min-height:100vh;padding:96px 0 40px;display:flex;flex-direction:column;justify-content:center}
+section.screen{padding:112px 0 24px;display:flex;flex-direction:column;justify-content:center}
+.hero{min-height:100vh}
+/* a flex item keeps its content's minimum width; the 1280 px prototype frame would hold the hero at desktop width on a phone */
+section.screen > .w{width:100%;min-width:0;box-sizing:border-box}
 .kicker{font:500 13px var(--mono);color:var(--warn-text);margin:0 0 18px}
 h1.title{font:600 64px/1.02 var(--ui);letter-spacing:-.035em;margin:0 0 22px;max-width:15ch}
 h2.s{font:600 40px/1.08 var(--ui);letter-spacing:-.025em;margin:0 0 18px;max-width:18ch}
@@ -47,23 +50,30 @@ h2.s{font:600 40px/1.08 var(--ui);letter-spacing:-.025em;margin:0 0 18px;max-wid
 .shot.r{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.shot.r .im{order:2}
 .shot .im{--cut:16px;--fill:var(--bg);--edge:var(--line);padding:6px;display:block}.shot img{display:block;width:100%;height:auto}
 .shot h3{font:600 28px/1.15 var(--ui);letter-spacing:-.02em;margin:0 0 12px}.shot p{color:var(--dim);margin:0 0 12px;max-width:44ch}
+/* what is in it: an index, one row per part, its state in words */
+.idx{margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.idx li{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr) minmax(0,12rem);gap:24px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.idx b{font:600 16px/1.4 var(--ui);color:var(--text)}
+.idx span{color:var(--dim);font-size:15px}
+.idx em{font:500 12px/1.5 var(--mono);font-style:normal;color:var(--dim);text-align:right}
+.idx em.ok{color:var(--ok-text)}.idx em.wip{color:var(--warn-text)}
 /* status and answers */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}
 .steps{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .steps li{padding:16px 0;border-bottom:1px solid var(--line);color:var(--dim);font-size:15px}.steps b{display:block;color:var(--text);font-weight:600;margin-bottom:2px}
 .qa{border-top:1px solid var(--line);padding:16px 0 2px}.qa h3{font:600 16px/1.4 var(--ui);margin:0 0 4px}.qa p{margin:0 0 12px;color:var(--dim);font-size:15px;max-width:52ch}
-footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);font-size:13px;line-height:1.8}.f .w{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}.f a{color:var(--dim)}
-@media(max-width:960px){h1.title{font-size:44px}h2.s{font-size:32px}.heroGrid,.two,.shot,.shot.r,.cols{grid-template-columns:1fr;gap:28px}.shot.r .im{order:0}section.screen{min-height:0;padding-top:84px}nav.n a.l{display:none}.w{padding:0 22px}}
+footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);font-size:13px;line-height:1.8}.f .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.6fr);gap:40px}.f a{color:var(--dim)}
+@media(max-width:960px){.f .w{grid-template-columns:1fr;gap:16px}.idx li{grid-template-columns:1fr;gap:4px}.idx em{text-align:left}h1.title{font-size:44px}h2.s{font-size:32px}.heroGrid,.two,.shot,.shot.r,.cols{grid-template-columns:1fr;gap:28px}.shot.r .im{order:0}section.screen{min-height:0;padding-top:84px}nav.n a.l{display:none}.w{padding:0 22px}}
 </style>
 </head>
 <body>
-<nav class="n" aria-label="Main"><div class="w"><a class="b" href="#top"><i data-logo></i>Painz</a><span class="sp"></span><a class="l" href="#measured">Measured</a><a class="l" href="#screens">Screens</a><a class="l" href="#status">Status</a><a class="btn sm" href="https://github.com/p4inz-code/painz-browser">Source on GitHub</a></div></nav>
+<nav class="n" aria-label="Main"><div class="w"><a class="b" href="#top"><i data-logo></i>Painz</a><span class="sp"></span><a class="l" href="#inside">What is in it</a><a class="l" href="#measured">Measured</a><a class="l" href="#screens">Screens</a><a class="l" href="#status">Status</a><a class="l" href="#answers">Answers</a><a class="btn sm" href="https://github.com/p4inz-code/painz-browser">Source on GitHub</a></div></nav>
 <main id="top">
 
 <section class="screen hero"><div class="w">
   <div class="heroGrid">
-    <div><p class="kicker">Design preview. No download yet.</p><h1 class="title">A private browser you can rearrange.</h1></div>
-    <div><p class="lead">Painz is built on Firefox ESR. Every colour, corner and tab is a setting, and the tracker blocking and privacy defaults are on from the first launch. It is free software.</p><div class="dl"><a class="btn primary" href="https://github.com/p4inz-code/painz-browser">Follow on GitHub</a><a class="btn" href="#measured">What we measured</a></div></div>
+    <div><p class="kicker">Design preview. Public beta planned for 31 December 2026.</p><h1 class="title">A private browser you can rearrange.</h1></div>
+    <div><p class="lead">Painz is built on Firefox ESR 153.9. Every colour, corner and tab is a setting, uBlock Origin comes with it, Mozilla's background services are off, and a Tor window is there when you ask for one. It is free software for Windows and Linux.</p><div class="dl"><a class="btn primary" href="https://github.com/p4inz-code/painz-browser">Follow on GitHub</a><a class="btn" href="#measured">What we measured</a></div></div>
   </div>
   <figure class="stage edge" style="margin-bottom:0"><div class="frame" id="frame"><iframe id="proto" src="index.html?v=31" title="Painz Browser interactive design prototype" width="1280" height="800"></iframe></div></figure>
 </div></section>
@@ -73,11 +83,30 @@ footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);f
   <div><div class="pals" role="group" aria-label="Palette" id="pals"><span>Palette</span></div></div></div>
 </div></section>
 
+<section class="screen" id="inside"><div class="w">
+  <p class="kicker">What is in it</p><h2 class="s">Each part, and how far it has got.</h2>
+  <p class="lead">"In a real build" means it ran in a compiled Painz and the result was read. "In the tests" means the code is written and the browser tests check it on the next build.</p>
+  <ul class="idx">
+    <li><b>Quiet by default</b><span>Telemetry, studies, sponsored tiles and Mozilla's background services are switched off and locked.</span><em class="ok">10 minute capture passed</em></li>
+    <li><b>uBlock Origin</b><span>Bundled and on. It keeps its own filter lists current, and the hosts it uses are listed below.</span><em class="ok">In a real build</em></li>
+    <li><b>Your look, all of it</b><span>Eight palettes, any single colour, the corner cut, text size, density, font and the shape of the tabs. The window changes as you set it.</span><em class="ok">In a real build</em></li>
+    <li><b>A window Painz draws</b><span>The minimise, maximise and close buttons, the menus and the hover hints use Painz's own drawing and colours on Windows and Linux.</span><em class="wip">In the tests</em></li>
+    <li><b>Protection per site</b><span>Standard, Strict or Tor-level fingerprinting resistance, set for each site, with what each level may break.</span><em class="wip">In the tests</em></li>
+    <li><b>Burn</b><span>Erases tabs, history, cookies and cache in one step and lists what it never touches.</span><em class="ok">Cookies and history proven</em></li>
+    <li><b>Tor window</b><span>A separate window that goes through Tor, a circuit for each site, a panel that shows the relays, New identity, and onion addresses when a site offers one.</span><em class="wip">In the tests</em></li>
+    <li><b>Workspaces</b><span>Containers with a name and a colour, so cookies and logins stay apart.</span><em class="ok">In a real build</em></li>
+    <li><b>Command palette</b><span>Ctrl+K for tabs, windows, palettes, Burn and settings, from the keyboard.</span><em class="wip">In the tests</em></li>
+    <li><b>First run</b><span>Privacy level, look, search engine, and an import of bookmarks, history and logins from Chrome, Firefox or Brave. Cookies are never imported.</span><em class="wip">In the tests</em></li>
+    <li><b>Setup for Windows</b><span>Installs for your user, with Doctor to check the files and an uninstall that reports what it looked at.</span><em class="wip">Install test next</em></li>
+    <li><b>Linux AppImage</b><span>One file, with a checksum.</span><em class="ok">Built</em></li>
+  </ul>
+</div></section>
+
 <section class="screen" id="measured"><div class="w">
-  <div class="two"><div><p class="kicker">Measured, not promised</p><h2 class="s">What an idle copy contacts.</h2><p class="lead">We start a fresh copy, leave it alone and write down every host it names. The first run found Mozilla's services calling out, so we switched them off and ran it again. This is the second run.</p><p class="small">Linux build, new profile, 90 seconds idle, 4 December 2026. It is a short capture, not the ten minute one the project requires before it says "no telemetry". Nothing here is a claim yet.</p></div>
-  <div class="log edge" role="figure" aria-label="Hosts named in the idle capture"><p class="h">host, times named</p><table><tbody>
-    <tr><td>cdn.jsdelivr.net</td><td>10</td></tr><tr><td>ublockorigin.pages.dev</td><td>5</td></tr><tr><td>ublockorigin.github.io</td><td>2</td></tr><tr><td>publicsuffix.org</td><td>2</td></tr><tr><td>pgl.yoyo.org</td><td>2</td></tr><tr><td>malware-filter.gitlab.io</td><td>2</td></tr>
-    <tr class="z"><td>Mozilla services</td><td>none</td></tr></tbody></table><p class="small" style="margin-top:14px">Every host above except the last row is uBlock Origin updating its own filter lists. One Mozilla DNS-over-HTTPS name appeared in a log line with that feature switched off, and is listed separately in the project's allow list.</p></div></div>
+  <div class="two"><div><p class="kicker">Measured, not promised</p><h2 class="s">Ten minutes idle. No call to Mozilla.</h2><p class="lead">We start a fresh copy, leave it alone for ten minutes and write down every host it names. The first test, weeks ago, found Mozilla's services calling out, so we switched them off. This is the run on the current build.</p><p class="small">Painz 153.9.0 on Linux, new profile, 600 seconds idle, 23 December 2026 (CI run 51342028007). Every beta candidate gets the same run, and the release notes carry its result.</p></div>
+  <div class="log edge" role="figure" aria-label="Hosts named in the ten minute idle capture"><p class="h">host, times named</p><table><tbody>
+    <tr><td>ublockorigin.pages.dev</td><td>9</td></tr><tr><td>ublockorigin.github.io</td><td>4</td></tr><tr><td>cdn.jsdelivr.net</td><td>4</td></tr><tr><td>publicsuffix.org</td><td>2</td></tr><tr><td>pgl.yoyo.org</td><td>2</td></tr><tr><td>curbengh.github.io</td><td>2</td></tr>
+    <tr class="z"><td>Mozilla services</td><td>none</td></tr></tbody></table><p class="small" style="margin-top:14px">Every host above is uBlock Origin updating its own filter lists. Two more names appear as text in the log and are not connections: a reporting address that those hosts name in their replies, which Painz never sends to, and a Mozilla DNS-over-HTTPS name that Firefox writes down while that feature is switched off.</p></div></div>
 </div></section>
 
 <section class="screen" id="screens"><div class="w">
@@ -88,14 +117,16 @@ footer.f{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);f
 </div></section>
 
 <section class="screen" id="status"><div class="w">
-  <div class="cols"><div><h2 class="s">Where it stands.</h2><ol class="steps"><li><b>Built</b>The Linux build compiled as Painz. Mozilla's background calls are off in a short test. The interface, Burn, the protection panel, the Tor window, the theme engine, first run and the Windows setup are written.</li><li><b>Not yet seen running</b>Most of the above has not run in a build. A Windows build is compiling on a free runner now.</li><li><b>Before a beta</b>Install and uninstall tests on Windows, the ten minute capture, the screen reader pass and the owner's decision to publish. There is no download before then.</li></ol></div>
-  <div><h2 class="s">Plain answers.</h2>
+  <div class="cols"><div><h2 class="s">Where it stands.</h2><ol class="steps"><li><b>22 December</b>Painz builds on Firefox ESR 153.9.0, Mozilla's newest ESR with its security fixes. The Linux build passed.</li><li><b>23 December</b>On that build the ten minute privacy capture passed, the AppImage was built, and 23 of 26 browser tests passed. The three that failed were faults in the tests, now fixed.</li><li><b>Now</b>The Windows build and its install and uninstall test.</li><li><b>24 to 30 December</b>A week of testing and fixes with our testers.</li><li><b>31 December, planned</b>The public beta, if every check passes and the owner says go. There is no download before then.</li></ol></div>
+  <div id="answers"><h2 class="s">Plain answers.</h2>
     <div class="qa"><h3>Is it anonymous?</h3><p>No. For high-risk use, choose Tor Browser.</p></div>
     <div class="qa"><h3>Will it warn me about phishing?</h3><p>No. Safe Browsing is off so no company is asked about the sites you visit.</p></div>
     <div class="qa"><h3>Does it update itself?</h3><p>No. A new version is a new download, with a checksum to check.</p></div>
+    <div class="qa"><h3>Which systems?</h3><p>Windows and Linux first. macOS comes later.</p></div>
+    <div class="qa"><h3>Is it code signed?</h3><p>No. Windows SmartScreen will warn on first launch. Each file has a published SHA-256 so you can check it.</p></div>
     <div class="qa"><h3>Who pays for it?</h3><p>Donations. No ads, no search deals. Painz is not affiliated with Mozilla.</p></div></div></div>
 </div>
-<footer class="f"><div class="w"><div>Painz Browser is free software under the <a href="https://github.com/p4inz-code/painz-browser/blob/main/LICENSE">GNU GPL v3</a>.<br>Created by Atharva Patil, P4inz Interactive Labs.</div><div>Firefox is a trademark of the Mozilla Foundation. Painz is not affiliated with or endorsed by Mozilla or The Tor Project.<br>The p4inz logo is a personal brand and is not covered by the GPL.</div></div></footer>
+<footer class="f"><div class="w"><div><a href="https://github.com/p4inz-code/painz-browser">Source</a> · <a href="https://github.com/p4inz-code/painz-browser/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/p4inz-code/painz-browser/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/p4inz-code/painz-browser/blob/main/SECURITY.md">Security</a></div><div>Painz Browser is free software under the <a href="https://github.com/p4inz-code/painz-browser/blob/main/LICENSE">GNU GPL v3</a>.<br>Created by Atharva Patil, P4inz Interactive Labs.</div><div>Firefox is a trademark of the Mozilla Foundation. Painz is not affiliated with or endorsed by Mozilla or The Tor Project.<br>The p4inz logo is a personal brand and is not covered by the GPL.</div></div></footer>
 </section>
 </main>
 <div id="veil" hidden></div><div id="tip" hidden></div>
