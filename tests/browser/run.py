@@ -5,7 +5,7 @@ and in a page, and write a report that says what passed, failed or was skipped. 
 
 Usage: run.py <app-dir> <geckodriver> <report.md>
 Needs: selenium (pinned in tests/browser/requirements.txt), a display (xvfb-run)."""
-import http.server, ipaddress, json, pathlib, socketserver, sys, tempfile, threading, time
+import http.server, ipaddress, json, pathlib, socketserver, subprocess, sys, tempfile, threading, time
 
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
@@ -145,13 +145,35 @@ try:
                     text = " ".join(drv.find_element("tag name", "body").text.split())[:300]
                 except Exception as e:
                     text = "ERR " + str(e)[:120]
+                # uBlock Origin's own logger: does it see the ad requests at all, and what did it decide?
+                try:
+                    probe_tab = drv.current_window_handle
+                    drv.switch_to.new_window("tab")
+                    drv.get("moz-extension://%s/logger-ui.html" % diag["host"])
+                    logger_tab = drv.current_window_handle
+                    time.sleep(3)
+                    drv.switch_to.window(probe_tab)
+                    drv.get(f"http://127.0.0.1:{port}/")
+                    drv.execute_async_script(AD_PROBE)
+                    drv.switch_to.window(logger_tab)
+                    time.sleep(3)
+                    lines = [l for l in drv.find_element("tag name", "body").text.splitlines() if "doubleclick" in l or "gen_204" in l or "googlesyndication" in l]
+                    logged = " / ".join(" ".join(l.split()) for l in lines[:4]) or "no ad request in uBlock's logger"
+                    drv.close()
+                    drv.switch_to.window(probe_tab)
+                except Exception as e:
+                    logged = "ERR " + str(e)[:120]
+                    try:
+                        drv.switch_to.window(probe_tab)
+                    except Exception:
+                        pass
                 # The same probe from a public https page, to tell a local-address exemption from a real fault.
                 try:
                     drv.get("https://example.com/")
                     public = drv.execute_async_script(AD_PROBE)[1]
                 except Exception as e:
                     public = "ERR " + str(e)[:80]
-                diag = diag["info"] + " | from https://example.com: " + public + " | " + text
+                diag = diag["info"] + " | logger: " + logged[:300] + " | from https://example.com: " + public + " | " + text[:120]
                 drv.get(f"http://127.0.0.1:{port}/")
         rec("pass" if probe[1] == "failed" else "fail", "known ad script is blocked", f"neutral site {probe[0]}, ad script {probe[1]} {diag or ''}")
 
@@ -293,7 +315,20 @@ try:
                 break
             time.sleep(5)
         if not res or not res.get("ok"):
-            rec("fail", "Tor window opens", json.dumps(res))
+            paths = chrome("""
+              const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
+              return {exe: PainzTor.torPath().path, dir: PainzTor.dataDir()};
+            """)
+            why = []
+            try:
+                log = pathlib.Path(paths["dir"], "tor.log")
+                why.append("log: " + (" / ".join(log.read_text(errors="replace").splitlines()[-4:]) if log.exists() else "none"))
+                for args in (["--version"], ["--verify-config", "-f", str(pathlib.Path(paths["dir"], "torrc"))]):
+                    out = subprocess.run([paths["exe"], *args], capture_output=True, text=True, timeout=60)
+                    why.append(f"{args[0]} exit {out.returncode}: " + " / ".join((out.stdout + out.stderr).strip().splitlines()[-3:]))
+            except Exception as e:
+                why.append("ERR " + str(e)[:120])
+            rec("fail", "Tor window opens", json.dumps(res) + " | " + " | ".join(why)[:700])
         else:
             for h in drv.window_handles:
                 if h != first:
