@@ -2,13 +2,13 @@
 
 For each public claim in `design/WORDING.md`, the check that proves it, whether that check exists, and whether it has passed. A claim moves from "design target" to fact only when its row says "passed" with a link to the run. This page is updated when a check is added or run.
 
-Last updated 2026-12-05.
+Last updated 2026-12-23.
 
 | Claim | Check | Exists | Passed |
 |---|---|---|---|
 | No telemetry, no Mozilla background requests | `smoke.yml` with a ten minute idle run, then `scripts/check-capture.py` against `config/allowed-hosts.txt` | Yes | Passed on Painz 153.9.0 (smoke run 51342028007, 600 s idle, 2026-12-23): only uBlock Origin list hosts, plus two names on the allow list that are log text, not connections. |
 | uBlock Origin is installed | `smoke.yml` lists the profile's add-ons | Yes | Yes, seen installed and active in a run on 2026-12-04. |
-| Trackers are blocked | `browser-tests.yml`: two known ad requests made by a page must show in uBlock Origin's own logger with a blocking filter, while a neutral site loads | Yes | Not run |
+| Trackers are blocked | `browser-tests.yml`: two known ad requests made by a page must show in uBlock Origin's own logger with a blocking filter, while a neutral site loads | Yes | Passed on ESR 153.9: `browser-tests` run 51389078543, both requests blocked (`||doubleclick.net^`, `||pagead2.googlesyndication.com^`) |
 | Resists fingerprinting | EFF Cover Your Tracks and BrowserLeaks results per level, driven from CI | No | No |
 | Tor window routes through Tor, and fails closed | `browser-tests.yml`: opens a Tor window, asks check.torproject.org, then stops tor and checks the container cannot connect directly. DNS and WebRTC leak pages are not tested yet | Partly | Not run |
 | Burn erases tabs, history, cookies and cache | `browser-tests.yml`: sets a cookie, runs Burn, counts what is left (tabs are not counted yet) | Partly | Not run |
