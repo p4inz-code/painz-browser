@@ -32,9 +32,11 @@ export function parseCircuitStatus(text) {
   return out;
 }
 
-// The circuit a site uses now: the newest built general circuit with that site's user name.
+// The circuit a site uses now: the newest built circuit with that site's user name that carries its traffic. Since tor
+// 0.4.8 that is often a Conflux circuit (two linked circuits for one connection, purpose CONFLUX_LINKED), not GENERAL.
+const SITE_PURPOSES = new Set(["GENERAL", "CONFLUX_LINKED"]);
 export function circuitFor(circuits, site) {
-  const mine = circuits.filter(c => c.status === "BUILT" && c.purpose === "GENERAL" && c.username === site && c.path.length);
+  const mine = circuits.filter(c => c.status === "BUILT" && SITE_PURPOSES.has(c.purpose) && c.username === site && c.path.length);
   return mine.length ? mine[mine.length - 1] : null;
 }
 

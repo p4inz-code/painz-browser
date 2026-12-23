@@ -352,7 +352,7 @@ try:
                                 u = re.search(r'SOCKS_USERNAME="([^"]*)"', line)
                                 pur = re.search(r"PURPOSE=(\S+)", line)
                                 rows.append(f"{m.group(2)} {pur.group(1) if pur else '-'} user={u.group(1) if u else '-'}")
-                        head = [l for l in buf.decode(errors="replace").splitlines() if l.startswith(("250 ", "5", "250+"))][:3]
+                        head = [l for l in buf.decode(errors="replace").splitlines() if re.match(r"^[2-5]\d\d[ +-]", l)][:3]
                         seen = "tor says: " + " / ".join(rows[:12]) + " | replies: " + " / ".join(head)
                 except Exception as e:
                     seen = "ERR " + str(e)[:150]

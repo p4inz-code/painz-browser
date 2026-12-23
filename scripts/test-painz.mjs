@@ -143,6 +143,15 @@ t("tor circuits: a site gets its newest built circuit, never another site's", ()
   assert.equal(c.id, "8");
   assert.equal(circuitFor(parseCircuitStatus(STATUS), "nobody.example"), null);
 });
+t("tor circuits: a site's Conflux circuit counts (tor 0.4.8 joins two linked circuits for one connection)", () => {
+  const conflux = [
+    `9 BUILT $${FP("A")}~guardone,$${FP("B")}~middle,$${FP("C")}~exitone PURPOSE=GENERAL`,
+    `10 BUILT $${FP("A")}~guardone,$${FP("3")}~m4,$${FP("C")}~exitone PURPOSE=CONFLUX_LINKED SOCKS_USERNAME="torproject.org"`,
+    `11 BUILT $${FP("D")}~g2,$${FP("4")}~m5,$${FP("C")}~exitone PURPOSE=CONFLUX_LINKED SOCKS_USERNAME="torproject.org"`,
+    `12 BUILT $${FP("D")}~g2,$${FP("5")}~m6,$${FP("6")}~e6 PURPOSE=HS_VANGUARDS SOCKS_USERNAME="torproject.org"`,
+  ].join("\n");
+  assert.equal(circuitFor(parseCircuitStatus(conflux), "torproject.org").id, "11");
+});
 t("tor control: relay address, country and port are read", () => {
   assert.equal(relayAddress("r nick AAAA BBBB 2026-12-23 10:00:00 203.0.113.9 9001 0\ns Fast Guard"), "203.0.113.9");
   assert.equal(countryCode("250-ip-to-country/203.0.113.9=de"), "de");

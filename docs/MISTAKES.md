@@ -93,3 +93,9 @@ Check now: every timer in `ui/painz/*.sys.mjs` is imported from `Timer.sys.mjs` 
 What happened: with the timer fixed, tor still stopped at once on Linux. Run by hand, it said `libevent-2.1.so.7: cannot open shared object file`. The expert bundle keeps its libraries next to the program, and nothing told the loader to look there. The ad probe was also still wrong after the page made the request itself: uBlock Origin's logger showed the request matched `||googlesyndication.com^` and was answered with its `noop.js` stand-in, so the page saw a reply. uBlock Origin was blocking the whole time.
 
 Check now: Painz sets `LD_LIBRARY_PATH` to tor's folder for the one launch and puts it back after. The ad check reads uBlock Origin's own logger and passes only when every ad address shows there with a blocking filter. When the Tor check fails, the report includes tor's log and the output of `tor --version` and `tor --verify-config`.
+
+## The circuit panel only knew one kind of circuit (2026-12-23)
+
+What happened: the panel looked for the site's circuit among tor's GENERAL circuits. Tor 0.4.8 and later carry most connections over Conflux, two linked circuits marked CONFLUX_LINKED, so the panel found nothing and said the site had no circuit yet. The test fixture only had GENERAL circuits, so the unit tests passed. Asking tor directly during the browser test showed the real list.
+
+Check now: a unit test with a Conflux circuit list. When the browser check fails, the report includes the state, purpose and user name of every circuit tor has.
