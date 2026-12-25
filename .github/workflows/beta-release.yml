@@ -75,6 +75,7 @@ jobs:
         run: |
           set -uo pipefail
           fail=0
+          [ "${{ inputs.version }}" = "$(tr -d '[:space:]' < config/VERSION)" ] || { echo "REFUSED: the version asked for is not the one in config/VERSION, which the build reports"; fail=1; }
           grep -q "^RESULT: the install, Doctor and uninstall ran" ev/lifecycle/lifecycle-report.txt || { echo "REFUSED: the install and uninstall test did not pass"; fail=1; }
           grep -qE "^[0-9]+ passed, 0 failed" ev/browser/report.md || { echo "REFUSED: the browser tests report failures or did not finish"; fail=1; }
           python3 scripts/check-capture.py ev/smoke/report.md || { echo "REFUSED: the idle capture shows a host that is not on the allowed list"; fail=1; }
