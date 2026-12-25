@@ -89,6 +89,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
 
 ### Fixed
+- The Burn dialog was too short, so its Burn and Cancel buttons were below the edge of the window. It is tall enough for every choice and both buttons now.
 - Setup's Copy report, Copy details and Copy receipt buttons said Copied but copied nothing. They copy the real text now, and say so when they can not.
 - The pages showed their text but none of their buttons, switches or fields. Firefox cleans HTML written by privileged pages and drops form controls. Painz's pages now write their own markup without that cleaning; scripts and inline handlers still can not run on them, because the baseline policy blocks those.
 - A Windows install from the command line stopped half way. Firefox quits when no window is open, and a setup action opens none, so it shut down while the files were still being copied. Painz now keeps running until the action has finished.

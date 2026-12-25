@@ -201,10 +201,14 @@ try:
     # Painz's own pages load, their scripts run, and nothing on them is blocked. Firefox applies a baseline policy to
     # every chrome: page that blocks inline scripts, and a page whose script is blocked still shows its static heading,
     # so the heading alone proves nothing: the check reads what the script builds, and the console for policy blocks.
-    PAGES = (("settings.html", "Painz settings", "Updates"), ("start.html", "Painz", None), ("workspaces.html", "Workspaces", None),
-             ("burn.html", None, None), ("palette.html", None, None), ("shield.html", None, None), ("circuit.html", None, None),
-             ("setup.html?flow=first", None, None))
-    for page, expect, built in PAGES:
+    # (page, heading, text only its script writes, the controls it must have in a plain tab). The circuit and protection
+    # panels have nothing to set in a plain tab, so they show a note instead, and the palette's entries are options.
+    PAGES = (("settings.html", "Painz settings", "Updates", "button"), ("start.html", "Painz", None, "button,input"),
+             ("workspaces.html", "Workspaces", None, "button"), ("burn.html", None, None, "button"),
+             ("palette.html", None, None, "li[role=option]"),
+             ("shield.html", None, "nothing to set for it", None), ("circuit.html", None, "does not go through Tor", None),
+             ("setup.html?flow=first", None, None, "button"))
+    for page, expect, built, controls in PAGES:
         got = chrome_async("""
           const cb = arguments[arguments.length-1];
           const win = Services.wm.getMostRecentWindow('navigator:browser');
@@ -213,13 +217,14 @@ try:
             let r = {};
             try {
               const d = tab.linkedBrowser.contentDocument;
-              r = {h: ((d.querySelector('h1') || {}).textContent || d.title || '').trim(), buttons: d.querySelectorAll('button,[role=button],[role=switch],[role=radio]').length,
+              r = {h: ((d.querySelector('h1') || {}).textContent || d.title || '').trim(), buttons: %s,
                    text: d.body ? d.body.innerText.length : 0, hasBuilt: %s};
             } catch (e) { r = {err: String(e)}; }
             win.gBrowser.removeTab(tab); cb(r);
           }, 4000);
-        """ % (page, ("d.body.innerText.includes(" + json.dumps(built) + ")") if built else "true"))
-        ok = bool(got) and not got.get("err") and got.get("buttons", 0) > 0 and got.get("hasBuilt") and (not expect or expect in got.get("h", ""))
+        """ % (page, ("d.querySelectorAll(" + json.dumps(controls) + ").length") if controls else "-1",
+               ("d.body.innerText.includes(" + json.dumps(built) + ")") if built else "true"))
+        ok = bool(got) and not got.get("err") and (got.get("buttons", 0) > 0 or not controls) and got.get("hasBuilt") and (not expect or expect in got.get("h", ""))
         rec("pass" if ok else "fail", "Painz page %s loads and its script runs" % page.split("?")[0], json.dumps(got)[:160])
     blocked = chrome("""
       return Services.console.getMessageArray()

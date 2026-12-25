@@ -32,7 +32,8 @@ export const PainzBurn = {
       parentWindow || null,
       "chrome://browser/content/painz/burn.html",
       "painz-burn",
-      "chrome,dialog=no,centerscreen,width=520,height=520,resizable=no,titlebar=no",
+      // Tall enough for all five choices, the note and the buttons without scrolling.
+      "chrome,dialog=no,centerscreen,width=520,height=660,resizable=no,titlebar=no",
       null
     );
   },

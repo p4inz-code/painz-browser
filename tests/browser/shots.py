@@ -19,6 +19,12 @@ made = []
 
 def shot(name, wait=3):
     time.sleep(wait)
+    # Firefox stripes the address bar and shows a robot while a test driver controls it. People never see that, so it
+    # is hidden for the picture. Nothing else about the window is changed.
+    try:
+        chrome("for (const w of Services.wm.getEnumerator(null)) { w.document.documentElement.removeAttribute('remotecontrol'); }")
+    except Exception:
+        pass
     path = out / f"{name}.png"
     r = subprocess.run(["import", "-display", os.environ["DISPLAY"], "-window", "root", str(path)], capture_output=True, text=True)
     made.append({"name": name, "ok": r.returncode == 0 and path.exists(), "err": r.stderr.strip()[:200]})
@@ -54,10 +60,11 @@ try:
       Services.prefs.setBoolPref('sidebar.revamp', true);
       Services.prefs.setBoolPref('sidebar.verticalTabs', true);
       Services.prefs.setBoolPref('painz.firstrun.done', true);
-      for (const t of [...win.gBrowser.tabs]) { if (t.linkedBrowser.currentURI.spec.includes('flow=first')) win.gBrowser.removeTab(t); }
+      const blank = [...win.gBrowser.tabs].filter(t => t.linkedBrowser.currentURI.spec.includes('flow=first') || t.linkedBrowser.currentURI.spec === 'about:blank');
       win.gBrowser.addTrustedTab('https://en.wikipedia.org/wiki/Web_browser');
       win.gBrowser.addTrustedTab('https://duckduckgo.com/');
       win.gBrowser.selectedTab = win.gBrowser.addTrustedTab('chrome://browser/content/painz/start.html');
+      for (const t of blank) win.gBrowser.removeTab(t);
     """)
     shot("start", wait=8)
 
