@@ -278,6 +278,8 @@ export const PainzTor = {
     const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
     const win = BrowserWindowTracker.openWindow({ openerWindow: parentWindow, args: null });
     await new Promise(r => win.addEventListener("load", r, { once: true }));
+    // Its own accent colour (PainzTheme torAccent), so a Tor window is never mistaken for an ordinary one.
+    win.document.documentElement.setAttribute("painz-tor", "true");
     await win.delayedStartupPromise;
     const tab = win.gBrowser.addTab(url, {
       userContextId: id,

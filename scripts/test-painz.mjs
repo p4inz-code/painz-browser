@@ -9,7 +9,7 @@ import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
-import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
+import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -215,6 +215,19 @@ t("updater: the daily check waits for first run, respects the switch and runs on
   assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: now - DAY_MS + 1, now }), false);
   assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: now - DAY_MS, now }), true);
   assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: now + 5000, now }), true);
+});
+t("Tor window accent: cyan on dark, teal on light, its own in high contrast, and readable on every palette", () => {
+  assert.equal(torAccent(resolve({ preset: "painz" })).accent, "#4de1ff");
+  assert.equal(torAccent(resolve({ preset: "paper" })).accent, "#05607a");
+  assert.equal(torAccent(resolve({ preset: "contrast" })).accent, "#7df0ff");
+  for (const k of Object.keys(PRESETS)) {
+    const r = resolve({ preset: k }), t = torAccent(r);
+    for (const bg of [r.pal.bg, r.pal.surface, r.pal.surface2]) {
+      assert.ok(contrast(t.accent, bg) >= 3, `${k}: Tor accent on ${bg} is ${contrast(t.accent, bg).toFixed(2)}:1`);
+    }
+    assert.ok(contrast(t.ink, t.accent) >= 4.5, `${k}: text on the Tor accent`);
+  }
+  assert.ok(buildCss({ preset: "painz" }).includes(":root[painz-tor]{--painz-accent:#4de1ff"));
 });
 t("tor control: relay address, country and port are read", () => {
   assert.equal(relayAddress("r nick AAAA BBBB 2026-12-23 10:00:00 203.0.113.9 9001 0\ns Fast Guard"), "203.0.113.9");

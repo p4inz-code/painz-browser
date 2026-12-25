@@ -139,6 +139,27 @@ function bootLive() {
   ERRS.use.p = 'Close setup'; ERRS.use.todo = ['Close every Painz window, then choose Try again. Your profile is not touched.'];
   ERRS.use.det = ['The install folder could not be moved aside, so nothing was replaced.'];
   ERRS.newer.s = '';
+  // Copy buttons copy the real text before the page says "Copied". Runs first (capture), and says so when it fails.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act=copy]'); if (!b) return;
+    const head = [`Painz ${LIVE.version}`, `Built on Firefox ESR ${Services.appinfo.version}`, `Windows ${Services.sysinfo.getProperty('version')}`, `Folder: ${KEYS.path}`];
+    let body = [];
+    if (b.dataset.what === 'report') body = DOC.map(r => `${r[2][0] === 'ok' ? 'ok  ' : 'NEED'} ${r[0]}${r[2][2] ? ': ' + r[2][2] : ''}`);
+    else if (b.dataset.what === 'details') { const er = ERRS[KEYS.err] || {}; body = [`Code ${er.code}`, er.t || '', er.what || '', ...(er.det || [])]; }
+    else if (b.dataset.what === 'receipt') { const r = LIVE.result || {}; body = [`Removed: ${(r.removed || []).length}`, ...(r.removed || []), `Still there: ${(r.left || []).length}`, ...(r.left || [])]; }
+    try {
+      Cc['@mozilla.org/widget/clipboardhelper;1'].getService(Ci.nsIClipboardHelper).copyString([...head, '', ...body].join('\n'));
+    } catch (err) {
+      e.stopImmediatePropagation(); b.textContent = 'Could not copy';
+    }
+  }, true);
+  // Doctor's "Report a problem": the issue form opens in the default browser. Nothing from the report goes into the
+  // address; the person pastes the report they copied, and sees all of it first.
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-act=report]'); if (!r) return;
+    Cc['@mozilla.org/uriloader/external-protocol-service;1'].getService(Ci.nsIExternalProtocolService)
+      .loadURI(Services.io.newURI('https://github.com/p4inz-code/painz-browser/issues/new?template=beta_bug.yml'));
+  });
   document.addEventListener('click', e => {
     if (KEYS.flow !== 'err') return;
     const b = e.target.closest('.foot .btn'); if (!b || b.dataset.act) return;

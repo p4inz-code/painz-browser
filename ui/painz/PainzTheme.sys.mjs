@@ -90,6 +90,15 @@ export function resolve(state) {
   };
 }
 
+// The Tor window's own accent (design/prototype/styles.css, --tor and --tor-ink), so it can be told apart at a glance.
+// Cyan on dark palettes, a deep teal on light ones, a lighter cyan in high contrast. Every pair is at least 4.5:1.
+export function torAccent(r) {
+  if (r.preset === "contrast") {
+    return { accent: "#7df0ff", ink: "#021820" };
+  }
+  return r.scheme === "light" ? { accent: "#05607a", ink: "#ffffff" } : { accent: "#4de1ff", ink: "#021820" };
+}
+
 // What the person should be told about their choices. Every pair is measured, none is assumed.
 export function checks(state) {
   const r = resolve(state);
@@ -161,6 +170,7 @@ export function buildCss(state) {
   --tab-min-height:${DENSITY[r.density]}px !important;--tab-min-width:${TAB_WIDTH[r.tabs.width]}px !important;
   color-scheme:${r.scheme} !important;
 }
+:root[painz-tor]{--painz-accent:${torAccent(r).accent} !important;--painz-ink:${torAccent(r).ink} !important}
 #navigator-toolbox,#TabsToolbar{background-color:${p.bg} !important}
 #sidebar-main,sidebar-main,#sidebar-box,#sidebar-main .tools-and-extensions,#vertical-tabs{background-color:${p.surface} !important;color:${p.text} !important}
 #nav-bar,#PersonalToolbar,toolbar{background-color:${p.surface} !important;color:${p.text} !important}

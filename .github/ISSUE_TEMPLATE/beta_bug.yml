@@ -1,0 +1,73 @@
+name: Beta bug report
+description: Something in the Painz beta does not work as it should.
+title: "[Beta] "
+labels: ["bug", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Painz. One problem per report, please. A security problem goes to the private form linked on the new issue page, never here.
+  - type: input
+    id: version
+    attributes:
+      label: Painz version
+      description: Settings, About shows it, for example 0.1.0-beta.1.
+      placeholder: 0.1.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (AppImage)
+        - Linux (archive)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where it happened
+      options:
+        - Setup, update or uninstall
+        - First run
+        - Browsing and tabs
+        - Settings and themes
+        - Burn
+        - Tor window
+        - Protection (uBlock Origin or fingerprinting levels)
+        - Updates
+        - Keyboard or screen reader
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps, in order, so someone else can do the same.
+      placeholder: |
+        1. Opened a Tor window
+        2. Went to example.com
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor report (Windows, optional)
+      description: In Painz Setup, open Doctor, run the checks and choose Copy report, then paste it here. It lists the checks on Painz's own files and the install folder, which can show your Windows user name. It has nothing you browsed. Read it before you send it.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: A screenshot helps. Please hide anything private in it first.
