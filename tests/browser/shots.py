@@ -97,6 +97,18 @@ try:
         made.append({"name": "tor", "ok": False, "err": json.dumps(res)[:200]})
         print("tor failed:", res)
 finally:
+    # The browser's own error log for Painz's pages, so an empty page explains itself.
+    try:
+        errs = chrome("""
+          return Services.console.getMessageArray()
+            .filter(m => m instanceof Ci.nsIScriptError && (String(m.sourceName).includes('painz') || /painz|setup\\.html|settings\\.html|burn\\.html/.test(m.errorMessage)))
+            .map(m => `${m.flags & 1 ? 'warn' : 'error'} ${m.category} ${String(m.sourceName).split('/').pop()}:${m.lineNumber} ${m.errorMessage}`.slice(0, 300))
+            .slice(-40);
+        """)
+    except Exception as e:
+        errs = ["could not read the console: " + str(e)[:150]]
+    made.append({"name": "console", "errors": errs})
+    print("console errors:", json.dumps(errs, indent=1))
     (out / "shots.json").write_text(json.dumps(made, indent=1), encoding="utf-8")
     try:
         drv.quit()

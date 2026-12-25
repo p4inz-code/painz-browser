@@ -23,7 +23,8 @@ const join = (...parts) => PathUtils.join(...parts);
 
 async function listFiles(root, rel = "") {
   const out = [];
-  for (const child of await IOUtils.getChildren(rel ? join(root, rel) : root)) {
+  // rel is "a/b" style. PathUtils.join takes one name per part and refuses a part with a slash on Windows, so it is split.
+  for (const child of await IOUtils.getChildren(rel ? join(root, ...rel.split("/")) : root)) {
     const name = PathUtils.filename(child);
     const r = rel ? `${rel}/${name}` : name;
     const st = await IOUtils.stat(child);

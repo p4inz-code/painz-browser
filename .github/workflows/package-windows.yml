@@ -37,7 +37,8 @@ jobs:
 
       - name: Install Inno Setup (pinned)
         shell: pwsh
-        run: choco install innosetup --version=6.4.3 --no-progress -y
+        # The hosted image may already have a newer Inno Setup. The pinned version replaces it, so every build uses the same one.
+        run: choco install innosetup --version=6.4.3 --allow-downgrade --no-progress -y
 
       - name: Build the setup
         shell: pwsh
