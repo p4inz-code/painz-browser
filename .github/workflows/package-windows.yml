@@ -43,13 +43,16 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { Write-Error "Inno Setup 6 is not on this runner image"; exit 1 }
-          # ISCC.exe has no version stamp, so its own banner is read ("Inno Setup 6 Command-Line Compiler", then the version).
+          # ISCC.exe has no version stamp and its banner names only the major version, so the major version comes from the
+          # banner and the exact version from Inno Setup's own uninstall entry.
           $banner = (& $iscc /? 2>&1 | Out-String)
-          $v = [regex]::Match($banner, 'Inno Setup (?:version )?(\d+\.\d+\.\d+)').Groups[1].Value
-          if (-not $v) { $v = [regex]::Match($banner, '(\d+\.\d+\.\d+)').Groups[1].Value }
+          if ($banner -notmatch 'Inno Setup 6 ') { Write-Error "expected Inno Setup 6: $banner"; exit 1 }
+          $key = @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1',
+                   'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1') | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $v = if ($key) { (Get-ItemProperty $key).DisplayVersion } else { 'not recorded' }
           "Inno Setup version: $v"
-          ($banner -split "`n" | Select-Object -First 3) -join " / "
-          if (-not ($v -match '^6\.')) { Write-Error "expected Inno Setup 6, found '$v'"; exit 1 }
+          # `ISCC /?` exits non-zero by design, and the runner would end the step with that code.
+          $global:LASTEXITCODE = 0
 
       - name: Build the setup
         shell: pwsh
