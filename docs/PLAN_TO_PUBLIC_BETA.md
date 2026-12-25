@@ -15,7 +15,7 @@ After a go, Sprints 2 to 4 run one after another without stopping, until the pub
 3. The Tor daemon is the Tor Project's own binaries, pinned.
 4. Builds and tests run on GitHub Actions. Nothing heavy runs on the owner's PC.
 5. The owner tests on a Windows PC. Linux is tested in CI and in a headless run.
-6. Nothing is signed (decision 48). The beta is unsigned and says so. The beta has no in-app updater: its setup updates an installed Painz in place. An in-app updater is required for the first major release after the beta (decision 54).
+6. Nothing is signed (decision 48). The beta is unsigned and says so. The beta has an in-app updater that checks Painz's own GitHub releases, verifies each download's SHA-256 and installs only when the person says so (decision 54).
 7. No release is made on the way. Each sprint ends with a draft or an internal build, and the owner publishes by hand.
 
 ## What the beta must be able to show
@@ -82,8 +82,8 @@ The rule is the one in `AGENTS.md`: a pref or policy first, then a small patch, 
 | Step | Question it answers | Evidence |
 |---|---|---|
 | 4.1 Malicious-site protection | Is it off, and does the beta say so? | The pref is locked off, the policy check in CI passes and the site and settings page carry the plain wording. |
-| 4.2 Updates without an updater | Can a user move to a new version safely? | There is no in-app updater and no signing (decision 48). The installer upgrades in place, keeps the profile, and the site and release notes give the SHA-256. A test moves an install from one version to the next and the profile survives. |
-| 4.3 Windows packaging | Does the installer follow `INSTALLER_PLAN.md`? | An install, repair and no-trace uninstall run on the owner's Windows PC, with the receipt checked against the registry and folders. Because there is no in-app updater (decision 48), the check is that a new installer upgrades in place and keeps the profile. |
+| 4.2 Updates | Can a user move to a new version safely? | The in-app updater (decision 54) checks GitHub releases, verifies the SHA-256 and installs on a click; the setup also updates in place by hand. Unit tests cover version order, release choice, checksum reading and when the daily check runs. A test moves an install from one version to the next and the profile survives. |
+| 4.3 Windows packaging | Does the installer follow `INSTALLER_PLAN.md`? | An install, repair and no-trace uninstall run on the owner's Windows PC, with the receipt checked against the registry and folders, and a new installer upgrades in place and keeps the profile. |
 | 4.4 Linux packaging | Is there a tarball and an AppImage with checksums? | Both built in CI, started on a clean runner. |
 | 4.5 First-run wizard | Can a new user import, choose a level and start? | A scripted run and the owner's walk-through. |
 | 4.6 Site and docs | Does every public claim match `design/WORDING.md`? | The claims audit skill run before the site goes live. |

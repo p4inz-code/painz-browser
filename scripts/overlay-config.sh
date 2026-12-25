@@ -24,6 +24,12 @@ mkdir -p "$APP/distribution" "$APP/defaults/pref"
 cp "$ROOT/config/distribution/policies.json" "$APP/distribution/policies.json"
 cp "$ROOT/config/defaults/pref/autoconfig.js" "$APP/defaults/pref/autoconfig.js"
 cp "$ROOT/config/painz.cfg" "$APP/painz.cfg"
+# Painz's own version (config/VERSION), read by the updater, the setup and About. Firefox's version stays its own, so
+# add-ons keep working. A version with a "-" part is a beta and sees beta releases.
+PAINZ_VERSION="$(tr -d '[:space:]' < "$ROOT/config/VERSION")"
+[[ "$PAINZ_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || die "config/VERSION is not a version: $PAINZ_VERSION"
+CHANNEL=stable; [[ "$PAINZ_VERSION" == *-* ]] && CHANNEL=beta
+printf 'pref("painz.version", "%s");\npref("painz.update.channel", "%s");\n' "$PAINZ_VERSION" "$CHANNEL" > "$APP/defaults/pref/painz-version.js"
 echo "overlaid config onto $APP"
 bash "$ROOT/scripts/fetch-ublock.sh" "$APP"
 bash "$ROOT/scripts/fetch-tor.sh" "$APP"

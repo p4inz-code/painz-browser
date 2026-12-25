@@ -99,3 +99,9 @@ Check now: Painz sets `LD_LIBRARY_PATH` to tor's folder for the one launch and p
 What happened: the panel looked for the site's circuit among tor's GENERAL circuits. Tor 0.4.8 and later carry most connections over Conflux, two linked circuits marked CONFLUX_LINKED, so the panel found nothing and said the site had no circuit yet. The test fixture only had GENERAL circuits, so the unit tests passed. Asking tor directly during the browser test showed the real list.
 
 Check now: a unit test with a Conflux circuit list. When the browser check fails, the report includes the state, purpose and user name of every circuit tor has.
+
+## Every Painz page was empty in the built browser, and the tests passed (2026-12-25)
+
+What happened: Firefox's 153 line applies a baseline policy to every chrome: page (`security.chrome_baseline_csp.enabled`, on by default): `script-src chrome: resource: moz-src:`. It blocks inline scripts. Every Painz page kept its main script inline, so first run, Burn, settings, the panels and workspaces showed only their static HTML. The browser tests checked headings, which are static, so they passed. The first real screenshots showed it.
+
+Check now: `scripts/make-setup-page.py` moves each inline script into its own file and stops the build if a page still has an inline script, an inline handler or a `javascript:` link. The browser tests open every Painz page, check that its script built the page, and fail on any security policy block in the console. Real screenshots of every page are taken from each build (`screenshots.yml`) and looked at.

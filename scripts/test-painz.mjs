@@ -8,6 +8,7 @@ import { onionTarget, pageKey } from "../ui/painz/PainzOnion.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
+import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
 let n = 0;
@@ -151,6 +152,69 @@ t("tor circuits: a site's Conflux circuit counts (tor 0.4.8 joins two linked cir
     `12 BUILT $${FP("D")}~g2,$${FP("5")}~m6,$${FP("6")}~e6 PURPOSE=HS_VANGUARDS SOCKS_USERNAME="torproject.org"`,
   ].join("\n");
   assert.equal(circuitFor(parseCircuitStatus(conflux), "torproject.org").id, "11");
+});
+t("updater: versions are read, with or without a v, and junk is refused", () => {
+  assert.deepEqual(parseVersion("v0.1.0-beta.2"), { nums: [0, 1, 0], pre: ["beta", 2] });
+  assert.equal(parseVersion("153.9.0esr"), null);
+  assert.equal(parseVersion(""), null);
+});
+t("updater: version order follows semantic versioning", () => {
+  const order = ["0.1.0-alpha", "0.1.0-beta.1", "0.1.0-beta.2", "0.1.0-beta.10", "0.1.0-rc.1", "0.1.0", "0.1.1", "0.2.0", "1.0.0"];
+  for (let i = 0; i < order.length - 1; i++) {
+    assert.equal(compareVersions(order[i + 1], order[i]), 1, `${order[i + 1]} > ${order[i]}`);
+    assert.equal(compareVersions(order[i], order[i + 1]), -1, `${order[i]} < ${order[i + 1]}`);
+  }
+  assert.equal(compareVersions("v0.1.0", "0.1.0"), 0);
+  assert.equal(compareVersions("junk", "0.0.1"), -1);
+});
+const REL = (tag, { pre = false, draft = false, win = true, app = true, sums = true } = {}) => ({
+  tag_name: tag, prerelease: pre, draft, html_url: `https://github.com/p4inz-code/painz-browser/releases/tag/${tag}`, body: "notes",
+  assets: [
+    ...(win ? [{ name: `painz-Setup-${tag.slice(1)}.exe`, browser_download_url: `https://x/${tag}/setup.exe`, size: 100 }] : []),
+    ...(win && sums ? [{ name: `painz-Setup-${tag.slice(1)}.exe.sha256`, browser_download_url: `https://x/${tag}/setup.exe.sha256`, size: 1 }] : []),
+    ...(app ? [{ name: `painz-browser-${tag.slice(1)}-linux-x86_64.AppImage`, browser_download_url: `https://x/${tag}/a.AppImage`, size: 90 }] : []),
+    ...(app && sums ? [{ name: `painz-browser-${tag.slice(1)}-linux-x86_64.AppImage.sha256`, browser_download_url: `https://x/${tag}/a.sha256`, size: 1 }] : []),
+  ],
+});
+t("updater: picks the newest newer release, never a draft, never an older one", () => {
+  const list = [REL("v0.1.0-beta.3", { draft: true }), REL("v0.1.0-beta.2", { pre: true }), REL("v0.1.0-beta.1", { pre: true }), REL("v0.0.9")];
+  const u = pickUpdate(list, "0.1.0-beta.1", { platform: "win", channel: "beta" });
+  assert.equal(u.version, "0.1.0-beta.2");
+  assert.equal(u.asset.url, "https://x/v0.1.0-beta.2/setup.exe");
+  assert.equal(u.asset.sumUrl, "https://x/v0.1.0-beta.2/setup.exe.sha256");
+  assert.equal(pickUpdate(list, "0.1.0-beta.2", { platform: "win", channel: "beta" }), null);
+});
+t("updater: a stable build ignores betas, a beta build sees the stable release that follows it", () => {
+  const list = [REL("v0.2.0-beta.1", { pre: true }), REL("v0.1.0")];
+  assert.equal(pickUpdate(list, "0.1.0", { platform: "win", channel: "stable" }), null);
+  assert.equal(pickUpdate(list, "0.1.0-beta.4", { platform: "win", channel: "beta" }).version, "0.2.0-beta.1");
+  assert.equal(pickUpdate([REL("v0.1.0")], "0.1.0-beta.4", { platform: "win", channel: "stable" }).version, "0.1.0");
+});
+t("updater: an installer without its checksum file is never offered as a download", () => {
+  assert.equal(assetFor(REL("v0.2.0", { sums: false }), "win"), null);
+  assert.equal(assetFor(REL("v0.2.0", { win: false }), "win"), null);
+  assert.equal(assetFor(REL("v0.2.0"), "appimage").name, "painz-browser-0.2.0-linux-x86_64.AppImage");
+  assert.equal(assetFor(REL("v0.2.0"), "none"), null);
+  const u = pickUpdate([REL("v0.2.0", { sums: false })], "0.1.0", { platform: "win" });
+  assert.equal(u.version, "0.2.0");
+  assert.equal(u.asset, null);
+});
+t("updater: the published hash is read for the right file only", () => {
+  const h = "a".repeat(64), g = "B".repeat(64);
+  assert.equal(parseSha256(`${h}  painz-Setup-0.2.0.exe\n`, "painz-Setup-0.2.0.exe"), h);
+  assert.equal(parseSha256(`${g} *painz-Setup-0.2.0.exe`, "painz-Setup-0.2.0.exe"), "b".repeat(64));
+  assert.equal(parseSha256(`${h}  other.exe`, "painz-Setup-0.2.0.exe"), null);
+  assert.equal(parseSha256(h, "anything"), h);
+  assert.equal(parseSha256("not a hash", "x"), null);
+});
+t("updater: the daily check waits for first run, respects the switch and runs once a day", () => {
+  const now = 10 * DAY_MS;
+  assert.equal(checkDue({ auto: true, firstRunDone: false, lastCheck: 0, now }), false);
+  assert.equal(checkDue({ auto: false, firstRunDone: true, lastCheck: 0, now }), false);
+  assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: 0, now }), true);
+  assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: now - DAY_MS + 1, now }), false);
+  assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: now - DAY_MS, now }), true);
+  assert.equal(checkDue({ auto: true, firstRunDone: true, lastCheck: now + 5000, now }), true);
 });
 t("tor control: relay address, country and port are read", () => {
   assert.equal(relayAddress("r nick AAAA BBBB 2026-12-23 10:00:00 203.0.113.9 9001 0\ns Fast Guard"), "203.0.113.9");

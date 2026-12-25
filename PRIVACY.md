@@ -12,7 +12,7 @@
 - No AI features that send what you browse anywhere. If AI ever arrives it will be optional and run on your device.
 
 ## What it will do on the network
-- Update check. The only request the browser makes on its own is a check for a new version against GitHub Releases (`api.github.com/repos/p4inz-code/painz-browser/releases`). You can turn it off. It sends nothing about you beyond what any web request sends, such as your IP address to GitHub.
+- Update check. Once a day, after the first-run page is finished, Painz asks GitHub for its own list of releases (`api.github.com/repos/p4inz-code/painz-browser/releases`), with no cookies. When a newer version is found it is downloaded from GitHub's release download hosts and checked against its published SHA-256. You can turn the check off in Settings, About, and check by hand there instead. It sends nothing about you beyond what any web request sends, such as your IP address to GitHub. Nothing is installed until you choose Restart to update.
 - Web requests you make. Pages you visit, and the search engine you choose, see what any website sees.
 - Extensions. If you install one from addons.mozilla.org, that request goes to Mozilla.
 - Crash reports are manual. If the browser crashes, you may choose to send a report. Nothing is sent unless you choose to.

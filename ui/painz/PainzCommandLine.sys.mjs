@@ -47,6 +47,9 @@ export class PainzCommandLine {
       dest: cmdLine.handleFlagWithParam("dest", false) || undefined,
       data: cmdLine.handleFlagWithParam("data", false) || "keep",
       silent: cmdLine.handleFlag("silent", false),
+      // Used by the in-app updater: wait for the running Painz to close, then open the new one.
+      waitBusySeconds: Number(cmdLine.handleFlagWithParam("wait-busy", false)) || 0,
+      relaunch: cmdLine.handleFlag("relaunch", false),
     };
     lazy.PainzSetup.run(action, opts).then(
       async result => {

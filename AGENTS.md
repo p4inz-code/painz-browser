@@ -14,7 +14,7 @@
 - The owner has given the go for Sprints 2 to 4. Run them one after another until the public beta. Do not stop between milestones to ask for permission or to report. Stop only for a blocker that nothing in `docs/` answers, and ask it in one batch.
 - Make no release on the way. Builds, installers and drafts stay as CI artifacts.
 - Do not heat the owner's PC or use its memory: builds, captures and tests run on GitHub Actions. Local work is editing files and light checks. Stop local servers when idle.
-- Nothing is code signed (decision 48). Do not ask about it again. The setup updates an installed Painz in place for the beta, and an in-app updater is required for the first major release after it (decision 54).
+- Nothing is code signed (decision 48). Do not ask about it again. The beta has an in-app updater: a daily check of Painz's own GitHub releases, a download checked against its SHA-256, and an install only on the person's click (decision 54).
 - No spending (decision 46).
 - Designs are locked at `design-v1`. Close the gaps in `docs/DESIGN_LOCK.md` as written specs and prototype screens, and record each change.
 

@@ -56,6 +56,11 @@ export class PainzStartup {
       this.startTorFeature();
     }
     this.applySetupChoices().catch(ex => console.error("Painz could not apply the setup choices:", ex));
+    try {
+      ChromeUtils.importESModule("resource:///modules/painz/PainzUpdate.sys.mjs").PainzUpdate.init();
+    } catch (ex) {
+      console.error("Painz could not start the update check:", ex);
+    }
   }
 
   startTorFeature() {

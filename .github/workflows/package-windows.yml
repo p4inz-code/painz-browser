@@ -43,7 +43,7 @@ jobs:
       - name: Build the setup
         shell: pwsh
         run: |
-          $ver = (Get-Content upstream\VERSION).Trim() -replace 'esr',''
+          $ver = (Get-Content config\VERSION).Trim()
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$ver" "/DPayload=payload.zip" "/O$PWD\dist" installer\painz.iss
           Get-ChildItem dist
           $exe = Get-ChildItem dist\*.exe | Select-Object -First 1

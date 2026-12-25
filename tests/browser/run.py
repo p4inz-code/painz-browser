@@ -198,15 +198,35 @@ try:
     for wid in ("painz-burn-button", "painz-shield-button", "painz-settings-button", "painz-workspaces-button"):
         found = win_js("return !!win.document.getElementById('%s')" % wid)
         rec("pass" if found else "fail", "toolbar button %s is present" % wid, str(found))
-    # Painz's own pages load with no script error and the right heading.
-    for page, expect in (("settings.html", "Painz settings"), ("start.html", "Painz"), ("workspaces.html", "Workspaces")):
-        title = chrome_async("""
+    # Painz's own pages load, their scripts run, and nothing on them is blocked. Firefox applies a baseline policy to
+    # every chrome: page that blocks inline scripts, and a page whose script is blocked still shows its static heading,
+    # so the heading alone proves nothing: the check reads what the script builds, and the console for policy blocks.
+    PAGES = (("settings.html", "Painz settings", "Updates"), ("start.html", "Painz", None), ("workspaces.html", "Workspaces", None),
+             ("burn.html", None, None), ("palette.html", None, None), ("shield.html", None, None), ("circuit.html", None, None),
+             ("setup.html?flow=first", None, None))
+    for page, expect, built in PAGES:
+        got = chrome_async("""
           const cb = arguments[arguments.length-1];
           const win = Services.wm.getMostRecentWindow('navigator:browser');
           const tab = win.gBrowser.addTrustedTab('chrome://browser/content/painz/%s');
-          setTimeout(() => { let h = ''; try { const d = tab.linkedBrowser.contentDocument; h = (d.querySelector('h1') || {}).textContent || d.title; } catch (e) { h = 'ERR ' + e; } win.gBrowser.removeTab(tab); cb(h); }, 4000);
-        """ % page)
-        rec("pass" if title and expect in title else "fail", "Painz page %s loads" % page, str(title)[:80])
+          setTimeout(() => {
+            let r = {};
+            try {
+              const d = tab.linkedBrowser.contentDocument;
+              r = {h: ((d.querySelector('h1') || {}).textContent || d.title || '').trim(), buttons: d.querySelectorAll('button,[role=button],[role=switch],[role=radio]').length,
+                   text: d.body ? d.body.innerText.length : 0, hasBuilt: %s};
+            } catch (e) { r = {err: String(e)}; }
+            win.gBrowser.removeTab(tab); cb(r);
+          }, 4000);
+        """ % (page, ("d.body.innerText.includes(" + json.dumps(built) + ")") if built else "true"))
+        ok = bool(got) and not got.get("err") and got.get("buttons", 0) > 0 and got.get("hasBuilt") and (not expect or expect in got.get("h", ""))
+        rec("pass" if ok else "fail", "Painz page %s loads and its script runs" % page.split("?")[0], json.dumps(got)[:160])
+    blocked = chrome("""
+      return Services.console.getMessageArray()
+        .filter(m => /Content.Security.Policy|Content Security Policy/i.test(m.message || m.errorMessage || '') && /painz/.test((m.message || '') + (m.sourceName || '')))
+        .map(m => String(m.errorMessage || m.message).slice(0, 160)).slice(0, 5);
+    """)
+    rec("pass" if not blocked else "fail", "nothing on Painz's pages is blocked by the browser's security policy", json.dumps(blocked)[:300])
     # Workspaces keep their own data: create one, see it listed, remove it.
     ws = chrome("""
       const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs');

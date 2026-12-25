@@ -52,6 +52,12 @@ There is no "critical" level. If data could be lost, the screen is a confirmatio
 | PZ-WRITE-06 | 1 | Setup can't write to that folder | Nothing was changed. |
 | PZ-LATER-07 | 0 | A few files will go on the next restart | Your data is as you chose. |
 | PZ-RUN-02 | 2 | Setup is already running | Nothing was changed. |
+| PZ-UPD-01 | - | Painz could not reach its release page | Nothing was changed. |
+| PZ-UPD-02 | - | This release has no installer for this system yet | Nothing was changed. |
+| PZ-UPD-03 | - | The download stopped before it finished | Nothing was changed. |
+| PZ-UPD-04 | - | The download did not match its published SHA-256, so it was deleted | Nothing was changed. |
+| PZ-UPD-05 | - | There is not enough free space for the update | Nothing was changed. |
+| PZ-UPD-06 | - | Painz could not start the update | Nothing was changed. |
 
 The number in `PZ-SPACE-410` is the megabytes needed, so it changes with the build. The code stays stable per area.
 

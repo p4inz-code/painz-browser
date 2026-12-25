@@ -6,6 +6,8 @@
 // line both call it. Every result says only what was measured: a check that did not run is never reported as passed.
 // Exit codes follow docs/ERROR_SYSTEM.md: 0 ok, 1 general, 2 busy, 3 newer installed, 4 no space, 5 files damaged.
 
+import { compareVersions } from "resource:///modules/painz/PainzUpdate.sys.mjs";
+
 export const EXIT = { OK: 0, GENERAL: 1, BUSY: 2, NEWER: 3, SPACE: 4, HASH: 5 };
 
 const MANIFEST = "painz-files.sha256";
@@ -106,8 +108,9 @@ export const PainzSetup = {
     return (await IOUtils.exists(p)) ? IOUtils.readJSON(p) : null;
   },
 
+  // Painz's own version (config/VERSION, written by the build). Firefox's version is not used for Painz releases.
   currentVersion() {
-    return Services.appinfo.version;
+    return Services.prefs.getStringPref("painz.version", Services.appinfo.version);
   },
 
   async run(action, opts = {}) {
@@ -126,7 +129,9 @@ export const PainzSetup = {
   // Options left out keep what the existing install had, so an update never drops a shortcut or a choice.
   // tor and makeDefault are saved in the record and applied once by Painz itself on its next start, because the
   // profile they belong to is not open during setup.
-  async install({ dest = this.defaultDest, desktopShortcut, startWithWindows, tor, makeDefault, onProgress } = {}) {
+  // waitBusySeconds: an update started from inside Painz waits this long for Painz to close before it gives up.
+  // relaunch: open the installed Painz again when the install worked.
+  async install({ dest = this.defaultDest, desktopShortcut, startWithWindows, tor, makeDefault, onProgress, waitBusySeconds = 0, relaunch = false } = {}) {
     const src = this.appDir;
     const result = { action: "install", dest, steps: [] };
 
@@ -139,7 +144,7 @@ export const PainzSetup = {
 
     // 2. An existing install must not be newer, and its record must be readable.
     const existing = await this.readRecord(dest).catch(() => null);
-    if (existing && Services.vc.compare(existing.version, this.currentVersion()) > 0) {
+    if (existing && compareVersions(existing.version, this.currentVersion()) > 0) {
       return { ...result, exit: EXIT.NEWER, error: "PZ-NEWER-03", installed: existing.version };
     }
     const had = existing || {};
@@ -173,11 +178,20 @@ export const PainzSetup = {
       }
       const hadOld = await IOUtils.exists(dest);
       if (hadOld) {
-        try {
-          await IOUtils.move(dest, old);
-        } catch (ex) {
-          // The old folder could not be moved aside: Painz is almost always still open. Nothing was replaced.
-          throw Object.assign(new Error("install folder in use: " + ex), { code: EXIT.BUSY });
+        // The old folder can not be moved aside while Painz is open. An update from inside Painz waits for it to close.
+        const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+        const until = Date.now() + waitBusySeconds * 1000;
+        for (;;) {
+          try {
+            await IOUtils.move(dest, old);
+            break;
+          } catch (ex) {
+            if (Date.now() >= until) {
+              // Painz is almost always still open. Nothing was replaced.
+              throw Object.assign(new Error("install folder in use: " + ex), { code: EXIT.BUSY });
+            }
+            await new Promise(r => setTimeout(r, 1000));
+          }
         }
       }
       try {
@@ -247,6 +261,16 @@ export const PainzSetup = {
       result.steps.push({ step: "start with Windows", error: String(ex) });
     }
     await IOUtils.writeJSON(join(dest, RECORD), record);
+    if (relaunch) {
+      try {
+        const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+        proc.init(exe);
+        proc.runwAsync([], 0);
+        result.steps.push({ step: "open Painz again" });
+      } catch (ex) {
+        result.steps.push({ step: "open Painz again", error: String(ex) });
+      }
+    }
     return { ...result, exit: EXIT.OK, record };
   },
 

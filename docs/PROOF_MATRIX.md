@@ -19,7 +19,7 @@ Last updated 2026-12-23.
 | Works with a screen reader | The manual run in `design/TESTING.md` with NVDA and Narrator | Yes (manual) | Not done. Automated axe rules pass on Painz's pages. |
 | The Painz interface works in a built browser (theme, status bar, buttons, first run, workspaces, Painz pages) | `browser-tests.yml` | Yes | Not run on a build that has it yet |
 | Built on Firefox ESR 153.8 | `upstream/VERSION`, `upstream/SHA256`, the verified fetch in every build | Yes | Yes |
-| No automatic updates | `smoke.yml` capture shows no update request, and `DisableAppUpdate` is set | Yes | Passed: the 600 s capture of run 51342028007 shows no update request. |
+| Updates only from Painz's own release page, installed only on a click | Unit tests for the updater's rules (`scripts/test-painz.mjs`); a capture after first run showing only `api.github.com` and the release download hosts | Partly: the unit tests exist and pass | Not run: the capture after first run. The old 600 s capture showed no update request because the check waits for first run. |
 
 ## How to add a row
 

@@ -21,7 +21,7 @@ Where every section of Firefox ESR 153.8's settings page goes in Painz. The list
 | AI features | Removed | The `GenerativeAI` policy is set, nothing is hidden by accident. |
 | Firefox Labs and experimental | Removed | No experiments. |
 | More from Mozilla | Removed | Promotion has no place here. |
-| About Firefox | Replaced by About Painz | Shows the version, the Firefox ESR version it is built on, the licence and where the source is. It has no update section, because there is no in-app updater (decision 48). |
+| About Firefox | Replaced by About Painz | Shows the version, the Firefox ESR version it is built on, the licence and where the source is. It has an Updates section: the update state, Check for updates, a real progress bar while downloading, Restart to update, and the switch for the daily check (decision 54). |
 
 ## Rules
 

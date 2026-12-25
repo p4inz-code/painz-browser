@@ -33,7 +33,7 @@ To remove it, run the setup again and choose Uninstall, or use Apps and features
 
 - It does not make you anonymous. Tor Browser is built for that. If your safety depends on it, use Tor Browser.
 - It has no malicious-site protection. Safe Browsing is turned off so no company is asked about the sites you visit. A page that is a known phishing site will not be flagged.
-- It has no automatic updates. To update, download the new setup, check its checksum, and run it. Your data is kept.
+- It updates itself, with your say. Once a day Painz checks its own release page and downloads a newer version in the background, checked against its published SHA-256. It installs only when you choose Restart to update in Settings, About. You can turn the daily check off there. Running a newer setup by hand works too. Your data is kept either way.
 - It is not code signed. Windows will show a warning when you run the setup.
 - It does not turn on encrypted media (Widevine). Some streaming sites will not play.
 - It does not sync. There is no account.

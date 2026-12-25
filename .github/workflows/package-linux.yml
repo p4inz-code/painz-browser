@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           APP="$(ls -d unpacked/*/ | head -1)"
-          VERSION="$(tr -d '[:space:]' < upstream/VERSION)"
+          VERSION="$(tr -d '[:space:]' < config/VERSION)"
           bash scripts/make-appimage.sh "$APP" dist "$VERSION"
 
       - name: Check that it starts

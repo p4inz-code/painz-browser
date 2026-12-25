@@ -4,6 +4,7 @@
 ;
 ; Build:  iscc /DVersion=0.1.0 /DPayload=payload.zip installer\painz.iss
 ; Silent: painz-Setup-0.1.0.exe /silent [/dir=C:\Folder]      -> exit codes as in docs/ERROR_SYSTEM.md
+; Update: painz-Setup-0.1.0.exe /silent /update               -> waits up to 2 minutes for Painz to close, then opens it
 ;         painz-Setup-0.1.0.exe /uninstall [/silent] [/data=all]
 
 #ifndef Version
@@ -79,6 +80,7 @@ begin
   if Dir <> '' then Args := Args + ' --dest "' + Dir + '"';
   if SwitchValue('data') <> '' then Args := Args + ' --data ' + SwitchValue('data');
   if HasSwitch('silent') or HasSwitch('verysilent') then Args := Args + ' --silent';
+  if HasSwitch('update') then Args := Args + ' --wait-busy 120 --relaunch';
 
   { a private profile for the setup run, so it never touches a real profile }
   Args := '-wait-for-browser --no-remote -profile "' + ExpandConstant('{tmp}\painz-setup-profile') + '" ' + Args;

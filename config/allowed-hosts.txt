@@ -11,6 +11,13 @@ curbengh.github.io
 malware-filter.gitlab.io
 raw.githubusercontent.com
 
+# The Painz updater (decision 54): once a day after first run, or when the person asks. The list of releases comes from
+# api.github.com, and a download goes through github.com to GitHub's release download hosts.
+api.github.com
+github.com
+release-assets.githubusercontent.com
+objects.githubusercontent.com
+
 # Response headers from the hosts above name this reporting endpoint. Painz does not send reports to it. It appears in
 # the log as text, not as a connection.
 a.nel.cloudflare.com

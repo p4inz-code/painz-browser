@@ -4,10 +4,12 @@
    Rule from design/WORDING.md: the page shows only what the engine measured. Nothing is filled in ahead of time. */
 
 const { PainzSetup } = ChromeUtils.importESModule("resource:///modules/painz/PainzSetup.sys.mjs");
+const { compareVersions } = ChromeUtils.importESModule("resource:///modules/painz/PainzUpdate.sys.mjs");
+const PAINZ_VERSION = Services.prefs.getStringPref('painz.version', Services.appinfo.version);
 
 const LIVE = {
-  version: Services.appinfo.version + ' (pre-release)',
-  vshort: Services.appinfo.version,
+  version: PAINZ_VERSION + (PAINZ_VERSION.includes('-') ? ' (pre-release)' : ''),
+  vshort: PAINZ_VERSION,
   installed: '',
   base: 'ESR ' + Services.appinfo.platformVersion,
   errFrom: 'inst',
@@ -165,7 +167,7 @@ function bootLive() {
     rec = await PainzSetup.readRecord(PainzSetup.defaultDest).catch(() => null);
     if (rec) {
       KEYS.path = rec.dest; LIVE.installed = rec.version;
-      KEYS.flow = Services.vc.compare(LIVE.vshort, rec.version) > 0 ? 'upd' : 'man'; KEYS.u = 0;
+      KEYS.flow = compareVersions(LIVE.vshort, rec.version) > 0 ? 'upd' : 'man'; KEYS.u = 0;
       render(); return;
     }
     render(); realWelcome();

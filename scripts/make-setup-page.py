@@ -92,6 +92,26 @@ for name in ("setup-art.gif", "setup-art.png", "favicon.png", "logo.jpg"):
 for f in (ROOT / "ui" / "painz" / "start").glob("*"):
     shutil.copy(f, dest / f.name)
 
+# Firefox applies a baseline policy to every chrome: page (security.chrome_baseline_csp.enabled, on by default since the
+# 153 line): "script-src chrome: resource: moz-src:". It blocks inline <script> blocks and inline event handlers, so each
+# page's inline script is moved into its own file next to it, in the same place and order. Nothing is switched off.
+SCRIPT_RE = re.compile(r"<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>", re.S)
+for page in sorted(dest.glob("*.html")):
+    text = page.read_text(encoding="utf-8")
+    count = 0
+
+    def lift(m, page=page):
+        global count
+        count += 1
+        name = f"{page.stem}-page{'' if count == 1 else count}.js"
+        (dest / name).write_text(m.group(2).strip("\n") + "\n", encoding="utf-8", newline="\n")
+        return f'<script src="{name}"{m.group(1)}></script>'
+
+    text = SCRIPT_RE.sub(lift, text)
+    if SCRIPT_RE.search(text) or re.search(r"\son[a-z]+\s*=\s*[\"']", text) or "javascript:" in text:
+        sys.exit(f"make-setup-page: {page.name} still has inline script, an inline handler or a javascript: link")
+    page.write_text(text, encoding="utf-8", newline="\n")
+
 # Built-in themes, generated from the design's palettes into content/builtin-themes/ (the browser maps them to
 # resource://builtin-themes/).
 import subprocess
