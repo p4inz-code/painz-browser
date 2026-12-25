@@ -53,3 +53,7 @@ jobs:
           name: a11y-report
           path: a11y-report.md
           if-no-files-found: warn
+
+      # The report is uploaded first, then the run turns red on a serious or critical fault, so a green tick means none.
+      - name: Fail on serious faults
+        run: grep -q "No serious or critical faults" a11y-report.md || { echo "::error::the accessibility audit found serious or critical faults"; exit 1; }

@@ -150,6 +150,7 @@ jobs:
 
       # The privacy gate: any host outside config/allowed-hosts.txt marks this step failed, without hiding the report.
       - name: Privacy gate
+        id: gate
         continue-on-error: true
         run: python3 scripts/check-capture.py report.md
 
@@ -163,3 +164,10 @@ jobs:
             shots/*.png
             moz.log*
           if-no-files-found: warn
+
+      # After the report is uploaded: a failed privacy gate makes the whole run red, so a green tick means it passed.
+      - name: Fail when the privacy gate failed
+        if: steps.gate.outcome == 'failure'
+        run: |
+          echo "::error::the capture shows a host that is not in config/allowed-hosts.txt"
+          exit 1
