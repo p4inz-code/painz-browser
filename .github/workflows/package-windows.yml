@@ -35,16 +35,24 @@ jobs:
           if ($got -ne $sha) { Write-Error "checksum mismatch"; exit 1 }
           Copy-Item $zip.FullName installer\payload.zip
 
-      - name: Install Inno Setup (pinned)
+      # Inno Setup 6 comes with GitHub's Windows image, so nothing is downloaded here. (Installing a pinned copy through
+      # Chocolatey stopped working when the package left its feed.) The exact version used is printed, and only 6.x is
+      # accepted, so a different major version can not slip in unseen.
+      - name: Inno Setup from the runner image
         shell: pwsh
-        # The hosted image may already have a newer Inno Setup. The pinned version replaces it, so every build uses the same one.
-        run: choco install innosetup --version=6.4.3 --allow-downgrade --no-progress -y
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { Write-Error "Inno Setup 6 is not on this runner image"; exit 1 }
+          $v = (Get-Item $iscc).VersionInfo.ProductVersion
+          "Inno Setup version: $v"
+          if (-not ($v -match '^6\.')) { Write-Error "expected Inno Setup 6, found $v"; exit 1 }
 
       - name: Build the setup
         shell: pwsh
         run: |
           $ver = (Get-Content config\VERSION).Trim()
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$ver" "/DPayload=payload.zip" "/O$PWD\dist" installer\painz.iss
+          if ($LASTEXITCODE) { Write-Error "Inno Setup failed with exit code $LASTEXITCODE"; exit $LASTEXITCODE }
           Get-ChildItem dist
           $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
           $h = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()

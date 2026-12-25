@@ -110,7 +110,31 @@ for page in sorted(dest.glob("*.html")):
     text = SCRIPT_RE.sub(lift, text)
     if SCRIPT_RE.search(text) or re.search(r"\son[a-z]+\s*=\s*[\"']", text) or "javascript:" in text:
         sys.exit(f"make-setup-page: {page.name} still has inline script, an inline handler or a javascript: link")
+    # chrome-html.js runs before every other script on the page (see the file it writes, below).
+    first = text.find("<script")
+    if first < 0:
+        sys.exit(f"make-setup-page: {page.name} has no script, so chrome-html.js has nowhere to go")
+    text = text[:first] + '<script src="chrome-html.js"></script>' + text[first:]
     page.write_text(text, encoding="utf-8", newline="\n")
+
+# Firefox also cleans HTML that a privileged page sets through innerHTML, and that cleaning drops form controls (buttons,
+# inputs), so every Painz control would vanish. Painz pages write only their own templates, with outside text passed
+# through esc(), and the baseline policy above stops any inline script or handler from running. So on these pages
+# innerHTML parses through setHTMLUnsafe, which reads the same HTML without that cleaning. Only the built browser pages
+# get this file; the design prototype on the web does not.
+(dest / "chrome-html.js").write_text("""'use strict';
+/* Written by scripts/make-setup-page.py. On Painz's chrome: pages, innerHTML uses setHTMLUnsafe, because Firefox's
+   cleaning of privileged HTML drops buttons and inputs. Scripts and inline handlers still can not run: the chrome:
+   baseline policy blocks them. Outside text is escaped by the pages before it is written. */
+(() => {
+  const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (!d || typeof Element.prototype.setHTMLUnsafe !== 'function') return;
+  Object.defineProperty(Element.prototype, 'innerHTML', {
+    configurable: true, enumerable: d.enumerable, get: d.get,
+    set(v) { this.setHTMLUnsafe(String(v)); },
+  });
+})();
+""", encoding="utf-8", newline="\n")
 
 # Built-in themes, generated from the design's palettes into content/builtin-themes/ (the browser maps them to
 # resource://builtin-themes/).

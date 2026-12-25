@@ -51,16 +51,29 @@ export class PainzCommandLine {
       waitBusySeconds: Number(cmdLine.handleFlagWithParam("wait-busy", false)) || 0,
       relaunch: cmdLine.handleFlag("relaunch", false),
     };
-    lazy.PainzSetup.run(action, opts).then(
+    // No window opens for a setup action, and Firefox quits when it has no window. Without this the browser shut down
+    // in the middle of a long action (an install copies hundreds of megabytes) and the work was cut off.
+    Services.startup.enterLastWindowClosingSurvivalArea();
+    const finish = code => {
+      Services.startup.exitLastWindowClosingSurvivalArea();
+      Services.startup.quit(Ci.nsIAppStartup.eForceQuit, code);
+    };
+    let work;
+    try {
+      work = lazy.PainzSetup.run(action, opts);
+    } catch (err) {
+      work = Promise.reject(err);
+    }
+    work.then(
       async result => {
         console.log("painz-setup:", JSON.stringify(result));
         await note("result: " + JSON.stringify(result));
-        Services.startup.quit(Ci.nsIAppStartup.eForceQuit, result.exit ?? 0);
+        finish(result.exit ?? 0);
       },
       async err => {
         console.error("painz-setup failed:", err);
         await note("failed: " + String(err) + " " + (err && err.stack));
-        Services.startup.quit(Ci.nsIAppStartup.eForceQuit, 1);
+        finish(1);
       }
     );
   }

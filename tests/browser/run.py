@@ -223,10 +223,10 @@ try:
         rec("pass" if ok else "fail", "Painz page %s loads and its script runs" % page.split("?")[0], json.dumps(got)[:160])
     blocked = chrome("""
       return Services.console.getMessageArray()
-        .filter(m => /Content.Security.Policy|Content Security Policy/i.test(m.message || m.errorMessage || '') && /painz/.test((m.message || '') + (m.sourceName || '')))
+        .filter(m => /Content.Security.Policy|Content Security Policy|Removing unsafe node|Removed unsafe attribute|Flattening unsafe node/i.test(m.message || m.errorMessage || '') && /painz|-page\.js|chrome-html/.test((m.message || '') + (m.sourceName || '')))
         .map(m => String(m.errorMessage || m.message).slice(0, 160)).slice(0, 5);
     """)
-    rec("pass" if not blocked else "fail", "nothing on Painz's pages is blocked by the browser's security policy", json.dumps(blocked)[:300])
+    rec("pass" if not blocked else "fail", "nothing on Painz's pages is blocked or stripped by the browser's protections", json.dumps(blocked)[:300])
     # Workspaces keep their own data: create one, see it listed, remove it.
     ws = chrome("""
       const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs');
