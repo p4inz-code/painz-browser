@@ -1,0 +1,62 @@
+name: screenshots
+
+# Real screenshots of a finished Linux build, for the README and the website (tests/browser/shots.py). Manual: give the
+# run id of a build run that made the Linux archive. The pictures are uploaded as an artifact. Nothing is committed here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run id of a build run with the Linux archive'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download and verify the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.build_run_id }}" -R "${{ github.repository }}" -n painz-browser-linux-x86_64 -D dl
+          (cd dl && sha256sum -c ./*.sha256)
+          mkdir app && tar -xJf dl/*.tar.xz -C app
+
+      - name: Install libraries, geckodriver, selenium and the capture tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb imagemagick webp fonts-noto-core libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
+          URL="$(grep ^URL= upstream/GECKODRIVER | cut -d= -f2-)"; SHA="$(grep ^SHA256= upstream/GECKODRIVER | cut -d= -f2-)"
+          curl --fail --location --proto '=https' --tlsv1.2 -o gd.tgz "$URL"
+          echo "$SHA  gd.tgz" | sha256sum -c -
+          tar -xzf gd.tgz
+          python3 -m pip install -r tests/browser/requirements.txt
+
+      - name: Take the screenshots
+        run: |
+          set -uo pipefail
+          Xvfb :99 -screen 0 1440x900x24 >/dev/null 2>&1 &
+          sleep 2
+          DISPLAY=:99 python3 tests/browser/shots.py "$(ls -d app/*/ | head -1)" "$PWD/geckodriver" shots || echo "the screenshot run stopped early"
+          for f in shots/*.png; do cwebp -quiet -q 82 "$f" -o "${f%.png}.webp"; done
+          cat shots/shots.json || true
+          ls -la shots
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: painz-screenshots
+          path: |
+            shots/*.webp
+            shots/shots.json
+          if-no-files-found: warn
