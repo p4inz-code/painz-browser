@@ -32,6 +32,7 @@ jobs:
           mkdir app && tar -xJf dl/*.tar.xz -C app
 
       - name: Install libraries, geckodriver, selenium and the capture tools
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           sudo apt-get update -q
@@ -43,6 +44,7 @@ jobs:
           python3 -m pip install -r tests/browser/requirements.txt
 
       - name: Take the screenshots
+        timeout-minutes: 15
         run: |
           set -uo pipefail
           Xvfb :99 -screen 0 1440x900x24 >/dev/null 2>&1 &
