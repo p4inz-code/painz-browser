@@ -225,6 +225,21 @@ def watched(win_js, el_js):
     return chrome(f"const w = {win_js}, el = {el_js}; const a = w?.document.activeElement; return {{events: el?.__pz || null, focus: a ? (a.id || a.tagName) : null, windowFocused: w?.document.hasFocus()}}")
 
 
+def pclick(panel_id, el_js_in_frame):
+    """A real click on a control inside a toolbar panel. A panel is a popup window of its own, so its place on screen
+    comes from getOuterScreenRect(), then the page's offset inside the panel, then the control's place in the page."""
+    def where():
+        return chrome(f"""const doc = {BROWSER}.document, panel = doc.getElementById('{panel_id}'); if (!panel || panel.state !== 'open') return null;
+          const frame = panel.querySelector('iframe'), d = frame.contentDocument, el = (function(document) {{ return {el_js_in_frame}; }})(d);
+          if (!el) return null;
+          const scr = panel.getOuterScreenRect(), pr = panel.getBoundingClientRect(), fr = frame.getBoundingClientRect(), er = el.getBoundingClientRect();
+          return [Math.round(scr.left + (fr.left - pr.left) + er.left + er.width / 2), Math.round(scr.top + (fr.top - pr.top) + er.top + er.height / 2)];""")
+    xy = wait(where, 10)
+    if not xy:
+        raise RuntimeError("not on screen in the panel: " + el_js_in_frame[:60])
+    xdo("mousemove", xy[0], xy[1]); time.sleep(0.15); xdo("click", 1); time.sleep(0.4)
+
+
 def panel_text(panel_id):
     return chrome(f"return {panel_win(panel_id)}?.document.body?.innerText || ''") or ""
 
@@ -245,6 +260,8 @@ def in_panel(panel_id, fn):
 
 
 def chrome_history():
+    # Burn's "Open tabs" choice closes every window and opens a new one, so this first moves to whichever is open now.
+    back_to_browser()
     drv.set_context("chrome")
     try:
         return drv.execute_async_script("""
@@ -351,7 +368,7 @@ try:
         if not wait(lambda: chrome(f"return !!{pw}?.document.getElementById('nm')"), 10):
             return False, "the workspaces panel opened without its name field"
         watch(pw, f"{pw}.document.getElementById('nm')")
-        xclick(pw, f"{pw}.document.getElementById('nm')")
+        pclick("painz-workspaces-panel", "document.getElementById('nm')")
         xdo("type", "--delay", "60", "Kids"); time.sleep(0.4)
         xdo("key", "Return"); time.sleep(1.5)
         diag = watched(pw, f"{pw}.document.getElementById('nm')")
@@ -369,7 +386,7 @@ try:
         if not wait(lambda: chrome(f"return !!{pw}?.document.querySelector('[data-t=strict]')"), 10):
             return False, "no Strict choice in the protection panel: " + panel_text("painz-shield-panel").replace(chr(10), " ")[:100]
         watch(pw, f"{pw}.document.querySelector('[data-t=strict]')")
-        xclick(pw, f"{pw}.document.querySelector('[data-t=strict]')"); time.sleep(1.5)
+        pclick("painz-shield-panel", "document.querySelector('[data-t=strict]')"); time.sleep(1.5)
         diag = watched(pw, f"{pw}.document.querySelector('[data-t=strict]')")
         saved = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.granularOverrides', '')") or ""
         return "wikipedia" in saved, f"clicked Strict; saved for wikipedia: {'wikipedia' in saved}; button got {json.dumps(diag)}; panel says: {panel_text('painz-shield-panel').replace(chr(10), ' ')[:60]}"
