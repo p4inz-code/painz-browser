@@ -215,6 +215,16 @@ def panel_win(panel_id):
     return f"{BROWSER}.document.querySelector('#{panel_id} iframe')?.contentWindow"
 
 
+def watch(win_js, el_js):
+    """Counts what an element receives, so a click that does nothing says where it was lost."""
+    chrome(f"""const w = {win_js}, el = {el_js}; if (el && !el.__pz) {{ el.__pz = {{}};
+      for (const t of ['mousedown', 'mouseup', 'click', 'focus', 'keydown', 'input', 'submit']) el.addEventListener(t, () => {{ el.__pz[t] = (el.__pz[t] || 0) + 1; }}, true); }}""")
+
+
+def watched(win_js, el_js):
+    return chrome(f"const w = {win_js}, el = {el_js}; const a = w?.document.activeElement; return {{events: el?.__pz || null, focus: a ? (a.id || a.tagName) : null, windowFocused: w?.document.hasFocus()}}")
+
+
 def panel_text(panel_id):
     return chrome(f"return {panel_win(panel_id)}?.document.body?.innerText || ''") or ""
 
@@ -340,12 +350,14 @@ try:
         pw = panel_win("painz-workspaces-panel")
         if not wait(lambda: chrome(f"return !!{pw}?.document.getElementById('nm')"), 10):
             return False, "the workspaces panel opened without its name field"
+        watch(pw, f"{pw}.document.getElementById('nm')")
         xclick(pw, f"{pw}.document.getElementById('nm')")
         xdo("type", "--delay", "60", "Kids"); time.sleep(0.4)
         xdo("key", "Return"); time.sleep(1.5)
+        diag = watched(pw, f"{pw}.document.getElementById('nm')")
         listed = "Kids" in panel_text("painz-workspaces-panel")
         made = chrome("const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs'); return PainzWorkspaces.list().some(w => w.name === 'Kids')")
-        return bool(listed and made), f"typed Kids and pressed Enter; listed in the panel: {listed}; saved: {made}"
+        return bool(listed and made), f"typed Kids and pressed Enter; listed in the panel: {listed}; saved: {made}; field got {json.dumps(diag)}"
     step("Leena", "workspaces", "adds a Kids workspace", leena_workspace)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
@@ -356,9 +368,11 @@ try:
         pw = panel_win("painz-shield-panel")
         if not wait(lambda: chrome(f"return !!{pw}?.document.querySelector('[data-t=strict]')"), 10):
             return False, "no Strict choice in the protection panel: " + panel_text("painz-shield-panel").replace(chr(10), " ")[:100]
+        watch(pw, f"{pw}.document.querySelector('[data-t=strict]')")
         xclick(pw, f"{pw}.document.querySelector('[data-t=strict]')"); time.sleep(1.5)
+        diag = watched(pw, f"{pw}.document.querySelector('[data-t=strict]')")
         saved = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.granularOverrides', '')") or ""
-        return "wikipedia" in saved, f"clicked Strict; saved for wikipedia: {'wikipedia' in saved}; panel says: {panel_text('painz-shield-panel').replace(chr(10), ' ')[:90]}"
+        return "wikipedia" in saved, f"clicked Strict; saved for wikipedia: {'wikipedia' in saved}; button got {json.dumps(diag)}; panel says: {panel_text('painz-shield-panel').replace(chr(10), ' ')[:60]}"
     step("Leena", "protection per site", "sets Strict for one site", leena_shield)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
