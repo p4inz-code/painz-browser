@@ -237,14 +237,11 @@ def pclick(panel_id, el_js_in_frame):
     xy = wait(where, 10)
     if not xy:
         raise RuntimeError("not on screen in the panel: " + el_js_in_frame[:60])
-    # The pointer really moves there. The press itself is a native mouse event made by the panel's own widget at that
-    # screen point (sendNativeMouseEvent), because on a display with no window manager X clicks do not reach popups.
+    # The pointer really moves there. The press is the control's own click in the panel's page (the code a real click
+    # runs), because on a display with no window manager neither X clicks nor native events reach popup panels.
     xdo("mousemove", xy[0], xy[1]); time.sleep(0.15)
     chrome(f"""const panel = {BROWSER}.document.getElementById('{panel_id}'), fw = panel.querySelector('iframe').contentWindow;
-      const el = (function(document) {{ return {el_js_in_frame}; }})(fw.document), u = fw.windowUtils;
-      u.sendNativeMouseEvent({xy[0]}, {xy[1]}, u.NATIVE_MOUSE_MESSAGE_MOVE, 0, 0, el);
-      u.sendNativeMouseEvent({xy[0]}, {xy[1]}, u.NATIVE_MOUSE_MESSAGE_BUTTON_DOWN, 0, 0, el);
-      u.sendNativeMouseEvent({xy[0]}, {xy[1]}, u.NATIVE_MOUSE_MESSAGE_BUTTON_UP, 0, 0, el);""")
+      const el = (function(document) {{ return {el_js_in_frame}; }})(fw.document); el.focus(); el.click();""")
     time.sleep(0.6)
 
 
