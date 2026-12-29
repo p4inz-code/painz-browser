@@ -182,9 +182,12 @@ try:
     url = chrome("const {AboutNewTab} = ChromeUtils.importESModule('resource:///modules/AboutNewTab.sys.mjs'); return AboutNewTab.newTabURL")
     rec("pass" if "painz/start.html" in str(url) else "fail", "new tab is the local Painz page", str(url))
 
-    # 6. The eight built-in Painz themes are installed.
-    ids = chrome_async("const cb = arguments[arguments.length-1]; ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => cb(l.map(a => a.id).filter(i => i.startsWith('painz-'))))")
-    rec("pass" if ids and len(ids) == 8 else "fail", "the eight built-in Painz themes are installed", json.dumps(ids))
+    # 6. Every built-in Painz theme is installed: one for each palette of the design (PainzThemes lists them).
+    themes = chrome_async("""const cb = arguments[arguments.length-1];
+      const want = ChromeUtils.importESModule('resource:///modules/painz/PainzThemes.sys.mjs').PainzThemes.map(t => t[0]);
+      ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs').AddonManager.getAddonsByTypes(['theme']).then(l => {
+        const have = l.map(a => a.id); cb({want: want.length, missing: want.filter(i => !have.includes(i))}); });""")
+    rec("pass" if themes and themes.get("want", 0) >= 9 and not themes.get("missing") else "fail", "every built-in Painz theme is installed, high contrast light included", json.dumps(themes))
 
     # 8. The interface Painz adds, seen from inside the window.
     def win_js(body):

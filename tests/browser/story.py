@@ -432,7 +432,9 @@ try:
         body = drv.find_element(By.TAG_NAME, "body").text
         tor = json.loads(body).get("IsTor") is True
         accent = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.documentElement).getPropertyValue('--painz-accent').trim()")
-        return tor, f"IsTor={tor}; window accent {accent}"
+        torwin = chrome("return [...Services.wm.getEnumerator('navigator:browser')].some(w => w.document.documentElement.hasAttribute('painz-tor'))")
+        got = chrome(f"return {BROWSER}.document.getElementById('painz-tor-button')?.__pz || null")
+        return tor, f"IsTor={tor}; a Tor window exists: {torwin}; the Tor button received {json.dumps(got)}"
     step("Ravi", "Tor window", "opens a Tor window and checks it goes through Tor", ravi_tor)
 
     def ravi_circuit():
