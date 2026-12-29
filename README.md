@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="assets/readme/hero.png" alt="Painz Browser: the start page, a vertical tab sidebar, a bookmarks bar, a status bar and a shattered violet disc logo, in the dark Fracture theme" width="100%">
+  <img src="assets/readme/shots/start.webp" alt="Painz Browser on Linux: the local start page in the dark Fracture palette, with vertical tabs on the left and the status bar at the bottom. A real screenshot of the beta build." width="100%">
 </p>
 
 <h1 align="center">Painz Browser</h1>
-<p align="center"><b>A browser that keeps quiet.</b><br>A free, open-source, private and accessible browser built on Firefox. Windows, macOS and Linux.</p>
+<p align="center"><b>A browser that keeps quiet.</b><br>A free, open-source, private and accessible browser built on Firefox. Windows and Linux.</p>
 
 <p align="center">
   <a href="https://p4inz-code.github.io/painz-browser/app.html"><img src="assets/readme/btn-design.svg" alt="Try the interactive design prototype" width="260"></a>
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-pre--release%20%C2%B7%20sprint%201%20of%206-9b72ff?style=flat-square&labelColor=0d0a18" alt="Status: pre-release, sprint 1 of 6">
+  <img src="https://img.shields.io/badge/status-beta%20planned%2031%20Dec%202026-9b72ff?style=flat-square&labelColor=0d0a18" alt="Status: public beta planned for 31 December 2026">
   <img src="https://img.shields.io/badge/upstream-Firefox%20ESR%20153.9.0-7a6fa6?style=flat-square&labelColor=0d0a18" alt="Based on Firefox ESR 153.9.0">
   <a href="https://github.com/p4inz-code/painz-browser/stargazers"><img src="https://img.shields.io/github/stars/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=4de1ff&label=stars" alt="Stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=ffc857&label=license" alt="GPLv3 license"></a>
@@ -23,48 +23,36 @@
 
 Most browsers ask you to trade something. Chrome learns what you do. Firefox is kinder but still collects by default. Tor Browser protects you well and is hard to live in. Painz tries to be the one you actually leave open all day: it sends nothing home, blocks trackers from the first launch, opens a separate Tor window when you ask for one, and works with a screen reader and a keyboard the way a browser should.
 
-It is a fork of Firefox ESR, not a new engine. That means a mature engine, strong accessibility and security updates that keep arriving, with a small set of changes on top. The interface has been designed and built as a clickable prototype first, so every screen is settled before the engine work reaches it.
+It is a fork of Firefox ESR, not a new engine. That means a mature engine, strong accessibility and security updates that keep arriving, with a small set of changes on top. The interface was designed as a clickable prototype first, then built into the browser.
 
 There is no account, no cloud and no sponsored content. Painz is free software under the GPLv3 and is paid for by donations.
 
-> Painz Browser is in development and **has no download yet**. The interface is designed as a clickable prototype, and the Firefox-based browser is being built on GitHub Actions: a Linux and a Windows build have compiled as Painz, and the interface, Burn, the Tor window, the theme engine and the setup are written but not yet proven in a running build. Please do not install anything from this repository yet.
-
-<p align="center">
-  <img src="design/social/contact-sheet.png" alt="Six Painz Browser cards: a browser that keeps quiet, zero telemetry, one button and everything gone, Tor when you want it, made for everyone, free software paid for by donations. Design preview cards." width="100%">
-</p>
+> Painz Browser has **no download yet**. The public beta is planned for 31 December 2026. The browser builds on GitHub Actions for Linux and Windows and its tests run there, but nothing here is released, and nothing in this repository should be installed yet.
 
 <table>
 <tr>
 <td width="50%" align="center">
-<sub>Privacy settings</sub><br><br>
-<img src="design/prototype/assets/shots/settings.webp" alt="Painz privacy settings with three fingerprint protection levels" width="100%">
+<sub>Painz settings</sub><br><br>
+<img src="assets/readme/shots/settings.webp" alt="The Painz settings page with its sections for look, colours, tabs, privacy, Tor and updates" width="100%">
 </td>
 <td width="50%" align="center">
-<sub>The Tor window, in its own colour</sub><br><br>
-<img src="design/prototype/assets/shots/tor.webp" alt="A Painz Tor window in cyan showing an onion site" width="100%">
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-<sub>On a page that looks like the real web</sub><br><br>
-<img src="design/prototype/assets/shots/site-daily-planet.webp" alt="A demo news website open in Painz with vertical tabs and the protection button" width="100%">
-</td>
-<td width="50%" align="center">
-<sub>Burn: erase it all in one step</sub><br><br>
-<img src="design/prototype/assets/shots/burn.webp" alt="Painz Burn dialog listing tabs, history, cookies and cache" width="100%">
+<sub>A Tor window, with its own circuit for each site</sub><br><br>
+<img src="assets/readme/shots/tor.webp" alt="A Painz Tor window on torproject.org with its circuit panel open, listing the guard, middle and exit relays for this site" width="100%">
 </td>
 </tr>
 <tr>
 <td width="50%" align="center">
-<sub>A light palette, Bone</sub><br><br>
-<img src="design/prototype/assets/shots/light.webp" alt="Painz in the light Bone palette on a wiki article" width="100%">
+<sub>Burn: choose what to erase, in one step</sub><br><br>
+<img src="assets/readme/shots/burn.webp" alt="The Painz Burn dialog open over a web page" width="100%">
 </td>
 <td width="50%" align="center">
-<sub>Mocha theme on a web page</sub><br><br>
-<img src="design/prototype/assets/shots/mocha.webp" alt="Painz in the Mocha palette on a shop page" width="100%">
+<sub>The light Bone palette on a real website</sub><br><br>
+<img src="assets/readme/shots/site-light.webp" alt="Wikipedia open in Painz in the light Bone palette, with vertical tabs" width="100%">
 </td>
 </tr>
 </table>
+
+<sub>Real screenshots of the beta build on Linux, taken by <code>.github/workflows/screenshots.yml</code> on a virtual display with no window manager, so there is no window frame in them.</sub>
 
 ## Try the design
 
@@ -80,18 +68,20 @@ Then open http://localhost:5173. Press `Ctrl+K` for the command palette, `Alt+B`
 
 | Part | State |
 |---|---|
-| Interface design | Finished as an interactive prototype |
-| Build pipeline | Works: fetch, verify, patch, overlay. The first full Linux build is being proven |
-| Privacy layer | Written and checked against the real Firefox source. Not yet run in a built browser |
-| Branding | Generated from the logo. Not yet seen in a built browser |
-| Tor window, Burn, fingerprint levels | Designed, not built (Sprint 3) |
-| Downloads | None. There is no release |
+| Firefox ESR 153.9 base | Builds as Painz for Linux and Windows on GitHub Actions |
+| No telemetry | A ten minute idle capture of the build showed no Mozilla service and no telemetry. The only hosts were uBlock Origin's own filter lists |
+| Tracker blocking | uBlock Origin is built in. The browser tests show known ad requests blocked |
+| Tor window | In the browser tests it goes through Tor, opens onion addresses, refuses to load when tor is stopped, and gives each site its own circuit |
+| Burn, themes, workspaces, settings | Built and tested in the browser, and used end to end by the five-person story test ([docs/STORY_TEST.md](docs/STORY_TEST.md)) |
+| Updates | An in-app updater checks Painz's own releases once a day, checks each download's SHA-256 and installs only when you say so. It is new and has not yet moved one real release to the next |
+| Windows setup | Built. On GitHub Actions it installs, checks every file against its SHA-256, passes Doctor and uninstalls without leaving anything in the places it looks |
+| Downloads | None yet. The public beta is planned for 31 December 2026 |
 
 ## What makes Painz different
 
 It combines three things that other browsers have one or two of.
 
-Privacy comes first. There is no telemetry at all, and the build is checked to confirm it. uBlock Origin and strict tracking protection are on from the first launch. Fingerprint protection has three levels that you can lower for one site that breaks. A separate Tor window routes through the Tor network, and one Burn button closes everything and erases history, cookies and cache.
+Privacy comes first. There is no telemetry, and every build is checked with a ten minute capture to confirm it. uBlock Origin and strict tracking protection are on from the first launch. Fingerprint protection has three levels that you can lower for one site that breaks. A separate Tor window routes through the Tor network, and one Burn button closes everything and erases history, cookies and cache.
 
 Accessibility is a requirement. Painz keeps everything Firefox already does for screen readers, keyboard use and high contrast. Everything added has to meet WCAG 2.2 AA, and every shortcut and menu works from the keyboard.
 
@@ -130,20 +120,20 @@ python scripts/validate.py
 
 ## Known limitations
 
-Stated plainly. There is no download. No full build has finished yet. Nothing has run inside a built browser, so every privacy claim is a design target until its test exists (the list is in [design/WORDING.md](design/WORDING.md)). The screen-reader, keyboard-only and zoom checks in [design/TESTING.md](design/TESTING.md) are not done. Windows and macOS builds have not been tried. Painz is desktop only, with no phone version planned.
+Stated plainly. There is no download yet. Nothing is code signed, so Windows shows an "unknown publisher" warning the first time. There is no macOS build. The screen-reader and keyboard-only checks in [design/TESTING.md](design/TESTING.md) are done by a person on the beta draft, before it is published. The window frame Painz draws itself is checked on a real desktop, not on the build machines. Painz is desktop only, with no phone version planned.
 
 ## Roadmap
 
-Painz is built in six sprints of ten milestones each, about one milestone a week. The honest estimate to a stable 1.0 is about 60 weeks, with a public beta around week 40. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Painz is built in six sprints of ten milestones each. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Sprint | Name | Result |
 |---|---|---|
-| 1 | Foundation | A branded, private, buildable browser on three platforms (in progress) |
-| 2 | The interface | The Painz look and feel |
-| 3 | Privacy features | Fingerprint levels, Burn and the Tor window |
-| 4 | Distribution and trust | Installers, updater, website and the public beta |
+| 1 | Foundation | A branded, private browser that builds for Linux and Windows. Done |
+| 2 | The interface | The Painz look and feel. Done |
+| 3 | Privacy features | Fingerprint levels, Burn and the Tor window. Done |
+| 4 | Distribution and trust | Setup, the updater, the website and the public beta. In its last checks |
 | 5 | Beta hardening | Compatibility, performance, security and languages |
-| 6 | Stable | An outside audit, signing and the 1.0 release |
+| 6 | Stable | An outside audit and the 1.0 release |
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
@@ -160,15 +150,6 @@ Painz is built in six sprints of ten milestones each, about one milestone a week
 - [Security](SECURITY.md): how to report a problem
 - [Third-party notices](THIRD_PARTY_NOTICES.md): licences for Firefox and other bundled parts
 - [Changelog](CHANGELOG.md): what changed
-
-## Related projects
-
-Same author, same approach, nearby problems:
-
-- [Kanvaz](https://github.com/p4inz-code/kanvaz): a free, offline reference board for VFX and 3D artists
-- [kinoz](https://github.com/p4inz-code/kinoz): a calm, offline media player
-- [Mink](https://github.com/p4inz-code/mink): a programming language that compiles to one Windows executable
-- [Repose Vault](https://github.com/p4inz-code/repose-vault): an airgapped desktop vault with no network calls
 
 ## License
 
@@ -193,11 +174,19 @@ I make these tools on my own and keep them free. If one helped you, you can chip
 
 </div>
 
-## More from P4INZ
+## More from P4inz Interactive Labs
 
-- [Kanvaz](https://atharvapatil.tech/kanvaz/): Your references, connected.
-- [BeamDrop](https://atharvapatil.tech/beamdrop/): Send files to your phone over your own Wi-Fi.
-- [MINK](https://atharvapatil.tech/projects/mink/): A programming language that compiles to one native Windows .exe.
-- [Project Ascent](https://atharvapatil.tech/ascent/): A climber, a rotten tower, and levels that re-roll every time you die.
+- [Kanvaz](https://p4inz-code.github.io/kanvaz/): a free, offline reference board for VFX and 3D artists. Images, 3D models, video and notes on one canvas.
+- [Kanvaz Mini](https://p4inz-code.github.io/kanvaz/guide/kanvaz-mini.html): a small reference window that stays on top.
+- [OutlineDesk](https://p4inz-code.github.io/outlinedesk/): an offline production planner for animation, VFX and game studios.
+- [Ropework](https://p4inz-code.github.io/ropework/): a calm version control client for studios that use Perforce Helix Core.
+- [kinoz](https://atharvapatil.tech/kinoz/): a calm, offline media player for video, music, images and GIFs.
+- [BeamDrop](https://p4inz-code.github.io/beamdrop/): send files to your phone or another computer over your own Wi-Fi, with no cloud.
+- [Crossport](https://atharvapatil.tech/projects/crossport/): copy and move files between drives on Windows, review the plan first and check what landed.
+- [TextRepairo](https://github.com/p4inz-code/TextRepairo): an offline text fixer that turns messy text into clear English with a local model.
+- [Repose Vault](https://atharvapatil.tech/projects/repose-vault/): an airgapped desktop vault that makes no network calls.
+- [MINK](https://p4inz-code.github.io/mink/): a programming language that compiles to one native Windows .exe.
+- [Glint](https://atharvapatil.tech/projects/glint/): brightness and volume controls for Windows.
+- [Project Ascent](https://p4inz-code.itch.io/project-ascent): a hard pixel-art platformer whose levels rebuild every time you die.
 
 All projects are on [atharvapatil.tech/work](https://atharvapatil.tech/work/), the portfolio is [atharvapatil.tech](https://atharvapatil.tech/), the code is at [github.com/p4inz-code](https://github.com/p4inz-code) and email is [atharva.patil.cg@gmail.com](mailto:atharva.patil.cg@gmail.com).

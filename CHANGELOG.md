@@ -118,5 +118,6 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - A hidden network call. Firefox downloads fingerprint overrides from Mozilla's servers. That setting is now locked off.
 
 ### Docs
+- The README and the website show real screenshots of the beta build instead of design previews, with the status, the updater and the five-person story test brought up to date. The README's "More from P4inz Interactive Labs" lists the studio's other apps.
 - Public claims are audited. `design/WORDING.md` lists every claim, its status and the proof it needs. Three claims were softened because they said more than can be shown yet.
 - A test script. `design/TESTING.md` covers the keyboard-only, NVDA, Narrator, zoom and contrast checks that need a person.
