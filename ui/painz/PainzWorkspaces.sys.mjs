@@ -3,7 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // Workspaces (milestone 2.5). A workspace is a Firefox container: it keeps its own cookies, logins and site data apart
-// from the others, so work and personal never mix. "Personal" is the default, with no container. The Tor window's own
+// from the others, so work and personal never mix. "Default" is the one with no container (it was called Personal, which
+// clashed with Firefox's own built-in Personal container). The Tor window's own
 // container is not listed here. The pure helpers are tested outside the browser.
 
 export const COLORS = ["blue", "turquoise", "green", "yellow", "orange", "red", "pink", "purple"];
@@ -14,10 +15,13 @@ export function validName(name) {
   return typeof name === "string" && NAME_RE.test(name.trim());
 }
 
-// The list shown to the person: Personal first, then each container, never the Tor one.
-export function listFrom(identities) {
-  const rest = identities.filter(i => i.name !== TOR_NAME).map(i => ({ id: i.userContextId, name: i.name, color: i.color }));
-  return [{ id: 0, name: "Personal", color: "default" }, ...rest];
+// The list shown to the person: Default first, then each container, never the Tor one. Firefox's built-in containers
+// have no name field, only a translation id, so their label comes from labelOf (ContextualIdentityService).
+export function listFrom(identities, labelOf = () => "") {
+  const rest = identities
+    .map(i => ({ id: i.userContextId, name: i.name || labelOf(i.userContextId) || "Workspace " + i.userContextId, color: i.color }))
+    .filter(i => i.name !== TOR_NAME);
+  return [{ id: 0, name: "Default", color: "default" }, ...rest];
 }
 
 export const PainzWorkspaces = {
@@ -25,7 +29,8 @@ export const PainzWorkspaces = {
     return ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs").ContextualIdentityService;
   },
   list() {
-    return listFrom(this.service().getPublicIdentities());
+    const svc = this.service();
+    return listFrom(svc.getPublicIdentities(), id => svc.getUserContextLabel(id));
   },
   create(name, color) {
     if (!validName(name)) {

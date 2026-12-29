@@ -99,10 +99,14 @@ t("palette: every typed word must match, in any order", () => {
   assert.equal(filterCommands(l, "zzzz").length, 0);
   assert.equal(filterCommands(l, "  ").length, l.length);
 });
-t("workspaces: names are checked, Personal comes first, the Tor container is hidden", () => {
+t("workspaces: names are checked, Default comes first, the Tor container is hidden, built-in names are read", () => {
   assert.ok(validName("Work") && validName("Shopping 2") && !validName("") && !validName("<b>") && !validName("x".repeat(40)));
   const l = listFrom([{ userContextId: 5, name: "Work", color: "blue" }, { userContextId: 6, name: "Painz Tor", color: "purple" }]);
-  assert.deepEqual(l.map(w => w.name), ["Personal", "Work"]);
+  assert.deepEqual(l.map(w => w.name), ["Default", "Work"]);
+  // Firefox's built-in containers have no name field, only a translation id; the label comes from Firefox.
+  const b = listFrom([{ userContextId: 1, l10nId: "user-context-personal", color: "blue" }], id => (id === 1 ? "Personal" : ""));
+  assert.deepEqual(b.map(w => w.name), ["Default", "Personal"]);
+  assert.ok(!b.some(w => w.name === undefined || w.name === "undefined"));
   assert.ok(COLORS.includes("blue"));
 });
 t("search: the onion engines have valid version 3 addresses and unique names", () => {
