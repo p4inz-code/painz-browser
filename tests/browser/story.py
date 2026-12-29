@@ -367,6 +367,10 @@ try:
         pw = panel_win("painz-workspaces-panel")
         if not wait(lambda: chrome(f"return !!{pw}?.document.getElementById('nm')"), 10):
             return False, "the workspaces panel opened without its name field"
+        time.sleep(1)
+        box = chrome("""const p = document.getElementById('painz-workspaces-panel') || Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('painz-workspaces-panel');
+          const r = p.getOuterScreenRect(), b = p.getBoundingClientRect(); return {state: p.state, screen: [r.left, r.top, r.width, r.height], client: [b.left, b.top, b.width, b.height]};""")
+        shot("leena-workspaces-panel-open")
         watch(pw, f"{pw}.document.getElementById('nm')")
         pclick("painz-workspaces-panel", "document.getElementById('nm')")
         xdo("type", "--delay", "60", "Kids"); time.sleep(0.4)
@@ -374,7 +378,7 @@ try:
         diag = watched(pw, f"{pw}.document.getElementById('nm')")
         listed = "Kids" in panel_text("painz-workspaces-panel")
         made = chrome("const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs'); return PainzWorkspaces.list().some(w => w.name === 'Kids')")
-        return bool(listed and made), f"typed Kids and pressed Enter; listed in the panel: {listed}; saved: {made}; field got {json.dumps(diag)}"
+        return bool(listed and made), f"typed Kids and pressed Enter; listed: {listed}; saved: {made}; field got {json.dumps(diag)}; panel {json.dumps(box)}"
     step("Leena", "workspaces", "adds a Kids workspace", leena_workspace)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
