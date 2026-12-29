@@ -54,13 +54,13 @@ h3{font:600 14px/1.3 var(--ui);margin:18px 0 8px}
 <body>
 <div class="wrap">
   <nav class="toc" aria-label="Sections">
-    <a href="#look">Look</a><a href="#colours">Colours</a><a href="#shape">Shape and text</a><a href="#tabs">Tabs</a>
-    <a href="#check">Contrast</a><a href="#share">Share</a><a href="#priv">Privacy</a><a href="#tor">Onion and Tor</a><a href="#about">About</a>
+    <a href="#look">Look</a><a href="#colours">Colours</a><a href="#effects">Effects</a><a href="#shape">Shape and text</a><a href="#tabs">Tabs</a>
+    <a href="#check">Contrast</a><a href="#share">Share</a><a href="#priv">Privacy</a><a href="#tor">Onion and Tor</a><a href="#ext">Extensions</a><a href="#about">About</a>
   </nav>
   <main>
     <div><h1>Painz settings</h1><p class="saved" id="saved" role="status" aria-live="polite"></p></div>
-    <section id="look"></section><section id="colours"></section><section id="shape"></section><section id="tabs"></section>
-    <section id="check"></section><section id="share"></section><section id="priv"></section><section id="tor"></section><section id="about"></section>
+    <section id="look"></section><section id="colours"></section><section id="effects"></section><section id="shape"></section><section id="tabs"></section>
+    <section id="check"></section><section id="share"></section><section id="priv"></section><section id="tor"></section><section id="ext"></section><section id="about"></section>
   </main>
 </div>
 <div id="veil" hidden></div><div id="tip" hidden></div>
@@ -77,7 +77,15 @@ const pick = (g, v, on, h, s = '') => `<button type="button" class="pick edge" r
 const slider = (k, v, lo, hi, step, unit, label) => `<div class="slr"><div class="tr" data-sl="${k}" data-lo="${lo}" data-hi="${hi}" data-step="${step}"><i class="fill" style="width:${(v - lo) / (hi - lo) * 100}%"></i><span class="th" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}" style="left:${(v - lo) / (hi - lo) * 100}%"></span></div><output>${v}${unit}</output></div>`;
 const NAMES = { bg: 'Window background', surface: 'Toolbar and panels', surface2: 'Fields and hover', surface3: 'Selected and pressed', text: 'Text', dim: 'Quiet text', line: 'Dividers', bstrong: 'Control borders' };
 const ACCENTS = ['#9b72ff', '#6ea8ff', '#ff7ac6', '#ffc857', '#7dff6a', '#ff6b81', '#5b2fd0', '#4de1ff'];
-const PARTS = ['look', 'colours', 'shape', 'tabs', 'check', 'share', 'priv', 'tor', 'about'];
+const PARTS = ['look', 'colours', 'effects', 'shape', 'tabs', 'check', 'share', 'priv', 'tor', 'ext', 'about'];
+const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
+const BUILT_IN = 'uBlock0@raymondhill.net';
+let EXT = [];
+async function loadExtensions() {
+  const list = await AddonManager.getAddonsByTypes(['extension']);
+  EXT = list.filter(a => !a.hidden && !a.isSystem).sort((a, b) => (a.id === BUILT_IN ? -1 : b.id === BUILT_IN ? 1 : a.name.localeCompare(b.name)));
+  draw();
+}
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 function draw() {
@@ -136,6 +144,14 @@ function draw() {
     <p class="ustat ${ucls}" role="status" aria-live="polite">${ustat}</p>${ubtn ? `<div class="btns">${ubtn}</div>` : ''}
     <div class="row"><div><b>Check for updates once a day</b><span class="d">The download starts on its own when one is found. Installing always waits for you.</span></div>${sw('updauto', auto, 'Check for updates once a day')}</div>
     <p class="sub">Painz is built on Firefox ESR and is not affiliated with Mozilla or The Tor Project.</p>`;
+  const EFX = [['flat', 'Flat', 'One colour. The quietest.'], ['gradient', 'Gradient', 'A soft fade from top to bottom.'], ['shine', 'Shine', 'A light band along the top edge.'], ['metal', 'Metal', 'Brushed bands, like polished metal.']];
+  html.effects = `<h2>Effects</h2><p class="sub">The finish of the toolbar and the sidebar. Every effect is checked so text on it stays readable.</p>
+    <div class="cards" role="radiogroup" aria-label="Effect">${EFX.map(e => `<button type="button" class="pick edge" role="radio" aria-checked="${st.effect === e[0]}" data-effect="${e[0]}"><b>${e[1]}</b><span>${e[2]}</span></button>`).join('')}</div>`;
+  html.ext = `<h2>Extensions</h2><p class="sub">Add-ons you installed, and uBlock Origin, which is built in. Painz never installs one for you.</p>
+    ${EXT.length ? EXT.map(a => `<div class="row"><div><b>${a.iconURL ? `<img src="${esc(a.iconURL)}" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:8px">` : ''}${esc(a.name)}</b><span class="d">Version ${esc(a.version)}${a.id === BUILT_IN ? ' · built in' : ''}</span></div>
+      <div class="btns" style="margin-top:0">${a.optionsURL ? `<button class="btn" data-ext-opt="${esc(a.id)}">Options</button>` : ''}${a.id === BUILT_IN ? '' : `<button class="btn" data-ext-rm="${esc(a.id)}">Remove</button>`}${sw('ext:' + a.id, a.isActive, (a.isActive ? 'Turn off ' : 'Turn on ') + a.name)}</div></div>`).join('') : '<p class="sub">Reading the list of extensions.</p>'}
+    <div class="btns"><button class="btn primary" data-act="ext-more">Find more extensions</button></div>
+    <p class="sub">Extensions come from addons.mozilla.org. They do not update by themselves. To update one, remove it and add the new version from there.</p>`;
   const keep = document.activeElement && document.activeElement.id;
   for (const k of PARTS) {
     const el = document.getElementById(k);
@@ -166,6 +182,11 @@ document.addEventListener('click', async e => {
   else if (d.act === 'copy') { await navigator.clipboard.writeText(T.exportTheme(st)); note('Your theme was copied.'); }
   else if (d.act === 'paste') { try { const next = T.importTheme(await navigator.clipboard.readText()); T.PainzTheme.set(next); note('Theme applied.'); draw(); } catch (x) { note('That was not a Painz theme, so nothing changed.'); } }
   else if (d.act === 'reset') { T.PainzTheme.reset(); note('Back to the default.'); draw(); }
+  else if (d.effect) setTheme({ effect: d.effect }, 'Effect changed.');
+  else if (d.extOpt) { const a = EXT.find(x => x.id === d.extOpt); if (a && a.optionsURL) window.open(a.optionsURL); }
+  else if (d.extRm) { const a = EXT.find(x => x.id === d.extRm); if (a) { await a.uninstall(); note(a.name + ' was removed.'); loadExtensions(); } }
+  else if (d.sw && d.sw.startsWith('ext:')) { const a = EXT.find(x => x.id === d.sw.slice(4)); if (a) { if (a.isActive) await a.disable(); else await a.enable(); note(a.name + (a.isActive ? ' is on.' : ' is off.')); loadExtensions(); } }
+  else if (d.act === 'ext-more') { window.open('https://addons.mozilla.org/firefox/extensions/'); }
   else if (d.act === 'upd-check') { U.check({ manual: true }); }
   else if (d.act === 'upd-get') { U.download(); }
   else if (d.act === 'upd-restart') { U.restartToUpdate(); }
@@ -213,6 +234,7 @@ T.PainzTheme.applyToPage(document);
 draw();
 // The update state can change while the page is open (a check or a download in the background).
 const unsub = U.subscribe(() => draw());
+loadExtensions();
 window.addEventListener('unload', unsub);
 </script>
 </body>

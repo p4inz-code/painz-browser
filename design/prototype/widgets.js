@@ -219,3 +219,11 @@ function burnFx() {
   f.innerHTML = `<div class="shardwrap">${W8.map((w, i) => `<div style="clip-path:polygon(50% 50%,${w});--dx:${D[i][0] * 300}px;--dy:${D[i][1] * 300}px;--r:${R[i]}deg;animation-delay:${.16 + i * .025}s">${logoSVG(true)}</div>`).join('')}</div><div class="cap">Burning</div>`;
   document.body.appendChild(f); setTimeout(() => f.remove(), 1150);
 }
+
+/* Each search engine's own logo (assets/engines/, sources and hashes in SOURCES.md), shown wherever an engine is chosen. */
+const ENGLOGO = { 'DuckDuckGo': 'duckduckgo.svg', 'Startpage': 'startpage.svg', 'Brave Search': 'brave.ico', 'Google': 'google.ico', 'Bing': 'bing.ico',
+  'Ecosia': 'ecosia.svg', 'Qwant': 'qwant.svg', 'Wikipedia': 'wikipedia.ico', 'Wikipedia (en)': 'wikipedia.ico', 'Perplexity': 'perplexity.svg' };
+function engLogo(name, size = 20) {
+  const f = ENGLOGO[name];
+  return f ? `<img class="englogo" src="assets/engines/${f}" alt="" width="${size}" height="${size}">` : '';
+}

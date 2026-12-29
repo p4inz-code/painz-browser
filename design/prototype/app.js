@@ -15,6 +15,7 @@ const P = {
   eye: 'M2 12l5-6h10l5 6-5 6H7zM12 9l3 3-3 3-3-3z', lay: 'M3 5h18v14H3zM3 10h18', user: 'M12 4l4 4-4 4-4-4zM4 21l4-6h8l4 6', info: 'M12 3l9 9-9 9-9-9zM12 11v5M12 8v.01', dl: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   net: 'M4 15l8-8 8 8M8 17l4-4 4 4M12 20v.01', text: 'M5 6h14M12 6v13M9 19h6', pal: 'M12 3l9 6-3 12H6L3 9z', sync: 'M5 9l4-4 4 4M9 5v10M19 15l-4 4-4-4M15 19V9'
 };
+Object.assign(P, { shieldFill: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 5.5v13', shieldBars: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM6.5 10h11M6.5 13.5h11' });
 const ico = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 /* ---------- colour maths (WCAG) ---------- */
@@ -49,7 +50,8 @@ const PRESETS = {
   nord: { name: 'Nord', theme: 'dark', accent: '#88c0d0', radius: 5, p1: '#2e3440', p2: '#88c0d0', pal: { bg: '#242933', surface: '#2e3440', surface2: '#353c4a', surface3: '#3b4252', text: '#eceff4', dim: '#aeb7c7', line: '#434c5e', bstrong: '#8793ab', dt: '#ff8f9c' } },
   tokyo: { name: 'Tokyo', theme: 'dark', accent: '#7aa2f7', radius: 5, p1: '#1a1b26', p2: '#7aa2f7', pal: { bg: '#13141c', surface: '#1a1b26', surface2: '#1f2335', surface3: '#2a2e45', text: '#c0caf5', dim: '#9aa5ce', line: '#2f334d', bstrong: '#7982b5' } },
   terminal: { name: 'Terminal', theme: 'dark', accent: '#7dff6a', radius: 0, p1: '#050805', p2: '#7dff6a' },
-  contrast: { name: 'High contrast', theme: 'hc', accent: '#ffe600', radius: 5, p1: '#000000', p2: '#ffe600' }
+  contrast: { name: 'High contrast dark', theme: 'hc', accent: '#ffe600', radius: 5, p1: '#000000', p2: '#ffe600' },
+  contrastlight: { name: 'High contrast light', theme: 'light', accent: '#0b3fd6', radius: 5, p1: '#ffffff', p2: '#0b3fd6', pal: { bg: '#ffffff', surface: '#ffffff', surface2: '#ffffff', surface3: '#e6e6e6', text: '#000000', dim: '#1a1a1a', line: '#000000', bstrong: '#000000' } }
 };
 const PALK = ['bg', 'surface', 'surface2', 'surface3', 'text', 'dim', 'line', 'bstrong'];
 const surf3 = () => S.pal ? S.pal.surface3 : (resolvedTheme() === 'light' ? '#ded8ec' : '#1f1738');
@@ -72,7 +74,7 @@ function apply() {
     r.style.setProperty('--accent-text', ensure(S.accent, surf, 4.5));
   }
   const app = $('#app');
-  if (app) { app.classList.toggle('layout-horizontal', S.layout === 'horizontal'); app.classList.toggle('sb-collapsed', S.collapsed && S.layout === 'vertical'); app.classList.toggle('tor', W().kind === 'tor'); app.classList.toggle('split', !!W().split); }
+  if (app) { ['gradient', 'shine', 'metal'].forEach(f => app.classList.toggle('fx-' + f, S.effect === f)); app.classList.toggle('layout-horizontal', S.layout === 'horizontal'); app.classList.toggle('sb-collapsed', S.collapsed && S.layout === 'vertical'); app.classList.toggle('tor', W().kind === 'tor'); app.classList.toggle('split', !!W().split); }
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => S.theme === 'auto' && apply());
 
@@ -156,8 +158,8 @@ function tabHTML(t, w, opts = {}) {
   const ws = wsList(w).find(x => x.id === t.ws) || wsList(w)[0];
   const sel = (w.active === t.id && !(w.split && w.pane === 'R')) || (w.split === t.id && w.pane === 'R');
   const insplit = w.split && (w.split === t.id || w.active === t.id);
-  return `<div class="tab ${t.pinned ? 'pinned' : ''} ${insplit ? 'insplit' : ''} ${t.fresh ? 'fresh' : ''}" role="tab" data-id="${t.id}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" style="--c:${ws.color}" data-tip="${esc(t.title)}${t.pinned ? ' (pinned)' : ''}" aria-label="${esc(t.title)}${t.pinned ? ', pinned' : ''}">
-    ${opts.n && !t.pinned ? `<span class="ix" aria-hidden="true">${opts.n}</span>` : ''}${favHTML(t)}${t.pinned && !opts.h ? '' : `<span class="t">${esc(t.title)}</span><span class="x" role="presentation" data-action="closetab" data-id="${t.id}">${ico('x', 'sm')}</span>`}</div>`;
+  return `<div class="tab ${t.pinned ? 'pinned' : ''} ${insplit ? 'insplit' : ''} ${t.fresh ? 'fresh' : ''}" role="tab" data-id="${t.id}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" style="--c:${ws.color}" aria-label="${esc(t.title)}${t.pinned ? ', pinned' : ''}">
+    ${opts.n && !t.pinned ? `<span class="ix" aria-hidden="true">${opts.n}</span>` : ''}${favHTML(t)}${t.pinned ? '' : `<span class="t">${esc(t.title)}</span><span class="x" role="presentation" data-action="closetab" data-id="${t.id}">${ico('x', 'sm')}</span>`}</div>`;
 }
 function renderTitlebar() {
   const w = W(), hz = S.layout === 'horizontal', ws = curWs(w);
@@ -174,6 +176,7 @@ function renderToolbar() {
   const secure = i.internal ? ['painz', 'Painz page'] : (/^http:/.test(t.url) && !/\.onion/.test(i.host) ? ['warn', 'Not secure'] : ['ok', i.host.endsWith('.onion') ? 'Onion service' : 'Secure']);
   const on = protOn(w, i.host);
   $('#toolbar').innerHTML = `
+    ${S.layout === 'vertical' ? `<button class="tb" data-action="collapse" aria-pressed="${!S.collapsed}" aria-label="${S.collapsed ? 'Show' : 'Hide'} the sidebar" data-tip="${S.collapsed ? 'Show' : 'Hide'} the sidebar (\`)">${ico('side')}</button>` : ''}
     <button class="tb" data-action="back" aria-label="Back" ${t.hi > 0 ? '' : 'disabled'}>${ico('back')}</button>
     <button class="tb" data-action="fwd" aria-label="Forward" ${t.hi < t.hist.length - 1 ? '' : 'disabled'}>${ico('fwd')}</button>
     <button class="tb" data-action="reload" aria-label="Reload">${ico('reload')}</button>
@@ -184,7 +187,8 @@ function renderToolbar() {
       <span class="ps1" aria-hidden="true">${ico('chev', 'sm')}</span><input id="omnibox" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Address and search bar" placeholder="Search with ${esc(S.engine)} or enter address" value="${esc(dispURL(t))}">
       <div id="sug" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
     </div>
-    <button class="tb" data-pop="shield" data-action="shield-pop" aria-haspopup="dialog" aria-label="Protection panel, ${t.blocked} trackers blocked on this page" style="color:${on ? 'var(--accent-text)' : 'var(--warn-text)'}">${ico('shield')}${t.blocked ? `<span class="badge" aria-hidden="true">${t.blocked}</span>` : ''}</button>
+    ${(() => { const ii = info(t.url), lv = w.kind === 'tor' ? 'tor' : (ii.internal ? S.fp : tierFor(w, ii.host)); const L = { standard: ['shield', 'Standard'], strict: ['shieldFill', 'Strict'], torlevel: ['shieldBars', 'Tor-level'], tor: ['onion', 'Tor'] }[lv] || ['shield', 'Standard'];
+      return `<button class="tb lvl lvl-${lv}" data-pop="shield" data-action="shield-pop" aria-haspopup="dialog" aria-label="Protection: ${L[1]}. ${t.blocked} trackers blocked on this page">${ico(L[0])}<span class="lvl-t">${L[1]}</span>${t.blocked ? `<span class="badge" aria-hidden="true">${t.blocked}</span>` : ''}</button>`; })()}
     <button class="tb" data-action="split" aria-pressed="${!!w.split}" aria-label="Split view" data-tip="Split view (Alt+S)">${ico('split')}</button>
     <button class="tb" data-pop="ext" data-action="ext-pop" aria-haspopup="menu" aria-label="Extensions">${ico('box')}</button>
     <button class="tb burn" data-action="burn" aria-label="Burn: erase everything" data-tip="Burn (Alt+B)">${ico('flame')}</button>
@@ -203,12 +207,7 @@ function renderSidebar() {
       ${pins.length ? `<div class="pins" role="presentation">${pins.map(t => tabHTML(t, w)).join('')}</div>` : ''}
       ${rest.map((t, i) => tabHTML(t, w, { n: i + 1 })).join('')}
     </div>
-    <div class="sb-foot">
-      ${w.kind === 'tor' ? '' : WSL.map(x => `<button class="tb" data-action="setws" data-id="${x.id}" aria-label="Switch to workspace ${esc(x.name)}" aria-pressed="${x.id === w.ws}" style="width:28px;height:28px"><span class="dot" style="--c:${x.color}"></span></button>`).join('')}
-      <span class="spacer"></span>
-      <button class="tb" data-action="collapse" aria-label="${S.collapsed ? 'Expand' : 'Collapse'} sidebar" data-tip="Collapse sidebar">${ico('side')}</button>
-      <button class="tb" data-action="settings" aria-label="Settings">${ico('gear')}</button>
-    </div>`;
+`;  /* no footer: the workspace switcher is at the top, the sidebar button in the toolbar and Settings in the menu (owner, 2026-12-29: simpler, like Chrome) */
 }
 function renderTabs() {
   const a = document.activeElement, id = a && a.classList && a.classList.contains('tab') ? a.dataset.id : null;
@@ -319,6 +318,7 @@ function settingsPage(sec) {
       <form class="srow" data-form="proxy"><span class="field edge"><input name="name" placeholder="Name" aria-label="Proxy name" data-req></span>${ddBtn('ptype', ['SOCKS5', 'HTTP'], proxyType, v => { proxyType = v; const b = $('[data-dd=ptype]'); if (b) b.firstElementChild.textContent = v; }, 'Type')}<span class="field edge grow"><input name="addr" placeholder="host:port" aria-label="Address" data-req></span><button class="btn sm primary" type="submit">Add</button></form></div>
     <div class="card"><h3>DNS and leaks</h3>${swRow('doh', 'Encrypted DNS (DNS over HTTPS)', 'Hides which sites you look up from your network.')}${selRow('dohProv', 'DNS provider', '', ['Quad9', 'Cloudflare', 'Mullvad', 'NextDNS'])}${swRow('webrtc', 'Block WebRTC local address leaks', 'Stops sites from learning your local network address.')}</div>`;
   if (sec === 'appearance') b = `<h1>Appearance</h1><p class="muted">Changes apply live. Every colour you pick is checked against WCAG 2.2 AA.</p>
+    <div class="card"><h3>Effects</h3><p>The finish of the toolbar and the sidebar.</p><div role="radiogroup" aria-label="Effect">${[['flat', 'Flat'], ['gradient', 'Gradient'], ['shine', 'Shine'], ['metal', 'Metal']].map(([v, n]) => `<button type="button" class="rad" role="radio" aria-checked="${(S.effect || 'flat') === v}" data-rad="effect" data-v="${v}"><i></i><span class="grow">${n}</span></button>`).join('')}</div></div>
     <div class="card"><h3>Themes</h3><div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset" data-action="preset" data-id="${k}" aria-pressed="${S.preset === k}" style="--p1:${p.p1};--p2:${p.p2}"><i></i><b>${p.name}</b></button>`).join('')}</div></div>
     <div class="card"><h3>Customize</h3>${selRow('theme', 'Colour mode', 'Auto follows your system.', [['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light'], ['hc', 'High contrast']])}
       <div class="setrow"><div class="l"><b>Accent colour</b><span>Pick one, or choose your own.</span></div><div class="swatches" role="group" aria-label="Accent colour">${SWATCHES.map(c => `<button class="swatch" style="--c:${c}" data-action="accent" data-c="${c}" aria-label="Accent ${c}" aria-pressed="${S.accent.toLowerCase() === c}"></button>`).join('')}<button type="button" class="cbtn edge" data-cpick aria-haspopup="dialog" aria-label="Custom accent colour" style="--cv:${S.accent}"><i></i>${S.accent}</button></div></div>
@@ -332,7 +332,7 @@ function settingsPage(sec) {
       <div class="setrow"><div class="l"><b>Keyboard shortcuts</b><span>Every action is reachable by keyboard and from the command palette (Ctrl+K).</span></div><button class="btn" data-action="help">${ico('kbd', 'sm')} Show shortcuts</button></div></div>
     <div class="card"><h3>Standard</h3><p>The browser's own interface is built to WCAG 2.2 AA, checked with automated tests and with NVDA and Narrator before each release. Web pages are only as accessible as their authors made them.</p></div>`;
   if (sec === 'search') b = `<h1>Search</h1><p class="muted">Suggestions come from your own history only. Nothing you type is sent while you type.</p>
-    <div class="card"><h3>Default search engine</h3><div role="radiogroup" aria-label="Default search engine">${ENG.map(e => `<button type="button" class="rad" role="radio" aria-checked="${S.engine === e}" data-rad="engine" data-v="${esc(e)}"><i></i><span class="grow">${esc(e)}</span></button>`).join('')}</div></div>
+    <div class="card"><h3>Default search engine</h3><div role="radiogroup" aria-label="Default search engine">${ENG.map(e => `<button type="button" class="rad" role="radio" aria-checked="${S.engine === e}" data-rad="engine" data-v="${esc(e)}"><i></i>${engLogo(e, 18)}<span class="grow">${esc(e)}</span></button>`).join('')}</div></div>
     ${S.onion ? `<div class="card"><h3>Onion search engines <span class="tagonion">ONION</span></h3><p>Shown only because Onion & Tor features are on. They work in Tor windows.</p><div role="radiogroup" aria-label="Onion search engines">${ONIONENG.map(e => `<button type="button" class="rad" role="radio" aria-checked="${S.engine === e}" data-rad="engine" data-v="${esc(e)}"><i></i><span class="grow">${esc(e)}</span></button>`).join('')}</div></div>` : `<div class="card"><h3>More engines</h3><p class="muted">Some engines are hidden. Turn on Onion & Tor features in <a href="#" data-nav="painz://settings#network">Network & Tor</a> to see them.</p></div>`}`;
   if (sec === 'workspaces') b = `<h1>Workspaces</h1><p class="muted">Each workspace has its own cookies and logins, so work and personal never mix.</p><div class="card">${WSL.map(x => `<div class="srow"><span class="dot" style="--c:${x.color}"></span><span class="field edge grow"><input data-wsname="${x.id}" value="${esc(x.name)}" aria-label="Name of workspace ${esc(x.name)}"></span>${ddBtn('wsp-' + x.id, [['direct', 'Direct']].concat(proxies.map(p => [p.name, p.name])), x.proxy, v => { x.proxy = v; renderAll(); }, 'Connection for ' + x.name)}<button class="btn sm" data-action="delws" data-id="${x.id}" ${WSL.length < 2 ? 'disabled' : ''}>Delete</button></div>`).join('')}<p><button class="btn" data-action="newws">${ico('plus', 'sm')} New workspace</button></p></div>`;
   if (sec === 'ext') b = `<h1>Extensions</h1><div class="card"><div class="srow"><span class="fav" style="--fc:#800000">u</span><span class="grow"><b>uBlock Origin</b> <span class="muted">bundled · verified</span><br><small class="muted">Blocks ads and trackers. Cannot be removed, can be paused per site.</small></span><span class="pill-lock">${ico('check', 'sm')} On</span></div><div class="srow"><span class="fav" style="--fc:#175ddc">B</span><span class="grow"><b>Bitwarden</b> <span class="muted">from addons.mozilla.org</span></span><button class="btn sm">Remove</button></div></div><p><button class="btn">${ico('plus', 'sm')} Find add-ons (addons.mozilla.org)</button></p>`;
@@ -500,7 +500,7 @@ function paletteDialog() {
   draw();
 }
 function helpDialog() {
-  const rows = [['Alt+T', 'New tab'], ['Alt+W', 'Close tab'], ['Ctrl+L or Alt+L', 'Focus address bar'], ['Ctrl+K', 'Command palette'], ['Alt+S', 'Split view'], ['Alt+B', 'Burn everything'], ['Alt+Shift+V', 'Switch tab layout'], ['↑ ↓ / ← →', 'Move between tabs (when a tab has focus)'], ['Delete', 'Close the focused tab'], ['Esc', 'Close a menu or dialog'], ['?', 'This list']];
+  const rows = [['`', 'Show or hide the sidebar'], ['Alt+T', 'New tab (Ctrl+T in Painz)'], ['Alt+W', 'Close tab (Ctrl+W in Painz; a pinned tab needs it twice)'], ['Ctrl+L or Alt+L', 'Focus address bar'], ['Ctrl+K', 'Command palette'], ['Alt+S', 'Split view'], ['Alt+B', 'Burn everything'], ['Alt+Shift+V', 'Switch tab layout'], ['↑ ↓ / ← →', 'Move between tabs (when a tab has focus)'], ['Delete', 'Close the focused tab'], ['Esc', 'Close a menu or dialog'], ['?', 'This list']];
   openModal(`<h2 id="help-title">Keyboard shortcuts</h2><p class="muted">Your real browser may grab Ctrl+T and Ctrl+W, so this prototype also uses Alt.</p>${rows.map(r => `<div class="row" style="justify-content:space-between"><span>${r[1]}</span><kbd>${r[0]}</kbd></div>`).join('')}<div class="actions"><button class="btn primary" data-action="closedlg" data-autofocus>Close</button></div>`);
 }
 
@@ -560,7 +560,8 @@ document.addEventListener('keydown', e => {
   if (mod && k === 'k') { e.preventDefault(); paletteDialog(); }
   else if ((mod || e.altKey) && k === 'l') { e.preventDefault(); $('#omnibox').focus(); }
   else if (e.altKey && e.shiftKey && k === 'v') { e.preventDefault(); A.layout(); }
-  else if (e.altKey && !e.shiftKey && !mod && !typing) { if (k === 't') { e.preventDefault(); newTab(); } else if (k === 'w') { e.preventDefault(); closeTab(ft().id); } else if (k === 's') { e.preventDefault(); toggleSplit(); } else if (k === 'b') { e.preventDefault(); burnDialog(); } }
+  else if (e.key === '`' && !mod && !e.altKey && !typing && !modalOpen()) { e.preventDefault(); if (S.layout === 'vertical') A.collapse(); else toast('The sidebar is for vertical tabs. Alt+Shift+V switches the layout.'); }
+  else if (e.altKey && !e.shiftKey && !mod && !typing) { if (k === 't') { e.preventDefault(); newTab(); } else if (k === 'w') { e.preventDefault(); const t = ft(); if (t.pinned && Date.now() - (window.__pinArm || 0) > 2000) { window.__pinArm = Date.now(); toast('Pinned tab. Press it again to close it.'); } else { window.__pinArm = 0; closeTab(t.id); } } else if (k === 's') { e.preventDefault(); toggleSplit(); } else if (k === 'b') { e.preventDefault(); burnDialog(); } }
   else if (mod && e.shiftKey && k === 'delete') { e.preventDefault(); burnDialog(); }
   else if (e.key === '?' && !typing && !modalOpen()) { e.preventDefault(); helpDialog(); }
 });

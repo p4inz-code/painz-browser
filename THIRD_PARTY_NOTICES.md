@@ -11,6 +11,10 @@ Painz Browser is built from, and bundles, other people's work. This file lists i
 
 Trademarks belong to their owners. See [TRADEMARK.md](TRADEMARK.md).
 
+## Search engine logos
+
+The logos of the search engines Painz offers (DuckDuckGo, Startpage, Brave Search, Ecosia, Qwant, Google, Bing, Wikipedia, Perplexity) belong to their owners. They are shown only to say which engine is which, as every browser does, and are not changed. Eight are the icons Mozilla ships with Firefox; the Brave Search icon is Brave's own. Sources and hashes are in `design/prototype/assets/engines/SOURCES.md`.
+
 ## IBM Plex Sans and IBM Plex Mono
 
 Copyright IBM Corp. Licensed under the SIL Open Font License 1.1. The files are in `design/prototype/assets/fonts/` with the licence text (`OFL.txt`) and SHA-256 checksums (`SHA256SUMS`). They were taken from the Fontsource packages on jsDelivr.

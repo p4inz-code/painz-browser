@@ -174,7 +174,7 @@ document.addEventListener('mouseover', e => {
   const tab = e.target.closest && e.target.closest('.tab'); clearTimeout(hcT); if (!tab) { $('#hovercard').hidden = true; return; }
   hcT = setTimeout(() => { if (dragId !== null) return; const t = tabById(W(), +tab.dataset.id); if (!t) return; const i = info(t.url), s = SITES[i.host], r = tab.getBoundingClientRect(), c = $('#hovercard');
     c.innerHTML = `<div class="thumb" style="--tc:${s ? s.color : 'var(--accent)'}"><b>${esc((s ? s.title : t.title)[0])}</b></div><div class="hct"><b>${esc(t.title)}</b><span class="muted mono">${esc(i.internal ? t.url : i.host)}</span><span class="muted">${i.internal ? 'Painz page' : (38 + (t.id * 7) % 90) + ' MB'}${t.blocked ? ' · ' + t.blocked + ' trackers blocked' : ''}</span></div>`;
-    c.hidden = false; const horiz = !!tab.closest('.htabs'); c.style.left = (horiz ? Math.min(innerWidth - 270, r.left) : Math.min(innerWidth - 270, r.right + 8)) + 'px'; c.style.top = (horiz ? r.bottom + 6 : Math.min(innerHeight - 150, r.top)) + 'px';
+    c.hidden = false; const horiz = !!tab.closest('.htabs'); c.style.left = Math.max(8, horiz ? Math.min(innerWidth - 270, r.left) : Math.min(innerWidth - 270, r.right + 8)) + 'px'; c.style.top = (horiz ? r.bottom + 6 : Math.min(innerHeight - 150, r.top)) + 'px';
   }, 650);
 });
 document.addEventListener('mousedown', () => { $('#hovercard').hidden = true; clearTimeout(hcT); });

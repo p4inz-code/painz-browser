@@ -191,6 +191,23 @@ export class PainzStartup {
     win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/setup.html?flow=first");
   }
 
+  // A short note at the bottom of the window, drawn by Painz. It leaves on its own after a few seconds.
+  note(win, text) {
+    const doc = win.document;
+    let box = doc.getElementById("painz-note");
+    if (!box) {
+      box = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
+      box.id = "painz-note";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      (doc.getElementById("painz-statusbar") || doc.getElementById("browser")).before(box);
+    }
+    box.textContent = text;
+    box.hidden = false;
+    win.clearTimeout(box.timer);
+    box.timer = win.setTimeout(() => { box.hidden = true; }, 2200);
+  }
+
   // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
   addTor() {
     const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
@@ -274,7 +291,42 @@ export class PainzStartup {
         } else if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyK") {
           e.preventDefault();
           ChromeUtils.importESModule("resource:///modules/painz/PainzPalette.sys.mjs").PainzPalette.open(win);
+        } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === "Delete") {
+          // The key Chrome uses for clearing browsing data opens Burn, so the habit carries over.
+          e.preventDefault();
+          e.stopPropagation();
+          PainzBurn.openDialog(win);
         }
+      });
+      // A pinned tab needs Ctrl+W (or Ctrl+F4) twice within two seconds (decision 56). Captured first, so Firefox's own
+      // close key never sees the first press.
+      let pinnedArmed = 0;
+      win.addEventListener("keydown", e => {
+        const closeKey = ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyW") || (e.ctrlKey && e.code === "F4");
+        if (!closeKey || !win.gBrowser.selectedTab.pinned) {
+          return;
+        }
+        if (Date.now() - pinnedArmed < 2000) {
+          pinnedArmed = 0;
+          return; // the second press: let Firefox close it
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        pinnedArmed = Date.now();
+        this.note(win, "Pinned tab. Press Ctrl+W again to close it.");
+      }, true);
+      // ` opens and closes the sidebar, like its own button. Never while typing: a text field that took the key marks it
+      // as used, and Painz's own fields (the address bar) are skipped.
+      win.addEventListener("keypress", e => {
+        if (e.key !== "`" || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) {
+          return;
+        }
+        const t = e.composedTarget || e.target;
+        if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.localName || "") || t.closest?.("#urlbar, .urlbar"))) {
+          return;
+        }
+        e.preventDefault();
+        win.SidebarController?.handleToolbarButtonClick();
       });
     } }, "browser-delayed-startup-finished");
   }

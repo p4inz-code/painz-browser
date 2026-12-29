@@ -5,7 +5,7 @@
 // Painz's built-in themes: the eight palettes of the design. The manifests are generated at build time from the
 // prototype's palettes by scripts/make-themes.py. patches/0003 adds this list to Firefox's built-in theme map.
 
-const KEYS = ["painz", "paper", "mocha", "gruv", "nord", "tokyo", "terminal", "contrast"];
+const KEYS = ["painz", "paper", "mocha", "gruv", "nord", "tokyo", "terminal", "contrast", "contrastlight"];
 
 export const PainzThemes = KEYS.map(key => [
   `painz-${key}@themes.p4inz.org`,

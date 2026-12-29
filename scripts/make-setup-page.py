@@ -88,6 +88,11 @@ for f in (PROTO / "assets" / "fonts").glob("*.woff2"):
     shutil.copy(f, dest / "fonts" / f.name)
 for name in ("setup-art.gif", "setup-art.png", "favicon.png", "logo.jpg"):
     shutil.copy(PROTO / "assets" / name, dest / name)
+# The search engines' own logos, shown where an engine is chosen.
+(dest / "engines").mkdir(exist_ok=True)
+for f in (PROTO / "assets" / "engines").iterdir():
+    if f.suffix in (".svg", ".ico"):
+        shutil.copy(f, dest / "engines" / f.name)
 # The local start page (new tab), from ui/painz/start/.
 for f in (ROOT / "ui" / "painz" / "start").glob("*"):
     shutil.copy(f, dest / f.name)

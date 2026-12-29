@@ -9,6 +9,7 @@
 import { levelOf, parseList, LEVELS } from "./PainzShield.sys.mjs";
 
 const NS = "http://www.w3.org/1999/xhtml";
+const LABELS = { standard: "Standard protection", strict: "Strict protection", torlevel: "Tor-level protection", tor: "Tor window" };
 
 // Pure: the words for the bar, from the site, the saved overrides and the container. Tested outside the browser.
 export function statusFor({ host, list, globalOverrides, torContainer }) {
@@ -57,9 +58,12 @@ export const PainzStatus = {
           globalOverrides: Services.prefs.getStringPref("privacy.fingerprintingProtection.overrides", ""),
           torContainer: !!tab.userContextId && tab.userContextId === ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.containerId,
         });
-        fp.textContent = `fp ${s.fp}`;
-        net.textContent = `net ${s.net}`;
+        // Each mode has its own badge (shield button and status bar), so anyone can tell at a glance which one is on.
+        const mode = s.net === "tor" ? "tor" : s.fp;
+        fp.textContent = LABELS[mode] || "Custom protection";
+        net.textContent = s.net === "tor" ? "Through Tor" : "Direct";
         bar.dataset.net = s.net;
+        doc.documentElement.setAttribute("painz-level", mode);
       } catch (e) {}
     };
     const tick = () => {

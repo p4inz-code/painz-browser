@@ -183,3 +183,42 @@ tooltip {
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3l6 9-6 9-6-9zM12 8l-2 4 2 5 2-5z'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
+
+/* One badge per protection mode (decision 55): the shield button's shape and colour, and a chip in the status bar.
+   Standard is an outline shield, Strict a filled one, Tor-level a striped one, a Tor window the onion. Colours come from
+   the theme engine (--painz-level-*), checked for 3:1 on the toolbar in every palette. */
+#painz-shield-button > .toolbarbutton-icon {
+  list-style-image: none !important;
+  background: var(--painz-level-standard, currentColor) !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+}
+:root[painz-level="strict"] #painz-shield-button > .toolbarbutton-icon {
+  background: var(--painz-level-strict) !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' fill='black'/%3E%3C/svg%3E") !important;
+}
+:root[painz-level="torlevel"] #painz-shield-button > .toolbarbutton-icon {
+  background: var(--painz-level-torlevel) !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM6 9.5h12v1.6H6zM6 13h12v1.6H6z' fill='black'/%3E%3C/svg%3E") !important;
+}
+:root[painz-level="tor"] #painz-shield-button > .toolbarbutton-icon {
+  background: var(--painz-level-tor) !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3l6 9-6 9-6-9zM12 8l-2 4 2 5 2-5z' fill='black'/%3E%3C/svg%3E") !important;
+}
+#painz-status-fp {
+  padding: 0 8px;
+  border: 1px solid var(--painz-level-standard, currentColor);
+  color: var(--painz-text, inherit) !important;
+}
+:root[painz-level="strict"] #painz-status-fp { border-color: var(--painz-level-strict); background: var(--painz-level-strict); color: var(--painz-ink) !important; }
+:root[painz-level="torlevel"] #painz-status-fp { border-color: var(--painz-level-torlevel); background: var(--painz-level-torlevel); color: var(--painz-bg) !important; }
+:root[painz-level="tor"] #painz-status-fp { border-color: var(--painz-level-tor); background: var(--painz-level-tor); color: var(--painz-bg) !important; }
+
+/* Painz's own short note (the pinned tab Ctrl+W hint, for example). */
+#painz-note {
+  padding: 6px 12px;
+  background: var(--painz-surface3, Menu);
+  color: var(--painz-text, MenuText);
+  border-top: 1px solid var(--painz-accent, currentColor);
+  font: 13px var(--painz-font, sans-serif);
+}
+#painz-note[hidden] { display: none; }

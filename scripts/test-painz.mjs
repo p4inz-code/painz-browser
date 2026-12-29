@@ -9,7 +9,7 @@ import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
-import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
+import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -232,6 +232,24 @@ t("Tor window accent: cyan on dark, teal on light, its own in high contrast, and
     assert.ok(contrast(t.ink, t.accent) >= 4.5, `${k}: text on the Tor accent`);
   }
   assert.ok(buildCss({ preset: "painz" }).includes(":root[painz-tor]{--painz-accent:#4de1ff"));
+});
+t("theme: every palette with every effect keeps text readable and every level badge visible", () => {
+  assert.deepEqual(EFFECTS, ["flat", "gradient", "shine", "metal"]);
+  assert.equal(sanitize({ effect: "chrome" }).effect, "flat");
+  for (const preset of Object.keys(PRESETS)) {
+    for (const effect of EFFECTS) {
+      const bad = checks({ preset, effect }).filter(c => (c.name.includes("effect") || c.name.includes("badge")) && !c.ok);
+      assert.deepEqual(bad, [], `${preset} with ${effect}: ${bad.map(b => b.name + " " + b.ratio).join(", ")}`);
+    }
+  }
+  assert.ok(buildCss({ preset: "painz", effect: "metal" }).includes("linear-gradient(180deg"));
+  assert.ok(!buildCss({ preset: "painz", effect: "flat" }).includes("linear-gradient(180deg"));
+});
+t("theme: high contrast comes in light and dark", () => {
+  assert.equal(PRESETS.contrast.scheme, "dark");
+  assert.equal(PRESETS.contrastlight.scheme, "light");
+  assert.equal(PRESETS.contrastlight.text, "#000000");
+  assert.ok(checks({ preset: "contrastlight" }).every(c => c.ok), JSON.stringify(checks({ preset: "contrastlight" }).filter(c => !c.ok)));
 });
 t("tor control: relay address, country and port are read", () => {
   assert.equal(relayAddress("r nick AAAA BBBB 2026-12-23 10:00:00 203.0.113.9 9001 0\ns Fast Guard"), "203.0.113.9");
