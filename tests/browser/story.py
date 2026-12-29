@@ -140,11 +140,18 @@ def click_toolbar(button_id, worked=None):
     """A real mouse click on a toolbar button of the newest browser window. A popup that is still open (the address bar's
     results, say) eats the first click in Firefox, as it would for a person: Esc first, and a second click if the first did
     nothing. A second click is written into the report."""
+    # Counts what the button receives, so a click that does nothing says where it was lost.
+    chrome(f"""const b = {BROWSER}.document.getElementById('{button_id}'); if (b && !b.__pz) {{ b.__pz = {{}};
+      for (const t of ['mousedown', 'mouseup', 'click', 'command']) b.addEventListener(t, () => {{ b.__pz[t] = (b.__pz[t] || 0) + 1; }}, true); }}""")
     xdo("key", "Escape"); time.sleep(0.3)
     xclick(BROWSER, f"{BROWSER}.document.getElementById('{button_id}')")
     if worked and not wait(worked, 4):
-        SECOND_CLICKS.append(button_id)
         xclick(BROWSER, f"{BROWSER}.document.getElementById('{button_id}')")
+        ok2 = wait(worked, 4)
+        diag = chrome(f"""const w = {BROWSER}, b = w.document.getElementById('{button_id}'); const r = b.getBoundingClientRect();
+          const at = w.document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {{events: b.__pz, under: at ? (at.id || at.tagName) + (at.closest('#' + b.id) ? ' (inside the button)' : '') : null, disabled: b.disabled || b.hasAttribute('disabled'), open: b.getAttribute('open')}};""")
+        SECOND_CLICKS.append(f"{button_id}: {'worked on the second click' if ok2 else 'did nothing'} {json.dumps(diag)}")
 
 
 def focus_window(title):
@@ -447,6 +454,10 @@ try:
     step("Leena", "Burn (pointer)", "clicks Burn before handing the laptop back", leena_burn)
 
 finally:
+    try:
+        back_to_browser()
+    except Exception:
+        pass
     try:
         errs = chrome("""return Services.console.getMessageArray().filter(m => m instanceof Ci.nsIScriptError && !(m.flags & 1) && /painz/.test(String(m.sourceName)))
                          .map(m => `${String(m.sourceName).split('/').pop()}:${m.lineNumber} ${m.errorMessage}`.slice(0, 200)).slice(-20);""")
