@@ -237,14 +237,15 @@ def pclick(panel_id, el_js_in_frame):
     xy = wait(where, 10)
     if not xy:
         raise RuntimeError("not on screen in the panel: " + el_js_in_frame[:60])
-    # The pointer really moves there. The press itself goes through Firefox's own mouse synthesis (the path Mozilla's
-    # tests use, with hit testing and focus), because on a display with no window manager X clicks do not reach popups.
+    # The pointer really moves there. The press itself is a native mouse event made by the panel's own widget at that
+    # screen point (sendNativeMouseEvent), because on a display with no window manager X clicks do not reach popups.
     xdo("mousemove", xy[0], xy[1]); time.sleep(0.15)
     chrome(f"""const panel = {BROWSER}.document.getElementById('{panel_id}'), fw = panel.querySelector('iframe').contentWindow;
-      const el = (function(document) {{ return {el_js_in_frame}; }})(fw.document), r = el.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      fw.windowUtils.sendMouseEvent('mousedown', x, y, 0, 1, 0); fw.windowUtils.sendMouseEvent('mouseup', x, y, 0, 1, 0);""")
-    time.sleep(0.4)
+      const el = (function(document) {{ return {el_js_in_frame}; }})(fw.document), u = fw.windowUtils;
+      u.sendNativeMouseEvent({xy[0]}, {xy[1]}, u.NATIVE_MOUSE_MESSAGE_MOVE, 0, 0, el);
+      u.sendNativeMouseEvent({xy[0]}, {xy[1]}, u.NATIVE_MOUSE_MESSAGE_BUTTON_DOWN, 0, 0, el);
+      u.sendNativeMouseEvent({xy[0]}, {xy[1]}, u.NATIVE_MOUSE_MESSAGE_BUTTON_UP, 0, 0, el);""")
+    time.sleep(0.6)
 
 
 def panel_text(panel_id):

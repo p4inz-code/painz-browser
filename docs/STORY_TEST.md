@@ -20,7 +20,7 @@ Plan a family trip to Goa on a shared laptop, then hand the laptop back clean.
 
 ## How it is run
 
-Real screens in a real build, on a virtual display at 1440 by 900. Toolbar buttons are clicked with real X11 mouse events (xdotool), shortcuts and typing are real key presses, and page controls are clicked through the page. Controls inside toolbar panels are the one exception: the pointer moves there for real, but the press goes through Firefox's own mouse synthesis, because on a display with no window manager X clicks do not reach popup panels. Each step records whether it worked, how long it took and what the person saw, with a screenshot. A list of every feature is ticked off, and a feature nobody completed is named in the report.
+Real screens in a real build, on a virtual display at 1440 by 900. Toolbar buttons are clicked with real X11 mouse events (xdotool), shortcuts and typing are real key presses, and page controls are clicked through the page. Controls inside toolbar panels are the one exception: the pointer moves there for real, but the press is a native mouse event made by the panel's own window (Firefox's sendNativeMouseEvent), because on a display with no window manager X clicks do not reach popup panels. Each step records whether it worked, how long it took and what the person saw, with a screenshot. A list of every feature is ticked off, and a feature nobody completed is named in the report.
 
 The Windows setup screens can not be driven on the build machines. The setup's install, Doctor and uninstall are proven by `installer-test.yml` on every Windows build, and the setup screens are part of the owner's own test of the beta draft.
 
