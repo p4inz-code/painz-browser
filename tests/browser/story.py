@@ -200,11 +200,23 @@ def new_chrome_window(before, secs=10):
 def back_to_browser():
     drv.set_context("chrome")
     for h in drv.window_handles:
-        drv.switch_to.window(h)
-        if drv.execute_script("return document.documentElement.getAttribute('windowtype')") == "navigator:browser":
-            break
+        try:
+            drv.switch_to.window(h)
+            if drv.execute_script("return document.documentElement.getAttribute('windowtype')") == "navigator:browser":
+                break
+        except Exception:
+            continue
     drv.set_context("content")
     drv.switch_to.window(main_handle())
+
+
+def panel_win(panel_id):
+    """The page inside an open toolbar panel. Read and clicked by its place on screen, with real input."""
+    return f"{BROWSER}.document.querySelector('#{panel_id} iframe')?.contentWindow"
+
+
+def panel_text(panel_id):
+    return chrome(f"return {panel_win(panel_id)}?.document.body?.innerText || ''") or ""
 
 
 def in_panel(panel_id, fn):
@@ -323,33 +335,30 @@ try:
 
     # ---------------- Leena: keeps the kids apart, tightens one site ----------------
     def leena_workspace():
-        drv.switch_to.window(main_handle())
-        click_toolbar("painz-workspaces-button", worked=lambda: chrome("return {BROWSER}.document.getElementById('painz-workspaces-panel')?.state === 'open'".replace("{BROWSER}", BROWSER)))
-        def inside():
-            name = wait(lambda: drv.find_element(By.CSS_SELECTOR, "input"), 10)
-            name.click(); name.send_keys("Kids")
-            add = [b for b in drv.find_elements(By.TAG_NAME, "button") if b.text.strip().lower().startswith(("add", "create", "make"))]
-            if not add:
-                return False, "no Add button in the workspaces panel"
-            add[0].click(); time.sleep(1)
-            return "Kids" in drv.find_element(By.TAG_NAME, "body").text, f"pressed '{add[0].text.strip()}'"
-        return in_panel("painz-workspaces-panel", inside)
+        back_to_browser()
+        click_toolbar("painz-workspaces-button", worked=lambda: chrome(f"return {BROWSER}.document.getElementById('painz-workspaces-panel')?.state === 'open'"))
+        pw = panel_win("painz-workspaces-panel")
+        if not wait(lambda: chrome(f"return !!{pw}?.document.getElementById('nm')"), 10):
+            return False, "the workspaces panel opened without its name field"
+        xclick(pw, f"{pw}.document.getElementById('nm')")
+        xdo("type", "--delay", "60", "Kids"); time.sleep(0.4)
+        xdo("key", "Return"); time.sleep(1.5)
+        listed = "Kids" in panel_text("painz-workspaces-panel")
+        made = chrome("const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs'); return PainzWorkspaces.list().some(w => w.name === 'Kids')")
+        return bool(listed and made), f"typed Kids and pressed Enter; listed in the panel: {listed}; saved: {made}"
     step("Leena", "workspaces", "adds a Kids workspace", leena_workspace)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
     def leena_shield():
-        drv.switch_to.window(main_handle())
+        back_to_browser()
         drv.get("https://en.wikipedia.org/wiki/Goa")
-        click_toolbar("painz-shield-button", worked=lambda: chrome("return {BROWSER}.document.getElementById('painz-shield-panel')?.state === 'open'".replace("{BROWSER}", BROWSER)))
-        def inside():
-            strict = wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-t="strict"]'), 10)
-            if not strict:
-                return False, "no Strict choice in the protection panel"
-            strict.click(); time.sleep(1.5)
-            return True, drv.find_element(By.TAG_NAME, "body").text.replace("\n", " ")[:120]
-        ok, note = in_panel("painz-shield-panel", inside)
+        click_toolbar("painz-shield-button", worked=lambda: chrome(f"return {BROWSER}.document.getElementById('painz-shield-panel')?.state === 'open'"))
+        pw = panel_win("painz-shield-panel")
+        if not wait(lambda: chrome(f"return !!{pw}?.document.querySelector('[data-t=strict]')"), 10):
+            return False, "no Strict choice in the protection panel: " + panel_text("painz-shield-panel").replace(chr(10), " ")[:100]
+        xclick(pw, f"{pw}.document.querySelector('[data-t=strict]')"); time.sleep(1.5)
         saved = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.granularOverrides', '')") or ""
-        return ok and "wikipedia" in saved, note + f" | saved for wikipedia: {'wikipedia' in saved}"
+        return "wikipedia" in saved, f"clicked Strict; saved for wikipedia: {'wikipedia' in saved}; panel says: {panel_text('painz-shield-panel').replace(chr(10), ' ')[:90]}"
     step("Leena", "protection per site", "sets Strict for one site", leena_shield)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
@@ -380,11 +389,9 @@ try:
     def ravi_circuit():
         drv.get("https://www.torproject.org/")
         time.sleep(5)
-        click_toolbar("painz-tor-circuit-button", worked=lambda: chrome("return {BROWSER}.document.getElementById('painz-tor-circuit-panel')?.state === 'open'".replace("{BROWSER}", BROWSER)))
-        def inside():
-            txt = wait(lambda: (lambda t: t if "Guard" in t or "no circuit" in t.lower() else None)(drv.find_element(By.TAG_NAME, "body").text), 30)
-            return bool(txt) and "Guard" in txt and "Exit" in txt, (txt or "").replace("\n", " ")[:140]
-        return in_panel("painz-tor-circuit-panel", inside)
+        click_toolbar("painz-tor-circuit-button", worked=lambda: chrome(f"return {BROWSER}.document.getElementById('painz-tor-circuit-panel')?.state === 'open'"))
+        txt = wait(lambda: (lambda t: t if ("Guard" in t and "Exit" in t) or "no circuit" in t.lower() or "could not" in t.lower() else None)(panel_text("painz-tor-circuit-panel")), 40)
+        return bool(txt) and "Guard" in txt and "Exit" in txt, (txt or panel_text("painz-tor-circuit-panel")).replace(chr(10), " ")[:140]
     step("Ravi", "Tor circuit panel", "looks at the site's circuit", ravi_circuit)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
