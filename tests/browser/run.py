@@ -198,6 +198,28 @@ try:
     for wid in ("painz-burn-button", "painz-shield-button", "painz-settings-button", "painz-workspaces-button"):
         found = win_js("return !!win.document.getElementById('%s')" % wid)
         rec("pass" if found else "fail", "toolbar button %s is present" % wid, str(found))
+    # Each button does its job when pressed: the same command event a click or Enter gives, through Firefox's own widget
+    # code. (A button that was present but did nothing passed the check above, because Firefox 153 renamed ownerGlobal.)
+    pressed = chrome_async("""
+      const cb = arguments[arguments.length-1];
+      const win = Services.wm.getMostRecentWindow('navigator:browser'), doc = win.document, out = {};
+      const tabs0 = win.gBrowser.tabs.length;
+      doc.getElementById('painz-settings-button').doCommand();
+      out.settings = win.gBrowser.selectedBrowser.currentURI.spec.includes('painz/settings.html') || win.gBrowser.tabs.length > tabs0;
+      for (const [btn, panel] of [['painz-workspaces-button', 'painz-workspaces-panel'], ['painz-shield-button', 'painz-shield-panel']]) {
+        doc.getElementById(btn).doCommand();
+        out[btn] = !!doc.getElementById(panel);
+        doc.getElementById(panel)?.hidePopup?.();
+      }
+      const wins0 = [...Services.wm.getEnumerator(null)].length;
+      doc.getElementById('painz-burn-button').doCommand();
+      setTimeout(() => {
+        const burn = [...Services.wm.getEnumerator(null)].find(w => String(w.location).includes('burn.html'));
+        out.burn = !!burn; burn?.close();
+        cb(out);
+      }, 1500);
+    """)
+    rec("pass" if pressed and all(pressed.values()) else "fail", "the settings, workspaces, protection and Burn buttons each do their job when pressed", json.dumps(pressed))
     # Painz's own pages load, their scripts run, and nothing on them is blocked. Firefox applies a baseline policy to
     # every chrome: page that blocks inline scripts, and a page whose script is blocked still shows its static heading,
     # so the heading alone proves nothing: the check reads what the script builds, and the console for policy blocks.

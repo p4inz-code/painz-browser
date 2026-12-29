@@ -60,7 +60,7 @@ export const PainzOnion = {
         node.hidden = true;
       },
       onCommand(event) {
-        const win = event.target.ownerGlobal;
+        const win = event.target.documentGlobal;
         const entry = self.targets.get(win.gBrowser.selectedBrowser);
         if (entry) {
           ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.openWindow(win, entry.target);
@@ -136,9 +136,9 @@ export const PainzOnion = {
       return;
     }
     this.targets.set(browser, { page: pageKey(channel.URI.spec), target });
-    if (browser.ownerGlobal?.gBrowser) {
+    if (browser.documentGlobal?.gBrowser) {
       // The location changes after this response; refresh then too, so the button matches the page now shown.
-      browser.ownerGlobal.setTimeout(() => this.refresh(browser.ownerGlobal), 0);
+      browser.documentGlobal.setTimeout(() => this.refresh(browser.documentGlobal), 0);
     }
   },
 };

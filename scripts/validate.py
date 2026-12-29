@@ -57,6 +57,19 @@ if shutil.which('node'):
                 r = subprocess.run(['node', '--check', os.path.join(dp, f)], capture_output=True, text=True)
                 if r.returncode: err(f'{os.path.relpath(os.path.join(dp, f), ROOT)}: does not parse: {r.stderr.strip()[:160]}')
 
+# Names Firefox removed. Each one broke Painz silently in a real build before (docs/MISTAKES.md), so they are refused here.
+REMOVED = {
+    'ownerGlobal': 'Firefox 153 renamed Node.ownerGlobal to documentGlobal',
+    'Services.search': 'Firefox 153 removed Services.search; import SearchService',
+}
+for dp, dn, fn in os.walk(os.path.join(ROOT, 'ui')):
+    for f in fn:
+        if f.endswith(('.js', '.mjs', '.html')):
+            text = open(os.path.join(dp, f), encoding='utf-8', errors='replace').read()
+            for name, why in REMOVED.items():
+                if name in text:
+                    err(f'{os.path.relpath(os.path.join(dp, f), ROOT)}: uses {name}. {why}')
+
 # Stray control characters (they are invisible in most editors and have broken a workflow and a page before).
 for dp, dn, fn in os.walk(ROOT):
     dn[:] = [d for d in dn if d not in ('.git', 'work', 'node_modules', '_live', 'archive')]

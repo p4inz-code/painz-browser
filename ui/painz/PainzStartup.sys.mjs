@@ -107,7 +107,7 @@ export class PainzStartup {
       tooltiptext: "Painz settings",
       localized: false,
       onCommand(event) {
-        const win = event.target.ownerGlobal;
+        const win = event.target.documentGlobal;
         win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/settings.html");
       },
     });
@@ -124,7 +124,7 @@ export class PainzStartup {
       tooltiptext: "Workspaces keep cookies and logins apart",
       localized: false,
       onCommand(event) {
-        const win = event.target.ownerGlobal;
+        const win = event.target.documentGlobal;
         const doc = win.document;
         let panel = doc.getElementById("painz-workspaces-panel");
         if (!panel) {
@@ -158,7 +158,7 @@ export class PainzStartup {
       tooltiptext: "Protection level for this site",
       localized: false,
       onCommand(event) {
-        const win = event.target.ownerGlobal;
+        const win = event.target.documentGlobal;
         const doc = win.document;
         let panel = doc.getElementById("painz-shield-panel");
         if (!panel) {
@@ -203,7 +203,7 @@ export class PainzStartup {
       tooltiptext: "Open a Tor window",
       localized: false,
       onCommand(event) {
-        PainzTor.openWindow(event.target.ownerGlobal);
+        PainzTor.openWindow(event.target.documentGlobal);
       },
     });
     // The circuit panel (milestone 3.9): which relays this site's Tor circuit uses, and a new circuit for it.
@@ -215,7 +215,7 @@ export class PainzStartup {
       tooltiptext: "Tor circuit for this site",
       localized: false,
       onCommand(event) {
-        const win = event.target.ownerGlobal;
+        const win = event.target.documentGlobal;
         const doc = win.document;
         let panel = doc.getElementById("painz-tor-circuit-panel");
         if (!panel) {
@@ -244,7 +244,7 @@ export class PainzStartup {
       tooltiptext: "New Tor identity: closes Tor tabs, forgets their data and builds new circuits",
       localized: false,
       onCommand(event) {
-        PainzTor.newIdentity(event.target.ownerGlobal);
+        PainzTor.newIdentity(event.target.documentGlobal);
       },
     });
   }
@@ -261,7 +261,7 @@ export class PainzStartup {
       tooltiptext: "Burn: erase tabs, history, cookies and cache (Alt+B)",
       localized: false,
       onCommand(event) {
-        PainzBurn.openDialog(event.target.ownerGlobal);
+        PainzBurn.openDialog(event.target.documentGlobal);
       },
     });
     Services.obs.addObserver({ observe: subject => {

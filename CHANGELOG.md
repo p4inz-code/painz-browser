@@ -89,6 +89,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
 
 ### Fixed
+- The settings, workspaces, protection, circuit, new identity and onion buttons did nothing when clicked. Firefox 153 renamed the property the buttons used to find their window (ownerGlobal is now documentGlobal), so each click failed without a message. They work again, and the same rename had switched off the check that refuses ordinary-tab traffic from a Tor window; that works now too.
 - A Tor window opened with an ordinary tab next to the Tor tab, and a new tab made with the + button or Ctrl+T was ordinary too. Those tabs went out directly while the window looked like Tor. A Tor window now holds only Tor tabs: an ordinary tab that appears in it is replaced at once by a Tor tab with the same address, and any request an ordinary tab in a Tor window still makes is refused instead of sent directly.
 - The first-run page showed no choices after the welcome step, so import, privacy level, look and search engine could not be picked. Each step's panel collapsed to nothing. The steps now take the room their choices need, with the buttons at the foot of the window.
 - The Burn dialog was too short, so its Burn and Cancel buttons were below the edge of the window. It is tall enough for every choice and both buttons now.

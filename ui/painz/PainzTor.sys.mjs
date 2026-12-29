@@ -103,7 +103,7 @@ export const PainzTor = {
   inTorWindow(channel) {
     try {
       const top = channel.loadInfo.browsingContext?.top;
-      const win = top?.embedderElement?.ownerGlobal;
+      const win = top?.embedderElement?.documentGlobal;
       return !!win?.document?.documentElement?.hasAttribute("painz-tor");
     } catch (e) {
       return false;
