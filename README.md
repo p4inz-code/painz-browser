@@ -37,7 +37,7 @@ There is no account, no cloud and no sponsored content. Painz is free software u
 </td>
 <td width="50%" align="center">
 <sub>A Tor window, with its own circuit for each site</sub><br><br>
-<img src="assets/readme/shots/tor.webp" alt="A Painz Tor window on torproject.org with its circuit panel open, listing the guard, middle and exit relays for this site" width="100%">
+<img src="assets/readme/shots/tor.webp" alt="A Painz Tor window on torproject.org with its circuit panel open, listing the guard, middle and exit relays for this site, and the cyan Tor window badge in the status bar" width="100%">
 </td>
 </tr>
 <tr>

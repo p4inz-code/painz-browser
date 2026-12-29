@@ -1,12 +1,14 @@
 # Working on Painz Browser
 
+**Read [P4INZ_RULES.md](P4INZ_RULES.md) first. It holds all standing rules of the owner (29 of them) and it wins over this file.**
+
 ## Fast recon
 
 - The interface prototype runs with `python design/serve.py`, then open http://localhost:5173. There is no build step for it.
 - Before any push: `python scripts/validate.py`. It must pass with no errors.
-- Current state: Sprint 1 of 6. The first Linux build of Firefox ESR 153.9 is being proven on GitHub Actions. Branding, the privacy config and the overlay step exist. Read `docs/ROADMAP.md` for the 60 milestones.
+- Current state: the 0.1.0-beta.1 draft is being made. Sprints 1 to 4 are built on Firefox ESR 153.9, and the Linux build passes the browser tests, the five-person story (`docs/STORY_TEST.md`) and the ten minute capture. Read `docs/ROADMAP.md` for the milestones and `docs/QNA_PLAN_2026-12-04.md` for the decisions, up to 59.
 - Read `docs/AGENT_GUIDE.md` first, then the newest `docs/SESSION_HANDOFF_*.md`.
-- Held work: everything from Sprint 2 on (the real interface), the Tor window, signing and any public release. They wait for the design lock in `docs/DESIGN_LOCK.md`: designs frozen, pushed, reviewed by the team, then a written go from the owner. Sprint 1 build work does not wait.
+- Held work: publishing any release (the owner presses Publish on the draft) and sync across devices (1.2.0, decision 59). Signing is out (decision 48). The design lock of `docs/DESIGN_LOCK.md` was given on 2026-12-04 (decision 50), and changes since go through the planning rounds of rule 26.
 - Hard gate: no public claim without its proof. `design/WORDING.md` lists every claim and what has to be true before it is stated as fact.
 
 ## Standing orders from the owner (2026-12-04)
