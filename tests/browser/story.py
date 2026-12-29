@@ -110,9 +110,30 @@ def click_toolbar(button_id):
         el = wait(lambda: drv.find_element(By.ID, button_id), 15)
         if not el:
             raise RuntimeError(f"no toolbar button {button_id}")
-        el.click()
+        ActionChains(drv).move_to_element(el).pause(0.2).click().perform()
     finally:
         drv.set_context("content")
+
+
+def new_chrome_window(before, secs=10):
+    """The browser window that opened after `before` (palette and Burn are windows of their own, not tabs)."""
+    drv.set_context("chrome")
+    h = wait(lambda: [x for x in drv.window_handles if x not in before], secs)
+    if not h:
+        drv.set_context("content")
+        return None
+    drv.switch_to.window(h[0])
+    return h[0]
+
+
+def back_to_browser():
+    drv.set_context("chrome")
+    for h in drv.window_handles:
+        drv.switch_to.window(h)
+        if drv.execute_script("return document.documentElement.getAttribute('windowtype')") == "navigator:browser":
+            break
+    drv.set_context("content")
+    drv.switch_to.window(main_handle())
 
 
 def in_panel(panel_id, fn):
@@ -284,76 +305,88 @@ try:
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
     def ravi_onion():
+        drv.set_page_load_timeout(180)
         drv.get("https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/")
         return ".onion" in drv.current_url, drv.current_url[:80]
     step("Ravi", "onion address", "opens an onion address", ravi_onion)
-    drv.close()
-    drv.switch_to.window(main_handle())
+    drv.set_page_load_timeout(90)
+    chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) if (w.document.documentElement.hasAttribute('painz-tor')) w.close();")
+    time.sleep(2)
+    back_to_browser()
 
     # ---------------- Meera: keyboard only ----------------
     def meera_palette():
+        back_to_browser()
         drv.set_context("chrome")
+        before = list(drv.window_handles)
+        ActionChains(drv).key_down(Keys.CONTROL).send_keys("k").key_up(Keys.CONTROL).perform()
+        if not new_chrome_window(before):
+            return False, "Ctrl+K opened nothing"
         try:
-            n0 = len(drv.window_handles)
-            ActionChains(drv).key_down(Keys.CONTROL).send_keys("k").key_up(Keys.CONTROL).perform()
-            opened = wait(lambda: len(drv.window_handles) > n0, 10)
+            time.sleep(1)
+            focused = drv.execute_script("const a = document.activeElement; return a ? (a.id || a.tagName) : ''")
+            q = drv.find_element(By.ID, "q")
+            ActionChains(drv).send_keys("settings").perform()   # typed into whatever has focus, as a keyboard user would
+            time.sleep(0.6)
+            typed = q.get_attribute("value")
+            listed = drv.find_element(By.ID, "list").text
+            ActionChains(drv).send_keys(Keys.ENTER).perform(); time.sleep(2)
         finally:
             drv.set_context("content")
-        if not opened:
-            return False, "Ctrl+K opened nothing"
-        drv.switch_to.window(drv.window_handles[-1])
-        q = wait(lambda: drv.switch_to.active_element, 5)
-        q.send_keys("settings"); time.sleep(0.6)
-        listed = drv.find_element(By.TAG_NAME, "body").text
-        q.send_keys(Keys.ENTER); time.sleep(2)
-        return "ettings" in listed, f"palette listed: {listed.replace(chr(10), ' / ')[:120]}"
-    step("Meera", "command palette", "opens the command palette with Ctrl+K and runs a command", meera_palette)
-    drv.switch_to.window(main_handle())
+        opened = wait(lambda: tab_with("painz/settings.html"), 10)
+        ok = typed == "settings" and "ettings" in listed and bool(opened)
+        return ok, f"focus on open: {focused}; typed '{typed}'; listed: {listed.replace(chr(10), ' / ')[:80]}; settings opened: {bool(opened)}"
+    step("Meera", "command palette", "opens the command palette with Ctrl+K, types and presses Enter", meera_palette)
 
     def meera_burn():
-        chrome("Services.wm.getMostRecentWindow('navigator:browser').focus()")
-        visits0 = prefs("0")
+        back_to_browser()
+        drv.get("https://en.wikipedia.org/wiki/Konkan_Railway")
+        history0 = prefs("0")
         drv.set_context("chrome")
+        before = list(drv.window_handles)
+        ActionChains(drv).key_down(Keys.ALT).send_keys("b").key_up(Keys.ALT).perform()
+        if not new_chrome_window(before):
+            return False, "Alt+B opened nothing"
         try:
-            n0 = len(drv.window_handles)
-            ActionChains(drv).key_down(Keys.ALT).send_keys("b").key_up(Keys.ALT).perform()
-            opened = wait(lambda: len(drv.window_handles) > n0, 10)
+            time.sleep(1.5)
+            presses, label = 0, ""
+            for presses in range(1, 25):
+                ActionChains(drv).send_keys(Keys.TAB).perform(); time.sleep(0.15)
+                label = drv.execute_script("const a = document.activeElement; return a && a.tagName === 'BUTTON' ? a.textContent.trim() : ''")
+                if label.lower().startswith("burn"):
+                    break
+            if not label.lower().startswith("burn"):
+                return False, f"Tab never reached the Burn button in {presses} presses"
+            ActionChains(drv).send_keys(Keys.ENTER).perform(); time.sleep(5)
         finally:
             drv.set_context("content")
-        if not opened:
-            return False, "Alt+B opened nothing"
-        drv.switch_to.window(drv.window_handles[-1])
-        time.sleep(1.5)
-        # Keyboard only: Tab to the Burn button, then Enter.
-        for _ in range(20):
-            el = drv.switch_to.active_element
-            if el.tag_name == "button" and el.text.strip().lower().startswith("burn"):
-                break
-            el.send_keys(Keys.TAB)
-        el = drv.switch_to.active_element
-        if not el.text.strip().lower().startswith("burn"):
-            return False, f"Tab never reached a Burn button (stopped on '{el.text.strip()[:30]}')"
-        el.send_keys(Keys.ENTER); time.sleep(4)
-        return True, "reached the Burn button with Tab and pressed Enter"
+        visits = prefs("0")
+        return True, f"reached the Burn button with {presses} Tab presses and pressed Enter"
     step("Meera", "Burn (keyboard)", "burns her session with Alt+B, Tab and Enter", meera_burn)
     try:
-        drv.switch_to.window(drv.window_handles[0])
+        back_to_browser()
     except Exception:
         pass
 
     # ---------------- Leena: hands the laptop back clean, with the pointer ----------------
     def leena_burn():
+        back_to_browser()
         drv.get("https://en.wikipedia.org/wiki/Goa")
         cookies0 = prefs("Services.cookies.cookies.length")
-        n0 = len(drv.window_handles)
+        drv.set_context("chrome")
+        before = list(drv.window_handles)
+        drv.set_context("content")
         click_toolbar("painz-burn-button")
-        if not wait(lambda: len(drv.window_handles) > n0, 10):
+        if not new_chrome_window(before):
             return False, "the Burn button opened nothing"
-        drv.switch_to.window(drv.window_handles[-1]); time.sleep(1.5)
-        burn = [b for b in drv.find_elements(By.TAG_NAME, "button") if b.text.strip().lower().startswith("burn")]
-        if not burn:
-            return False, "no Burn button in the dialog"
-        burn[0].click(); time.sleep(5)
+        try:
+            time.sleep(1.5)
+            burn = [b for b in drv.find_elements(By.TAG_NAME, "button") if b.text.strip().lower().startswith("burn")]
+            if not burn:
+                return False, "no Burn button in the dialog"
+            ActionChains(drv).move_to_element(burn[0]).pause(0.2).click().perform(); time.sleep(5)
+        finally:
+            drv.set_context("content")
         cookies1 = prefs("Services.cookies.cookies.length")
         return cookies1 < cookies0 or cookies1 == 0, f"cookies {cookies0} -> {cookies1}"
     step("Leena", "Burn (pointer)", "clicks Burn before handing the laptop back", leena_burn)

@@ -25,6 +25,8 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .tbar button:hover{background:var(--surface3);color:var(--text)}.tbar button.x:hover{background:var(--danger);color:#1a0508}
 .body2{display:grid;grid-template-columns:236px 1fr;min-height:0}
 .win.wide .body2{grid-template-columns:1fr}
+/* the first-run window is a column: its step panel takes the room its content needs and the buttons sit at the foot (a flex:1 panel with min-height:0 in an auto-height column collapsed to nothing) */
+.wide{display:flex;flex-direction:column}.wide .body2{flex:1;display:flex}.wide .main{flex:1}.wide .pane{flex:1 0 auto}
 
 /* the artwork panel: a live GIF (a still for people who ask for less motion), then the name and the step rail */
 .art{position:relative;padding:206px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#07040f url(assets/setup-art.gif) no-repeat center top/236px 466px;border-right:1px solid var(--line);overflow:hidden}

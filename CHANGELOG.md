@@ -89,6 +89,8 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The workflow no longer cancels a long build. A push to `main` used to cancel a build started by hand. Pushes and manual or tag builds now use separate concurrency groups.
 
 ### Fixed
+- A Tor window opened with an ordinary tab next to the Tor tab, and a new tab made with the + button or Ctrl+T was ordinary too. Those tabs went out directly while the window looked like Tor. A Tor window now holds only Tor tabs: an ordinary tab that appears in it is replaced at once by a Tor tab with the same address, and any request an ordinary tab in a Tor window still makes is refused instead of sent directly.
+- The first-run page showed no choices after the welcome step, so import, privacy level, look and search engine could not be picked. Each step's panel collapsed to nothing. The steps now take the room their choices need, with the buttons at the foot of the window.
 - The Burn dialog was too short, so its Burn and Cancel buttons were below the edge of the window. It is tall enough for every choice and both buttons now.
 - Setup's Copy report, Copy details and Copy receipt buttons said Copied but copied nothing. They copy the real text now, and say so when they can not.
 - The pages showed their text but none of their buttons, switches or fields. Firefox cleans HTML written by privileged pages and drops form controls. Painz's pages now write their own markup without that cleaning; scripts and inline handlers still can not run on them, because the baseline policy blocks those.

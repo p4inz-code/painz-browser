@@ -344,6 +344,20 @@ try:
                 rec("pass" if data.get("IsTor") is True else "fail", "Tor window routes through Tor", f"IsTor={data.get('IsTor')}")
             except Exception:
                 rec("fail", "Tor window routes through Tor", body[:120])
+            # Every tab in a Tor window is a Tor tab: none left over from opening, and an ordinary new tab (as the + button
+            # makes) is replaced by a Tor tab at once.
+            tabs = chrome_async("""
+              const cb = arguments[arguments.length-1];
+              const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
+              const id = PainzTor.containerId;
+              const win = [...Services.wm.getEnumerator('navigator:browser')].find(w => w.document.documentElement.hasAttribute('painz-tor'));
+              if (!win) { cb({err: 'no Tor window'}); return; }
+              const atOpen = win.gBrowser.tabs.map(t => t.userContextId === id);
+              win.gBrowser.addTab('about:blank', {triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()});
+              setTimeout(() => cb({atOpen, afterNew: win.gBrowser.tabs.map(t => t.userContextId === id)}), 1500);
+            """)
+            all_tor = bool(tabs) and not tabs.get("err") and all(tabs.get("atOpen", [False])) and all(tabs.get("afterNew", [False]))
+            rec("pass" if all_tor else "fail", "every tab in a Tor window is a Tor tab, also a new one", json.dumps(tabs)[:160])
             # The circuit panel reads this site's own circuit from tor (per-site isolation and the control port, 3.9).
             circ = chrome_async("""
               const cb = arguments[arguments.length-1];

@@ -99,6 +99,46 @@ export const PainzTor = {
     }
   },
 
+  // Whether a request comes from a tab in a Tor window, whatever container that tab is in.
+  inTorWindow(channel) {
+    try {
+      const top = channel.loadInfo.browsingContext?.top;
+      const win = top?.embedderElement?.ownerGlobal;
+      return !!win?.document?.documentElement?.hasAttribute("painz-tor");
+    } catch (e) {
+      return false;
+    }
+  },
+
+  // A Tor window holds only Tor tabs. An ordinary tab opened in it (the + button, Ctrl+T, a tab dragged in) is replaced
+  // at once by a Tor tab with the same address. Links opened from a Tor tab are already Tor tabs.
+  guardWindow(win, id) {
+    win.gBrowser.tabContainer.addEventListener("TabOpen", e => {
+      const plain = e.target;
+      if (plain.userContextId === id) {
+        return;
+      }
+      const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+      setTimeout(() => {
+        if (!plain.isConnected) {
+          return;
+        }
+        let url = "about:blank";
+        try {
+          const spec = plain.linkedBrowser.currentURI?.spec;
+          if (spec && !/^about:(blank|newtab|home)$/.test(spec)) {
+            url = spec;
+          }
+        } catch (ex) {}
+        const tor = win.gBrowser.addTab(url, { userContextId: id, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+        if (win.gBrowser.selectedTab === plain) {
+          win.gBrowser.selectedTab = tor;
+        }
+        win.gBrowser.removeTab(plain);
+      }, 0);
+    });
+  },
+
   // A fresh circuit for one site: its next request uses a new SOCKS password, so tor builds a new circuit for it.
   newCircuitForSite(site) {
     this.siteRounds.set(site, (this.siteRounds.get(site) || 0) + 1);
@@ -216,6 +256,12 @@ export const PainzTor = {
           uc = channel.loadInfo.originAttributes.userContextId;
         } catch (e) {}
         if (self.containerId === null || uc !== self.containerId) {
+          // An ordinary tab that ended up in a Tor window looks like Tor but is not. Its traffic goes to a closed local
+          // port, so it fails instead of going out directly. (Such tabs are also replaced on sight; this is the backstop.)
+          if (self.inTorWindow(channel)) {
+            callback.onProxyFilterResult(pps.newProxyInfo("socks", "127.0.0.1", 1, "", "painz-tor-closed", Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST, 0xffffffff, null));
+            return;
+          }
           callback.onProxyFilterResult(defaultProxyInfo);
           return;
         }
@@ -286,6 +332,13 @@ export const PainzTor = {
       triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     });
     win.gBrowser.selectedTab = tab;
+    // The window opened with an ordinary first tab. It goes, so the Tor window holds only Tor tabs.
+    for (const t of [...win.gBrowser.tabs]) {
+      if (t !== tab && t.userContextId !== id) {
+        win.gBrowser.removeTab(t);
+      }
+    }
+    this.guardWindow(win, id);
     win.addEventListener("unload", () => {
       const left = BrowserWindowTracker.orderedWindows.some(w => w !== win && w.gBrowser.tabs.some(t => t.userContextId === id));
       if (!left) {
