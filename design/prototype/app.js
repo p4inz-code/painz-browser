@@ -512,7 +512,7 @@ const A = {
   collapse: () => { S.collapsed = !S.collapsed; save(); renderAll(); }, settings: () => { closePop(false); newTabAt('painz://settings'); }, 'settings-ws': () => { closePop(false); newTabAt('painz://settings#workspaces'); }, 'settings-ext': () => { closePop(false); newTabAt('painz://settings#ext'); },
   split: () => { closePop(false); toggleSplit(); }, burn: () => { closePop(false); burnDialog(); }, doburn: doBurn, closedlg: () => closeModal(), help: () => { closePop(false); helpDialog(); }, palette: () => { closePop(false); paletteDialog(); },
   newtor: newTor, win: el => { cur = el.dataset.k; renderAll(); say(cur === 'tor' ? 'Tor window' : 'Normal window'); }, newnormal: el => newNormalFrom(el.dataset.id), setws: el => setWs(el.dataset.id),
-  proto: () => toast('Window buttons do nothing in the prototype'), dismiss: el => el.closest('.cookie').remove(),
+  proto: el => el.classList.contains('x') ? closeWindow() : toast('Minimise and maximise do nothing in the prototype'), dismiss: el => el.closest('.cookie').remove(),
   'ws-pop': el => openPop(el, wsPopHTML), 'shield-pop': el => openPop(el, shieldPopHTML), 'conn-pop': el => openPop(el, connPopHTML), 'ext-pop': el => openPop(el, extPopHTML), menu: el => openPop(el, menuPopHTML),
   tier: el => { const h = el.dataset.host; over[h] = Object.assign(over[h] || {}, { tier: el.dataset.v }); const t = ft(); go(W(), t, t.url, false); renderAll(); refreshPop(); toast(`${h}: ${el.textContent} protection`); },
   lower: el => { const h = el.dataset.host; over[h] = Object.assign(over[h] || {}, { tier: 'standard' }); const t = ft(); go(W(), t, t.url, false); renderAll(); toast(`${h} now uses Standard protection`); },
@@ -571,5 +571,34 @@ document.addEventListener('mousedown', e => {
   const up = () => { d.classList.remove('drag'); removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
   addEventListener('mousemove', mv); addEventListener('mouseup', up);
 });
+
+/* ---------- the end-to-end journey: from setup in, and out by the close button ---------- */
+if (new URLSearchParams(location.search).get('from') === 'setup') {
+  const p = PRESETS[S.preset];
+  if (p) Object.assign(S, { theme: p.theme, accent: p.accent, radius: p.radius, pal: p.pal || null });
+  save();
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => toast('Welcome to Painz. Your choices from setup are in place.'), 400);
+}
+function closeWindow() {
+  const app = $('#app');
+  app.inert = true;
+  const card = document.createElement('section');
+  card.className = 'closed-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', 'Painz is closed');
+  card.innerHTML = `<div class="cc-in"><div class="lg" data-logo></div><h1 tabindex="-1">Painz is closed</h1>
+    <p class="sub">In the real browser, this is where the window goes away. Your settings are kept for next time. Nothing was sent anywhere.</p>
+    <div class="cc-b"><button class="btn primary" data-cc="open">Open Painz again</button><button class="btn" data-cc="unin">Uninstall Painz</button><button class="btn" data-cc="setup">Start over from setup</button></div></div>`;
+  document.body.appendChild(card);
+  card.querySelectorAll('[data-logo]').forEach(e => { e.innerHTML = logoSVG(true); });
+  card.addEventListener('click', e => {
+    const b = e.target.closest('[data-cc]'); if (!b) return;
+    if (b.dataset.cc === 'open') location.reload();
+    else if (b.dataset.cc === 'unin') location.href = 'setup.html#uninstall';
+    else { try { localStorage.removeItem('painz-proto'); } catch (x) { /* ignore */ } location.href = 'setup.html'; }
+  });
+  card.querySelector('h1').focus();
+}
 
 renderAll();

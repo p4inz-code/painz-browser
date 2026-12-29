@@ -291,12 +291,19 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button,li[data-
   if(t.dataset.flowGo){KEYS.flow='first';KEYS.f=0;render();return}
   if(t.dataset.opt){KEYS.opt[t.dataset.opt]=!KEYS.opt[t.dataset.opt];render(true);$(`[data-opt="${t.dataset.opt}"]`).focus();return}
   if(t.dataset.pick){ if(t.dataset.pick==='mode'){KEYS.mode=t.dataset.v;} else KEYS.pick[t.dataset.pick]=t.dataset.v; render(true);$(`[data-pick="${t.dataset.pick}"][data-v="${t.dataset.v}"]`).focus();return}
-  if(t.dataset.go){ if(t.dataset.go==='restart'){reset();render(); if(KEYS.flow==='inst') startWelcome(); return}
+  if(t.dataset.go){ if(t.dataset.go==='restart'){ if(KEYS.flow==='first'&&typeof bootLive==='undefined'){ journeyToBrowser(); return } reset();render(); if(KEYS.flow==='inst') startWelcome(); return}
     const d=+t.dataset.go; if(KEYS.flow==='inst'){KEYS.i+=d; render(); if(KEYS.i===0) startWelcome(); if(KEYS.i===4){ logs=[]; runTimer('ip',()=>{KEYS.i=5;render()}); } } else {KEYS.f+=d; render();} const h=$('#stage h1'); if(h) h.focus(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='pathin'){ KEYS.path=e.target.value; const [st,msg]=check(KEYS.path); const s=$('.say'); if(s){ s.className='say '+st; s.textContent=msg; } const n=$('.foot .btn.primary'); if(n) n.disabled=(st==='bad'); const m=$('.meter'); if(m) m.classList.toggle('bad',st==='bad'); } });
 document.addEventListener('keydown',e=>{
   const r=e.target.closest&&e.target.closest('[role=radio][data-pick],[role=radio][data-errk]'); if(r&&['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){ const g=$$('[role=radio]',r.parentNode),i=g.indexOf(r),n=g[(i+(/Right|Down/.test(e.key)?1:-1)+g.length)%g.length]; e.preventDefault(); n.click(); }
   if(KEYS.picker){ if(e.key==='Escape'){ KEYS.picker=null; render(true); return; } const li=e.target.closest&&e.target.closest('li[data-fpi]'); if(li){ const all=$$('li[data-fpi]'),i=all.indexOf(li); if(e.key==='ArrowDown'){e.preventDefault();(all[i+1]||li).focus();} if(e.key==='ArrowUp'){e.preventDefault();(all[i-1]||li).focus();} if(e.key==='Enter'){e.preventDefault(); li.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:2}));} } } });
+/* the end-to-end journey (prototype only; the built browser has its own first run): the first-run choices go to the
+   browser prototype, which reads the palette's colours itself, and setup.html#uninstall opens Uninstall */
+function journeyToBrowser(){ const P=KEYS.pick; let s={}; try{ s=JSON.parse(localStorage.getItem('painz-proto')||'{}'); }catch(e){}
+  Object.assign(s,{preset:P.look, layout:P.layout, engine:P.eng, fp:P.priv}); try{ localStorage.setItem('painz-proto',JSON.stringify(s)); }catch(e){}
+  location.href='index.html?from=setup'; }
+if(location.hash==='#uninstall'&&typeof bootLive==='undefined'){ KEYS.flow='unin'; }
+if(location.hash==='#first'&&typeof bootLive==='undefined'){ KEYS.flow='first'; KEYS.f=0; }
 window.renderAll=()=>$$('[data-logo]').forEach(e=>e.innerHTML=logoSVG(true)); render(); startWelcome();
 </script>
 </body>

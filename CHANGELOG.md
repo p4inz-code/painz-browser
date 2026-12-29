@@ -10,6 +10,7 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - The bundled Tor daemon moves from the Tor Browser 16.0.3 expert bundle to 16.0.4. The hashes come from the Tor Project's signed checksum list, and its signature was checked against the Tor Browser Developers key. The files now come from the Tor Project's archive server, which keeps old versions, because the main server dropped 16.0.3 and broke a build.
 
 ### Added
+- The design prototype runs as one journey from start to finish: setup installs, first run's choices (look, tab layout, protection level, search engine) open the browser prototype with those choices in place, the window's close button closes it, and from there Painz can be opened again, uninstalled or set up from the start. Start it with `python design/serve.py` and open http://localhost:5173/setup.html.
 - A Tor window has its own accent colour now, as designed: cyan on dark palettes, a deep teal on light ones and a lighter cyan in high contrast, so it is never mistaken for an ordinary window.
 - Doctor in Painz Setup has a Report a problem button. It opens the beta bug form in your browser; nothing from the report is sent until you paste it.
 - A beta bug report form on GitHub that asks for the version, the system, the steps and, on Windows, the Doctor report.
