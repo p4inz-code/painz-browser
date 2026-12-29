@@ -209,6 +209,9 @@ async function applyFirstRun(P) {
     const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
     const a = await AddonManager.getAddonByID(`${FIRST_THEMES[P.look] || 'painz-painz'}@themes.p4inz.org`);
     if (a) { await a.enable(); done.push('theme'); }
+    // The window's colours come from Painz's own theme engine (as in Settings), so the choice is set there too.
+    const { PainzTheme, PRESETS } = ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs');
+    if (P.look in PRESETS) { PainzTheme.set({ preset: P.look, accent: null, pal: {} }); done.push('palette'); }
   } catch (e) { console.error(e); }
   try { // tab layout
     Services.prefs.setBoolPref('sidebar.revamp', true);

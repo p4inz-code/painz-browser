@@ -71,9 +71,23 @@ drv.set_page_load_timeout(90)
 
 
 def chrome(js, *a):
+    """Runs in the browser's own context. If the window the driver was on has closed (the palette and Burn close
+    themselves), it moves to the main browser window and tries once more."""
     drv.set_context("chrome")
     try:
-        return drv.execute_script(js, *a)
+        try:
+            return drv.execute_script(js, *a)
+        except Exception as e:
+            if "discarded" not in str(e) and "no longer exist" not in str(e) and "NoSuchWindow" not in type(e).__name__:
+                raise
+            for h in drv.window_handles:
+                drv.switch_to.window(h)
+                try:
+                    if drv.execute_script("return document.documentElement.getAttribute('windowtype')") == "navigator:browser":
+                        break
+                except Exception:
+                    continue
+            return drv.execute_script(js, *a)
     finally:
         drv.set_context("content")
 
