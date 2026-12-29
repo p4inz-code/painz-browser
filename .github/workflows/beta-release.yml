@@ -47,6 +47,10 @@ on:
         description: 'Run id of the a11y run'
         required: true
         type: string
+      story_run:
+        description: 'Run id of the story run (the five-person test, rule 27)'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -70,6 +74,7 @@ jobs:
           gh run download "${{ inputs.browser_tests_run }}" -R "$REPO" -n browser-test-report -D ev/browser
           gh run download "${{ inputs.smoke_run }}" -R "$REPO" -n smoke-report -D ev/smoke
           gh run download "${{ inputs.a11y_run }}" -R "$REPO" -n a11y-report -D ev/a11y
+          gh run download "${{ inputs.story_run }}" -R "$REPO" -n story-report -D ev/story
 
       - name: Check the evidence, and refuse if it is not good enough
         run: |
@@ -81,6 +86,7 @@ jobs:
           python3 scripts/check-capture.py ev/smoke/report.md || { echo "REFUSED: the idle capture shows a host that is not on the allowed list"; fail=1; }
           grep -q "^## Idle seconds" ev/smoke/report.md && [ "$(sed -n '/^## Idle seconds/{n;p}' ev/smoke/report.md | tr -d '[:space:]')" -ge 600 ] || { echo "REFUSED: the idle capture was shorter than 600 seconds"; fail=1; }
           grep -q "No serious or critical faults" ev/a11y/a11y-report.md || { echo "REFUSED: the accessibility audit found serious faults"; fail=1; }
+          grep -qE "^[0-9]+ passed, 0 failed" ev/story/story.md || { echo "REFUSED: the five-person story test has a failed step"; fail=1; }
           exit $fail
 
       - name: Collect the files
@@ -109,6 +115,12 @@ jobs:
             sed -n '1,8p' ev/a11y/a11y-report.md
             echo
             echo "A screen reader pass by a person (NVDA and Narrator) is listed in design/TESTING.md. Its result is not part of this release unless the notes above say so."
+            echo
+            echo "## Five-person story test"
+            echo
+            echo "Made-up people for testing, not users (docs/STORY_TEST.md). Result of this build's run:"
+            echo
+            tail -n 1 ev/story/story.md
           } >> notes.md
           cat notes.md
 
