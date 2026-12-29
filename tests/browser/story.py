@@ -133,9 +133,24 @@ def chrome_window(part):
     return f"[...Services.wm.getEnumerator(null)].find(w => String(w.location).includes('{part}'))"
 
 
-def click_toolbar(button_id):
-    """A real mouse click on a toolbar button of the newest browser window."""
+SECOND_CLICKS = []
+
+
+def click_toolbar(button_id, worked=None):
+    """A real mouse click on a toolbar button of the newest browser window. A popup that is still open (the address bar's
+    results, say) eats the first click in Firefox, as it would for a person: Esc first, and a second click if the first did
+    nothing. A second click is written into the report."""
+    xdo("key", "Escape"); time.sleep(0.3)
     xclick(BROWSER, f"{BROWSER}.document.getElementById('{button_id}')")
+    if worked and not wait(worked, 4):
+        SECOND_CLICKS.append(button_id)
+        xclick(BROWSER, f"{BROWSER}.document.getElementById('{button_id}')")
+
+
+def focus_window(title):
+    """Gives keyboard focus to a window that just opened, as a desktop's window manager does (the test display has none)."""
+    subprocess.run(["xdotool", "search", "--sync", "--limit", "1", "--name", title, "windowfocus", "--sync"], capture_output=True, timeout=10)
+    time.sleep(0.3)
 
 
 def click_toolbar_driver(button_id):
@@ -254,8 +269,10 @@ try:
     # ---------------- Karan: makes it look his way ----------------
     def karan_look():
         drv.switch_to.window(main_handle())
-        click_toolbar("painz-settings-button")
+        click_toolbar("painz-settings-button", worked=lambda: chrome(f"return {BROWSER}.gBrowser.tabs.some(t => t.linkedBrowser.currentURI.spec.includes('painz/settings.html'))"))
         h = wait(lambda: tab_with("painz/settings.html"), 15)
+        if not h:
+            return False, "the settings button did not open Painz settings"
         before = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('nav-bar')).backgroundColor")
         wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-preset="mocha"]'), 10).click(); time.sleep(1)
         after = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('nav-bar')).backgroundColor")
@@ -286,7 +303,7 @@ try:
     # ---------------- Leena: keeps the kids apart, tightens one site ----------------
     def leena_workspace():
         drv.switch_to.window(main_handle())
-        click_toolbar("painz-workspaces-button")
+        click_toolbar("painz-workspaces-button", worked=lambda: chrome("return {BROWSER}.document.getElementById('painz-workspaces-panel')?.state === 'open'".replace("{BROWSER}", BROWSER)))
         def inside():
             name = wait(lambda: drv.find_element(By.CSS_SELECTOR, "input"), 10)
             name.click(); name.send_keys("Kids")
@@ -302,7 +319,7 @@ try:
     def leena_shield():
         drv.switch_to.window(main_handle())
         drv.get("https://en.wikipedia.org/wiki/Goa")
-        click_toolbar("painz-shield-button")
+        click_toolbar("painz-shield-button", worked=lambda: chrome("return {BROWSER}.document.getElementById('painz-shield-panel')?.state === 'open'".replace("{BROWSER}", BROWSER)))
         def inside():
             strict = wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-t="strict"]'), 10)
             if not strict:
@@ -318,7 +335,7 @@ try:
     def leena_update():
         h = tab_with("painz/settings.html") or None
         if not h:
-            drv.switch_to.window(main_handle()); click_toolbar("painz-settings-button"); h = wait(lambda: tab_with("painz/settings.html"), 15)
+            drv.switch_to.window(main_handle()); click_toolbar("painz-settings-button", worked=lambda: tab_with("painz/settings.html")); h = wait(lambda: tab_with("painz/settings.html"), 15)
         btn = wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-act="upd-check"]'), 10)
         btn.click()
         msg = wait(lambda: (lambda t: t if t and "Checking" not in t else None)(drv.find_element(By.CSS_SELECTOR, ".ustat").text), 40)
@@ -342,7 +359,7 @@ try:
     def ravi_circuit():
         drv.get("https://www.torproject.org/")
         time.sleep(5)
-        click_toolbar("painz-tor-circuit-button")
+        click_toolbar("painz-tor-circuit-button", worked=lambda: chrome("return {BROWSER}.document.getElementById('painz-tor-circuit-panel')?.state === 'open'".replace("{BROWSER}", BROWSER)))
         def inside():
             txt = wait(lambda: (lambda t: t if "Guard" in t or "no circuit" in t.lower() else None)(drv.find_element(By.TAG_NAME, "body").text), 30)
             return bool(txt) and "Guard" in txt and "Exit" in txt, (txt or "").replace("\n", " ")[:140]
@@ -373,6 +390,7 @@ try:
             return False, "Ctrl+K opened nothing"
         time.sleep(1)
         focused = chrome(f"const w = {pal}; const a = w.document.activeElement; return a ? (a.id || a.tagName) : ''")
+        focus_window(chrome(f"return {pal}.document.title") or "Command palette")
         xdo("type", "--delay", "60", "settings"); time.sleep(0.8)
         typed = chrome(f"return {pal}.document.getElementById('q').value")
         listed = chrome(f"return {pal}.document.getElementById('list').innerText")
@@ -393,6 +411,7 @@ try:
         if not wait(lambda: chrome(f"return !!{burn}"), 10):
             return False, "Alt+B opened nothing"
         time.sleep(1.5)
+        focus_window(chrome(f"return {burn}.document.title") or "Burn")
         presses, label = 0, ""
         for presses in range(1, 25):
             xdo("key", "Tab"); time.sleep(0.15)
@@ -415,11 +434,12 @@ try:
         back_to_browser()
         drv.get("https://en.wikipedia.org/wiki/Goa")
         cookies0 = prefs("Services.cookies.cookies.length")
-        click_toolbar("painz-burn-button")
         burn = chrome_window("burn.html")
+        click_toolbar("painz-burn-button", worked=lambda: chrome(f"return !!{burn}"))
         if not wait(lambda: chrome(f"return !!{burn}"), 10):
             return False, "the Burn button opened nothing"
         time.sleep(1.5)
+        focus_window(chrome(f"return {burn}.document.title") or "Burn")
         xclick(burn, f"[...{burn}.document.querySelectorAll('button')].find(b => b.textContent.trim().toLowerCase().startsWith('burn'))")
         time.sleep(6)
         cookies1 = prefs("Services.cookies.cookies.length")
@@ -440,6 +460,7 @@ finally:
     for r in rows:
         lines.append(f"| {r['person']} | {r['feature']} | {r['what']} | {'pass' if r['ok'] else 'FAIL'} | {r['secs']} | {r['note'].replace('|', '/')} | {r['shot']} |")
     unused = [f for f in FEATURES if f not in used]
+    lines += ["", "## Buttons that needed a second click", "", (", ".join(SECOND_CLICKS) if SECOND_CLICKS else "None.")]
     lines += ["", "## Features nobody completed", "", (", ".join(unused) if unused else "None. Every feature on the list was used."), "",
               "## Painz script errors in the console", "", *(f"- {e}" for e in errs or ["None."]), "",
               f"{sum(r['ok'] for r in rows)} passed, {sum(not r['ok'] for r in rows)} failed"]
