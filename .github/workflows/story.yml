@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -q
-          sudo apt-get install -y -q xvfb imagemagick webp fonts-noto-core libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
+          sudo apt-get install -y -q xvfb xdotool imagemagick webp fonts-noto-core libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
           URL="$(grep ^URL= upstream/GECKODRIVER | cut -d= -f2-)"; SHA="$(grep ^SHA256= upstream/GECKODRIVER | cut -d= -f2-)"
           curl --fail --location --proto '=https' --tlsv1.2 -o gd.tgz "$URL"
           echo "$SHA  gd.tgz" | sha256sum -c -

@@ -103,7 +103,42 @@ def tab_with(part):
     return None
 
 
+def xdo(*args):
+    """Real X11 input on the virtual display: what a person's mouse and keyboard send."""
+    r = subprocess.run(["xdotool", *map(str, args)], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("xdotool " + " ".join(map(str, args)) + ": " + r.stderr.strip()[:120])
+
+
+def screen_xy(window_js, element_js):
+    """Where an element is on the screen: its window's position plus its place in the window."""
+    xy = chrome(f"""
+      const w = {window_js}; if (!w) return null; const el = {element_js}; if (!el) return null;
+      const r = el.getBoundingClientRect(); if (!r.width) return null;
+      return [Math.round(w.mozInnerScreenX + r.left + r.width / 2), Math.round(w.mozInnerScreenY + r.top + r.height / 2)];""")
+    return xy
+
+
+def xclick(window_js, element_js):
+    xy = wait(lambda: screen_xy(window_js, element_js), 10)
+    if not xy:
+        raise RuntimeError("not on screen: " + element_js[:60])
+    xdo("mousemove", xy[0], xy[1]); time.sleep(0.15); xdo("click", 1); time.sleep(0.4)
+
+
+BROWSER = "Services.wm.getMostRecentWindow('navigator:browser')"
+
+
+def chrome_window(part):
+    return f"[...Services.wm.getEnumerator(null)].find(w => String(w.location).includes('{part}'))"
+
+
 def click_toolbar(button_id):
+    """A real mouse click on a toolbar button of the newest browser window."""
+    xclick(BROWSER, f"{BROWSER}.document.getElementById('{button_id}')")
+
+
+def click_toolbar_driver(button_id):
     """A real pointer click on a toolbar button in the newest browser window."""
     drv.set_context("chrome")
     try:
@@ -148,6 +183,17 @@ def in_panel(panel_id, fn):
         return fn()
     finally:
         drv.switch_to.default_content()
+        drv.set_context("content")
+
+
+def chrome_history():
+    drv.set_context("chrome")
+    try:
+        return drv.execute_async_script("""
+          const cb = arguments[arguments.length-1];
+          const {PlacesUtils} = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+          PlacesUtils.promiseDBConnection().then(db => db.execute('SELECT count(*) AS n FROM moz_historyvisits')).then(r => cb(r[0].getResultByName('n')));""")
+    finally:
         drv.set_context("content")
 
 
@@ -305,9 +351,11 @@ try:
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
     def ravi_onion():
-        drv.set_page_load_timeout(180)
-        drv.get("https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/")
-        return ".onion" in drv.current_url, drv.current_url[:80]
+        onion = "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/"
+        chrome(f"{BROWSER}.gBrowser.selectedBrowser.loadURI(Services.io.newURI('{onion}'), {{triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()}})")
+        t0 = time.time()
+        loaded = wait(lambda: chrome(f"const b = {BROWSER}.gBrowser.selectedBrowser; return b.currentURI.spec.includes('.onion') && !b.webProgress.isLoadingDocument"), 180, 2)
+        return bool(loaded), f"{'loaded' if loaded else 'still loading'} after {round(time.time() - t0)} s"
     step("Ravi", "onion address", "opens an onion address", ravi_onion)
     drv.set_page_load_timeout(90)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) if (w.document.documentElement.hasAttribute('painz-tor')) w.close();")
@@ -317,51 +365,45 @@ try:
     # ---------------- Meera: keyboard only ----------------
     def meera_palette():
         back_to_browser()
-        drv.set_context("chrome")
-        before = list(drv.window_handles)
-        ActionChains(drv).key_down(Keys.CONTROL).send_keys("k").key_up(Keys.CONTROL).perform()
-        if not new_chrome_window(before):
+        xclick(BROWSER, f"{BROWSER}.document.getElementById('urlbar-input')")   # put focus in the window, as she would
+        xdo("key", "Escape"); time.sleep(0.3)
+        xdo("key", "ctrl+k")
+        pal = chrome_window("palette.html")
+        if not wait(lambda: chrome(f"return !!{pal}"), 10):
             return False, "Ctrl+K opened nothing"
-        try:
-            time.sleep(1)
-            focused = drv.execute_script("const a = document.activeElement; return a ? (a.id || a.tagName) : ''")
-            q = drv.find_element(By.ID, "q")
-            ActionChains(drv).send_keys("settings").perform()   # typed into whatever has focus, as a keyboard user would
-            time.sleep(0.6)
-            typed = q.get_attribute("value")
-            listed = drv.find_element(By.ID, "list").text
-            ActionChains(drv).send_keys(Keys.ENTER).perform(); time.sleep(2)
-        finally:
-            drv.set_context("content")
+        time.sleep(1)
+        focused = chrome(f"const w = {pal}; const a = w.document.activeElement; return a ? (a.id || a.tagName) : ''")
+        xdo("type", "--delay", "60", "settings"); time.sleep(0.8)
+        typed = chrome(f"return {pal}.document.getElementById('q').value")
+        listed = chrome(f"return {pal}.document.getElementById('list').innerText")
+        xdo("key", "Return"); time.sleep(2)
         opened = wait(lambda: tab_with("painz/settings.html"), 10)
         ok = typed == "settings" and "ettings" in listed and bool(opened)
-        return ok, f"focus on open: {focused}; typed '{typed}'; listed: {listed.replace(chr(10), ' / ')[:80]}; settings opened: {bool(opened)}"
+        return ok, f"focus when it opened: {focused}; typed '{typed}'; first match: {listed.splitlines()[0] if listed else ''}; settings opened: {bool(opened)}"
     step("Meera", "command palette", "opens the command palette with Ctrl+K, types and presses Enter", meera_palette)
 
     def meera_burn():
         back_to_browser()
         drv.get("https://en.wikipedia.org/wiki/Konkan_Railway")
-        history0 = prefs("0")
-        drv.set_context("chrome")
-        before = list(drv.window_handles)
-        ActionChains(drv).key_down(Keys.ALT).send_keys("b").key_up(Keys.ALT).perform()
-        if not new_chrome_window(before):
+        visits0 = chrome_history()
+        xclick(BROWSER, f"{BROWSER}.document.getElementById('urlbar-input')")
+        xdo("key", "Escape"); time.sleep(0.3)
+        xdo("key", "alt+b")
+        burn = chrome_window("burn.html")
+        if not wait(lambda: chrome(f"return !!{burn}"), 10):
             return False, "Alt+B opened nothing"
-        try:
-            time.sleep(1.5)
-            presses, label = 0, ""
-            for presses in range(1, 25):
-                ActionChains(drv).send_keys(Keys.TAB).perform(); time.sleep(0.15)
-                label = drv.execute_script("const a = document.activeElement; return a && a.tagName === 'BUTTON' ? a.textContent.trim() : ''")
-                if label.lower().startswith("burn"):
-                    break
-            if not label.lower().startswith("burn"):
-                return False, f"Tab never reached the Burn button in {presses} presses"
-            ActionChains(drv).send_keys(Keys.ENTER).perform(); time.sleep(5)
-        finally:
-            drv.set_context("content")
-        visits = prefs("0")
-        return True, f"reached the Burn button with {presses} Tab presses and pressed Enter"
+        time.sleep(1.5)
+        presses, label = 0, ""
+        for presses in range(1, 25):
+            xdo("key", "Tab"); time.sleep(0.15)
+            label = chrome(f"const a = {burn}?.document.activeElement; return a && a.tagName === 'BUTTON' ? a.textContent.trim() : ''") or ""
+            if label.lower().startswith("burn"):
+                break
+        if not label.lower().startswith("burn"):
+            return False, f"Tab never reached the Burn button in {presses} presses"
+        xdo("key", "Return"); time.sleep(6)
+        visits1 = chrome_history()
+        return visits1 < visits0 or visits1 == 0, f"{presses} Tab presses to the Burn button; history visits {visits0} -> {visits1}"
     step("Meera", "Burn (keyboard)", "burns her session with Alt+B, Tab and Enter", meera_burn)
     try:
         back_to_browser()
@@ -373,20 +415,13 @@ try:
         back_to_browser()
         drv.get("https://en.wikipedia.org/wiki/Goa")
         cookies0 = prefs("Services.cookies.cookies.length")
-        drv.set_context("chrome")
-        before = list(drv.window_handles)
-        drv.set_context("content")
         click_toolbar("painz-burn-button")
-        if not new_chrome_window(before):
+        burn = chrome_window("burn.html")
+        if not wait(lambda: chrome(f"return !!{burn}"), 10):
             return False, "the Burn button opened nothing"
-        try:
-            time.sleep(1.5)
-            burn = [b for b in drv.find_elements(By.TAG_NAME, "button") if b.text.strip().lower().startswith("burn")]
-            if not burn:
-                return False, "no Burn button in the dialog"
-            ActionChains(drv).move_to_element(burn[0]).pause(0.2).click().perform(); time.sleep(5)
-        finally:
-            drv.set_context("content")
+        time.sleep(1.5)
+        xclick(burn, f"[...{burn}.document.querySelectorAll('button')].find(b => b.textContent.trim().toLowerCase().startsWith('burn'))")
+        time.sleep(6)
         cookies1 = prefs("Services.cookies.cookies.length")
         return cookies1 < cookies0 or cookies1 == 0, f"cookies {cookies0} -> {cookies1}"
     step("Leena", "Burn (pointer)", "clicks Burn before handing the laptop back", leena_burn)
