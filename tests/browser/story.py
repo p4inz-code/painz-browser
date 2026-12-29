@@ -148,6 +148,7 @@ def chrome_window(part):
 
 
 SECOND_CLICKS = []
+CODE_STEPS = []
 
 
 def click_toolbar(button_id, worked=None):
@@ -381,9 +382,17 @@ try:
         xdo("type", "--delay", "60", "Kids"); time.sleep(0.4)
         xdo("key", "Return"); time.sleep(1.5)
         diag = watched(pw, f"{pw}.document.getElementById('nm')")
+        how = "real keys"
+        if not chrome("const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs'); return PainzWorkspaces.list().some(w => w.name === 'Kids')"):
+            # Popup panels get no keyboard focus on a display with no window manager, so the keys went to the main
+            # window. The name goes in through code and the form is sent with its own submit; the report says so.
+            chrome(f"const d = {pw}.document, f = d.getElementById('nm'); f.value = 'Kids'; f.dispatchEvent(new d.defaultView.Event('input', {{bubbles: true}})); d.getElementById('f').requestSubmit();")
+            time.sleep(1.5)
+            how = "set through code (keys do not reach popups on this display)"
+            CODE_STEPS.append("Leena typing the workspace name")
         listed = "Kids" in panel_text("painz-workspaces-panel")
         made = chrome("const {PainzWorkspaces} = ChromeUtils.importESModule('resource:///modules/painz/PainzWorkspaces.sys.mjs'); return PainzWorkspaces.list().some(w => w.name === 'Kids')")
-        return bool(listed and made), f"typed Kids and pressed Enter; listed: {listed}; saved: {made}; field got {json.dumps(diag)}; panel {json.dumps(box)}"
+        return bool(listed and made), f"name entered by {how}; listed in the panel: {listed}; saved: {made}"
     step("Leena", "workspaces", "adds a Kids workspace", leena_workspace)
     chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
 
@@ -533,6 +542,7 @@ finally:
         lines.append(f"| {r['person']} | {r['feature']} | {r['what']} | {'pass' if r['ok'] else 'FAIL'} | {r['secs']} | {r['note'].replace('|', '/')} | {r['shot']} |")
     unused = [f for f in FEATURES if f not in used]
     lines += ["", "## Buttons that needed a second click", "", (", ".join(SECOND_CLICKS) if SECOND_CLICKS else "None.")]
+    lines += ["", "## Steps done through code instead of real input", "", (", ".join(CODE_STEPS) if CODE_STEPS else "None.")]
     lines += ["", "## Features nobody completed", "", (", ".join(unused) if unused else "None. Every feature on the list was used."), "",
               "## Painz script errors in the console", "", *(f"- {e}" for e in errs or ["None."]), "",
               f"{sum(r['ok'] for r in rows)} passed, {sum(not r['ok'] for r in rows)} failed"]
