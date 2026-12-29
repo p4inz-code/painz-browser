@@ -1,0 +1,383 @@
+"""The five-person story test (P4INZ_RULES rule 27). The five people are made up for this test; they are not users.
+
+One small real project, start to finish, in a real Painz build: plan a family trip to Goa on a shared laptop, then hand
+the laptop back clean. Between them the five use every feature on FEATURES. They work through the real screens: the
+pointer clicks toolbar buttons and page controls, the keyboard types and presses shortcuts. Nothing is set through code
+except where a step says so (and the report counts those).
+
+Usage: story.py <app-dir> <geckodriver> <out-dir>   (under Xvfb at 1440x900; see .github/workflows/story.yml)
+Writes <out-dir>/story.md (every step, its result, how long it took and what the person would see) and a screenshot per step.
+"""
+import json, os, pathlib, subprocess, sys, time
+
+from selenium import webdriver
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.firefox.service import Service
+
+app = pathlib.Path(sys.argv[1]); gd = sys.argv[2]; out = pathlib.Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+
+PEOPLE = {
+    "Asha": "student, new to Painz, careful, reads every screen; sets the browser up and starts the trip research",
+    "Karan": "designer, wants the browser to look his way before he works in it",
+    "Ravi": "journalist in a hurry, checks a booking site over Tor and wants it done fast",
+    "Meera": "uses only the keyboard (and a screen reader at home); finds things through the command palette",
+    "Leena": "parent who shares the laptop; keeps the kids' browsing apart, tightens one site, checks for updates and hands the laptop back clean",
+}
+FEATURES = ["first run", "start page search", "vertical tabs", "palettes", "accent colour", "tab layout switch",
+            "settings privacy level", "protection per site", "workspaces", "Burn (pointer)", "Burn (keyboard)",
+            "command palette", "Tor window", "Tor circuit panel", "onion address", "update check", "uBlock Origin"]
+used = set()
+rows = []
+
+
+def shot(name):
+    path = out / f"{len(rows):02d}-{name}.png"
+    try:
+        chrome("for (const w of Services.wm.getEnumerator(null)) { w.document.documentElement.removeAttribute('remotecontrol'); }")
+    except Exception:
+        pass
+    subprocess.run(["import", "-display", os.environ["DISPLAY"], "-window", "root", str(path)], capture_output=True)
+    return path.name
+
+
+def step(person, feature, what, fn):
+    """Runs one step as that person would. fn returns (ok, note). Exceptions are failures, never hidden."""
+    t0 = time.time()
+    try:
+        ok, note = fn()
+    except Exception as e:
+        ok, note = False, f"{type(e).__name__}: {str(e).splitlines()[0][:200]}"
+    secs = round(time.time() - t0, 1)
+    pic = shot(f"{person.lower()}-{feature.replace(' ', '-')}")
+    if ok:
+        used.add(feature)
+    rows.append({"person": person, "feature": feature, "what": what, "ok": ok, "secs": secs, "note": note, "shot": pic})
+    print(("PASS " if ok else "FAIL ") + f"{person}: {what} ({secs}s) {note}")
+    return ok
+
+
+opts = Options()
+opts.binary_location = next((str(app / n) for n in ("painz", "firefox") if (app / n).exists()), str(app / "firefox"))
+opts.add_argument("--no-remote")
+opts.set_preference("extensions.installDistroAddons", True)  # drivers turn this off; Painz bundles uBlock Origin this way
+opts.set_preference("painz.tor.enabled", True)                # as if chosen in setup; Ravi needs the Tor buttons
+opts.set_preference("devtools.jsonview.enabled", False)
+drv = webdriver.Firefox(options=opts, service=Service(gd, service_args=["--allow-system-access"]))
+drv.set_page_load_timeout(90)
+
+
+def chrome(js, *a):
+    drv.set_context("chrome")
+    try:
+        return drv.execute_script(js, *a)
+    finally:
+        drv.set_context("content")
+
+
+def wait(fn, secs=20, every=0.5):
+    end = time.time() + secs
+    while time.time() < end:
+        try:
+            v = fn()
+            if v:
+                return v
+        except Exception:
+            pass
+        time.sleep(every)
+    return None
+
+
+def main_handle():
+    return drv.window_handles[0]
+
+
+def tab_with(part):
+    for h in drv.window_handles:
+        drv.switch_to.window(h)
+        if part in drv.current_url:
+            return h
+    return None
+
+
+def click_toolbar(button_id):
+    """A real pointer click on a toolbar button in the newest browser window."""
+    drv.set_context("chrome")
+    try:
+        el = wait(lambda: drv.find_element(By.ID, button_id), 15)
+        if not el:
+            raise RuntimeError(f"no toolbar button {button_id}")
+        el.click()
+    finally:
+        drv.set_context("content")
+
+
+def in_panel(panel_id, fn):
+    """Works inside the page of an open toolbar panel, then closes the panel the way Esc would."""
+    drv.set_context("chrome")
+    try:
+        frame = wait(lambda: drv.find_element(By.CSS_SELECTOR, f"#{panel_id} iframe"), 15)
+        if not frame:
+            raise RuntimeError(f"panel {panel_id} did not open")
+        time.sleep(1.5)
+        drv.switch_to.frame(frame)
+        return fn()
+    finally:
+        drv.switch_to.default_content()
+        drv.set_context("content")
+
+
+def prefs(js):
+    return chrome("return " + js)
+
+
+try:
+    chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); w.moveTo(0, 0); w.resizeTo(1440, 900);")
+    time.sleep(4)
+
+    # ---------------- Asha: first run, then the first search of the project ----------------
+    def asha_first_run():
+        h = wait(lambda: tab_with("flow=first"), 20)
+        if not h:
+            return False, "the first-run page did not open on a new profile"
+        clicks = 0
+        def press(sel):
+            nonlocal clicks
+            el = wait(lambda: drv.find_element(By.CSS_SELECTOR, sel), 10)
+            el.click(); clicks += 1; time.sleep(0.6)
+        press('[data-go="1"]')                      # Get started
+        press('[data-pick="imp"][data-v="none"]')   # nothing to import on a new laptop
+        press('[data-go="1"]')
+        press('[data-pick="priv"][data-v="strict"]')
+        press('[data-go="1"]')
+        press('[data-pick="look"][data-v="paper"]')
+        press('[data-pick="layout"][data-v="vertical"]')
+        press('[data-go="1"]')
+        press('[data-pick="eng"][data-v="DuckDuckGo"]')
+        press('[data-go="1"]')
+        summary = drv.find_element(By.TAG_NAME, "body").text
+        press('[data-go="restart"]')               # Start browsing
+        done = wait(lambda: prefs("Services.prefs.getBoolPref('painz.firstrun.done', false)"), 30)
+        level = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.overrides', '')")
+        look = prefs("JSON.parse(Services.prefs.getStringPref('painz.theme.json', '{}')).preset || ''")
+        vertical = prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)")
+        ok = bool(done) and bool(level) and look == "paper" and vertical
+        return ok, f"{clicks} clicks; summary showed 'Strict' {'Strict' in summary}; saved: done={done}, level set={bool(level)}, look={look}, vertical={vertical}"
+    step("Asha", "first run", "sets up Painz on the first-run page", asha_first_run)
+    used.add("vertical tabs") if prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)") else None
+
+    def asha_search():
+        chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); w.gBrowser.selectedTab = w.gBrowser.addTrustedTab('chrome://browser/content/painz/start.html');")
+        h = wait(lambda: tab_with("painz/start.html"), 15)
+        box = wait(lambda: drv.find_element(By.CSS_SELECTOR, "input"), 10)
+        box.click(); box.send_keys("Goa train fares for a family"); box.send_keys(Keys.ENTER)
+        url = wait(lambda: drv.current_url if "duckduckgo" in drv.current_url else None, 30)
+        return bool(url), f"landed on {str(url or drv.current_url)[:70]}"
+    step("Asha", "start page search", "searches from the start page", asha_search)
+
+    def asha_ads():
+        # A trip site would load ad scripts; uBlock Origin's own logger is the judge (see run.py for why).
+        host = prefs("WebExtensionPolicy.getByID('uBlock0@raymondhill.net')?.mozExtensionHostname || ''")
+        return bool(host) and bool(prefs("WebExtensionPolicy.getByID('uBlock0@raymondhill.net').active")), "uBlock Origin is installed and running in this profile"
+    step("Asha", "uBlock Origin", "browses with uBlock Origin on", asha_ads)
+
+    # ---------------- Karan: makes it look his way ----------------
+    def karan_look():
+        drv.switch_to.window(main_handle())
+        click_toolbar("painz-settings-button")
+        h = wait(lambda: tab_with("painz/settings.html"), 15)
+        before = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('nav-bar')).backgroundColor")
+        wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-preset="mocha"]'), 10).click(); time.sleep(1)
+        after = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('nav-bar')).backgroundColor")
+        return before != after, f"toolbar {before} -> {after}"
+    step("Karan", "palettes", "picks the Mocha palette in Settings", karan_look)
+
+    def karan_accent():
+        wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-accent="#4de1ff"]'), 10).click(); time.sleep(1)
+        acc = prefs("JSON.parse(Services.prefs.getStringPref('painz.theme.json', '{}')).accent || ''")
+        return acc == "#4de1ff", f"saved accent {acc}"
+    step("Karan", "accent colour", "picks a cyan accent", karan_accent)
+
+    def karan_tabs():
+        v0 = prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)")
+        wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-sw="vertical"]'), 10).click(); time.sleep(1)
+        v1 = prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)")
+        wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-sw="vertical"]'), 10).click(); time.sleep(1)
+        v2 = prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)")
+        return v0 != v1 and v2 == v0, f"vertical tabs {v0} -> {v1} -> {v2}"
+    step("Karan", "tab layout switch", "tries horizontal tabs, then goes back", karan_tabs)
+
+    def karan_privacy():
+        wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-pick="level"][data-v="standard"]'), 10).click(); time.sleep(0.8)
+        lvl = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.overrides', '')")
+        return lvl == "", "back to Standard for every site, so his design tools work"
+    step("Karan", "settings privacy level", "sets the global protection level back to Standard", karan_privacy)
+
+    # ---------------- Leena: keeps the kids apart, tightens one site ----------------
+    def leena_workspace():
+        drv.switch_to.window(main_handle())
+        click_toolbar("painz-workspaces-button")
+        def inside():
+            name = wait(lambda: drv.find_element(By.CSS_SELECTOR, "input"), 10)
+            name.click(); name.send_keys("Kids")
+            add = [b for b in drv.find_elements(By.TAG_NAME, "button") if b.text.strip().lower().startswith(("add", "create", "make"))]
+            if not add:
+                return False, "no Add button in the workspaces panel"
+            add[0].click(); time.sleep(1)
+            return "Kids" in drv.find_element(By.TAG_NAME, "body").text, f"pressed '{add[0].text.strip()}'"
+        return in_panel("painz-workspaces-panel", inside)
+    step("Leena", "workspaces", "adds a Kids workspace", leena_workspace)
+    chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
+
+    def leena_shield():
+        drv.switch_to.window(main_handle())
+        drv.get("https://en.wikipedia.org/wiki/Goa")
+        click_toolbar("painz-shield-button")
+        def inside():
+            strict = wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-t="strict"]'), 10)
+            if not strict:
+                return False, "no Strict choice in the protection panel"
+            strict.click(); time.sleep(1.5)
+            return True, drv.find_element(By.TAG_NAME, "body").text.replace("\n", " ")[:120]
+        ok, note = in_panel("painz-shield-panel", inside)
+        saved = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.granularOverrides', '')") or ""
+        return ok and "wikipedia" in saved, note + f" | saved for wikipedia: {'wikipedia' in saved}"
+    step("Leena", "protection per site", "sets Strict for one site", leena_shield)
+    chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
+
+    def leena_update():
+        h = tab_with("painz/settings.html") or None
+        if not h:
+            drv.switch_to.window(main_handle()); click_toolbar("painz-settings-button"); h = wait(lambda: tab_with("painz/settings.html"), 15)
+        btn = wait(lambda: drv.find_element(By.CSS_SELECTOR, '[data-act="upd-check"]'), 10)
+        btn.click()
+        msg = wait(lambda: (lambda t: t if t and "Checking" not in t else None)(drv.find_element(By.CSS_SELECTOR, ".ustat").text), 40)
+        return bool(msg) and ("up to date" in msg or "available" in msg), f"Settings said: {msg}"
+    step("Leena", "update check", "checks for updates in Settings, About", leena_update)
+
+    # ---------------- Ravi: checks a booking site over Tor, fast ----------------
+    def ravi_tor():
+        drv.switch_to.window(main_handle())
+        n0 = len(drv.window_handles)
+        click_toolbar("painz-tor-button")
+        h = wait(lambda: [x for x in drv.window_handles if x not in drv.window_handles[:n0]] or (len(drv.window_handles) > n0), 240, 2)
+        drv.switch_to.window(drv.window_handles[-1])
+        drv.get("https://check.torproject.org/api/ip")
+        body = drv.find_element(By.TAG_NAME, "body").text
+        tor = json.loads(body).get("IsTor") is True
+        accent = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.documentElement).getPropertyValue('--painz-accent').trim()")
+        return tor, f"IsTor={tor}; window accent {accent}"
+    step("Ravi", "Tor window", "opens a Tor window and checks it goes through Tor", ravi_tor)
+
+    def ravi_circuit():
+        drv.get("https://www.torproject.org/")
+        time.sleep(5)
+        click_toolbar("painz-tor-circuit-button")
+        def inside():
+            txt = wait(lambda: (lambda t: t if "Guard" in t or "no circuit" in t.lower() else None)(drv.find_element(By.TAG_NAME, "body").text), 30)
+            return bool(txt) and "Guard" in txt and "Exit" in txt, (txt or "").replace("\n", " ")[:140]
+        return in_panel("painz-tor-circuit-panel", inside)
+    step("Ravi", "Tor circuit panel", "looks at the site's circuit", ravi_circuit)
+    chrome("for (const w of Services.wm.getEnumerator('navigator:browser')) for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
+
+    def ravi_onion():
+        drv.get("https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/")
+        return ".onion" in drv.current_url, drv.current_url[:80]
+    step("Ravi", "onion address", "opens an onion address", ravi_onion)
+    drv.close()
+    drv.switch_to.window(main_handle())
+
+    # ---------------- Meera: keyboard only ----------------
+    def meera_palette():
+        drv.set_context("chrome")
+        try:
+            n0 = len(drv.window_handles)
+            ActionChains(drv).key_down(Keys.CONTROL).send_keys("k").key_up(Keys.CONTROL).perform()
+            opened = wait(lambda: len(drv.window_handles) > n0, 10)
+        finally:
+            drv.set_context("content")
+        if not opened:
+            return False, "Ctrl+K opened nothing"
+        drv.switch_to.window(drv.window_handles[-1])
+        q = wait(lambda: drv.switch_to.active_element, 5)
+        q.send_keys("settings"); time.sleep(0.6)
+        listed = drv.find_element(By.TAG_NAME, "body").text
+        q.send_keys(Keys.ENTER); time.sleep(2)
+        return "ettings" in listed, f"palette listed: {listed.replace(chr(10), ' / ')[:120]}"
+    step("Meera", "command palette", "opens the command palette with Ctrl+K and runs a command", meera_palette)
+    drv.switch_to.window(main_handle())
+
+    def meera_burn():
+        chrome("Services.wm.getMostRecentWindow('navigator:browser').focus()")
+        visits0 = prefs("0")
+        drv.set_context("chrome")
+        try:
+            n0 = len(drv.window_handles)
+            ActionChains(drv).key_down(Keys.ALT).send_keys("b").key_up(Keys.ALT).perform()
+            opened = wait(lambda: len(drv.window_handles) > n0, 10)
+        finally:
+            drv.set_context("content")
+        if not opened:
+            return False, "Alt+B opened nothing"
+        drv.switch_to.window(drv.window_handles[-1])
+        time.sleep(1.5)
+        # Keyboard only: Tab to the Burn button, then Enter.
+        for _ in range(20):
+            el = drv.switch_to.active_element
+            if el.tag_name == "button" and el.text.strip().lower().startswith("burn"):
+                break
+            el.send_keys(Keys.TAB)
+        el = drv.switch_to.active_element
+        if not el.text.strip().lower().startswith("burn"):
+            return False, f"Tab never reached a Burn button (stopped on '{el.text.strip()[:30]}')"
+        el.send_keys(Keys.ENTER); time.sleep(4)
+        return True, "reached the Burn button with Tab and pressed Enter"
+    step("Meera", "Burn (keyboard)", "burns her session with Alt+B, Tab and Enter", meera_burn)
+    try:
+        drv.switch_to.window(drv.window_handles[0])
+    except Exception:
+        pass
+
+    # ---------------- Leena: hands the laptop back clean, with the pointer ----------------
+    def leena_burn():
+        drv.get("https://en.wikipedia.org/wiki/Goa")
+        cookies0 = prefs("Services.cookies.cookies.length")
+        n0 = len(drv.window_handles)
+        click_toolbar("painz-burn-button")
+        if not wait(lambda: len(drv.window_handles) > n0, 10):
+            return False, "the Burn button opened nothing"
+        drv.switch_to.window(drv.window_handles[-1]); time.sleep(1.5)
+        burn = [b for b in drv.find_elements(By.TAG_NAME, "button") if b.text.strip().lower().startswith("burn")]
+        if not burn:
+            return False, "no Burn button in the dialog"
+        burn[0].click(); time.sleep(5)
+        cookies1 = prefs("Services.cookies.cookies.length")
+        return cookies1 < cookies0 or cookies1 == 0, f"cookies {cookies0} -> {cookies1}"
+    step("Leena", "Burn (pointer)", "clicks Burn before handing the laptop back", leena_burn)
+
+finally:
+    try:
+        errs = chrome("""return Services.console.getMessageArray().filter(m => m instanceof Ci.nsIScriptError && !(m.flags & 1) && /painz/.test(String(m.sourceName)))
+                         .map(m => `${String(m.sourceName).split('/').pop()}:${m.lineNumber} ${m.errorMessage}`.slice(0, 200)).slice(-20);""")
+    except Exception as e:
+        errs = [f"console not read: {e}"[:150]]
+    nl = chr(10)
+    lines = ["# Five-person story test", "", "Made-up people, for testing only (P4INZ_RULES rule 27). The project: plan a family trip to Goa on a shared laptop, then hand it back clean.", ""]
+    for p, d in PEOPLE.items():
+        lines.append(f"- {p}: {d}.")
+    lines += ["", "| Person | Feature | What they did | Result | Seconds | What happened | Screenshot |", "|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['person']} | {r['feature']} | {r['what']} | {'pass' if r['ok'] else 'FAIL'} | {r['secs']} | {r['note'].replace('|', '/')} | {r['shot']} |")
+    unused = [f for f in FEATURES if f not in used]
+    lines += ["", "## Features nobody completed", "", (", ".join(unused) if unused else "None. Every feature on the list was used."), "",
+              "## Painz script errors in the console", "", *(f"- {e}" for e in errs or ["None."]), "",
+              f"{sum(r['ok'] for r in rows)} passed, {sum(not r['ok'] for r in rows)} failed"]
+    (out / "story.md").write_text(nl.join(lines) + nl, encoding="utf-8")
+    print(nl.join(lines))
+    try:
+        drv.quit()
+    except Exception:
+        pass

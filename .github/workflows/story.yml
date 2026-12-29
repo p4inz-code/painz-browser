@@ -1,0 +1,71 @@
+name: story
+
+# The five-person story test (P4INZ_RULES rule 27, tests/browser/story.py) on a finished Linux build: made-up people take one
+# project from first start to the end through the real screens. Manual: give the run id of a build with the Linux archive.
+# The report and a screenshot per step are uploaded. The run is red when any step failed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: 'Run id of a build run with the Linux archive'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download and verify the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.build_run_id }}" -R "${{ github.repository }}" -n painz-browser-linux-x86_64 -D dl
+          (cd dl && sha256sum -c ./*.sha256)
+          mkdir app && tar -xJf dl/*.tar.xz -C app
+
+      - name: Install libraries, geckodriver, selenium and the capture tools
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb imagemagick webp fonts-noto-core libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6
+          URL="$(grep ^URL= upstream/GECKODRIVER | cut -d= -f2-)"; SHA="$(grep ^SHA256= upstream/GECKODRIVER | cut -d= -f2-)"
+          curl --fail --location --proto '=https' --tlsv1.2 -o gd.tgz "$URL"
+          echo "$SHA  gd.tgz" | sha256sum -c -
+          tar -xzf gd.tgz
+          python3 -m pip install -r tests/browser/requirements.txt
+
+      - name: Lay this branch's config over it
+        run: bash scripts/overlay-config.sh "$(ls -d app/*/ | head -1)"
+
+      - name: Run the story
+        timeout-minutes: 25
+        run: |
+          set -uo pipefail
+          Xvfb :99 -screen 0 1440x900x24 >/dev/null 2>&1 &
+          sleep 2
+          DISPLAY=:99 python3 tests/browser/story.py "$(ls -d app/*/ | head -1)" "$PWD/geckodriver" story || true
+          for f in story/*.png; do cwebp -quiet -q 80 "$f" -o "${f%.png}.webp" && rm "$f"; done
+          cat story/story.md | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: story-report
+          path: |
+            story/*.webp
+            story/story.md
+          if-no-files-found: warn
+
+      # After the upload: any failed step, or a report that never finished, makes the run red.
+      - name: Fail when a step failed
+        run: grep -qE "^[0-9]+ passed, 0 failed" story/story.md || { echo "::error::a step of the story failed or the story did not finish"; exit 1; }
