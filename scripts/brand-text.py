@@ -17,6 +17,9 @@ CHANGES = [
     (BRANDS, "-firefox-home-brand-name = Firefox Home", "-firefox-home-brand-name = Start page"),
     (BRANDS, "-firefoxview-brand-name = Firefox View", "-firefoxview-brand-name = Recent browsing"),
     (BRANDS, "-firefoxlabs-brand-name = Firefox Labs", "-firefoxlabs-brand-name = Experiments"),
+    # Painz has no account and no sync: what is left of this settings page is the default browser and the import.
+    ("browser/locales/en-US/browser/preferences/preferences.ftl", "pane-account-sync-title2 = Account and sync\n    .title = Account and sync", "pane-account-sync-title2 = Default browser and import\n    .title = Default browser and import"),
+    ("browser/locales/en-US/browser/preferences/preferences.ftl", "    .message = Psst, { -brand-short-name } isn’t your default.", "    .message = { -brand-short-name } is not your default browser."),
     # Painz uses Mozilla's certificate store and is not backed by Mozilla, so the warning page must not say so.
     ("toolkit/locales/en-US/toolkit/neterror/certError.ftl", CERT_OLD, CERT_NEW),
     ("security/manager/locales/en-US/chrome/pipnss/pipnss.properties", CERT_OLD, CERT_NEW),

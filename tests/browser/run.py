@@ -360,6 +360,28 @@ try:
     brand = chrome_async("const cb = arguments[arguments.length-1]; Promise.all(['chrome://branding/locale/brand.properties','chrome://branding/locale/brand.ftl'].map(u => fetch(u).then(r => r.text()).catch(() => ''))).then(cb)")
     joined = " ".join(brand or [])
     rec("pass" if "Painz" in joined and "Nightly" not in joined and "Firefox Developer" not in joined else "fail", "the brand files name Painz and no Nightly or Developer edition", joined[:100].replace(chr(10), " "))
+    # 6a. Firefox's own pages follow the palette, the fox is gone, the panels show all they hold, one Burn button in private.
+    bg = {}
+    for u in ("about:preferences", "about:addons", "about:logins", "about:downloads", "about:support"):
+        try:
+            drv.get(u); time.sleep(1)
+            bg[u] = drv.execute_script("return getComputedStyle(document.body || document.documentElement).backgroundColor")
+        except Exception as e:
+            bg[u] = "ERR " + str(e)[:60]
+    rec("pass" if set(bg.values()) == {"rgb(12, 7, 25)"} else "fail", "Firefox's own pages use the Fracture palette", json.dumps(bg))
+    foxes = chrome_async("""
+      const cb = arguments[arguments.length - 1];
+      Promise.all(["chrome://global/skin/illustrations/kit-concerned.svg", "chrome://global/skin/illustrations/no-connection.svg",
+        "chrome://browser/skin/trustpanel-graphic-enabled.svg"].map(u => fetch(u).then(r => r.text()).then(t => t.includes("data:image/png") ? "" : u))).then(r => cb(r.filter(Boolean)), e => cb([String(e)]));
+    """)
+    rec("pass" if not foxes else "fail", "the disc stands where Firefox shows its fox", json.dumps(foxes))
+    drv.get(f"http://127.0.0.1:{port}/")
+    chrome("Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('painz-shield-button').click()")
+    time.sleep(1.5)
+    fit = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'), f = w.document.querySelector('#painz-shield-panel iframe'); const r = f && {frame: f.clientHeight, page: Math.ceil(f.contentDocument.body.firstElementChild.getBoundingClientRect().height), room: w.innerHeight - 140}; w.document.getElementById('painz-shield-panel')?.hidePopup(); return r")
+    rec("pass" if fit and fit["frame"] >= min(fit["page"], fit["room"]) else "fail", "the protection panel shows all three levels", json.dumps(fit))
+    rec("pass" if chrome("return !Services.prefs.getBoolPref('browser.privatebrowsing.resetPBM.enabled')") else "fail", "a private window has one Burn button")
+
     # 6b. Pressing the Tor button several times starts one hidden tor and says so (the owner's PC opened a console window per
     # press). Needs the tor program but no network: tor is stopped again while it is still connecting.
     if not chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()"):

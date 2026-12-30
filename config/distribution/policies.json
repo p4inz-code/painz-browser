@@ -5,6 +5,7 @@
     "DisableFirefoxStudies": true,
     "DisableFeedbackCommands": true,
     "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
     "HttpsOnlyMode": "enabled",

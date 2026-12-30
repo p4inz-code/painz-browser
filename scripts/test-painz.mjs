@@ -9,7 +9,7 @@ import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
-import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
+import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, builtinPagesSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -302,6 +302,15 @@ t("torrc: the control port is local, needs the cookie, and is off without its fi
   const on = makeTorrc({ dataDir: "/d", logFile: "/d/l", controlPortFile: "/d/cp", cookieFile: "/d/ck" });
   assert.ok(on.includes("ControlPort auto") && on.includes("CookieAuthentication 1") && on.includes("CookieAuthFile /d/ck") && on.includes("ControlPortWriteToFile /d/cp"));
   assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("ControlPort 0"));
+});
+t("theme: Firefox's own pages get the palette, and a site's own about:blank does not", () => {
+  for (const k of Object.keys(PRESETS)) {
+    const css = builtinPagesSheet({ preset: k });
+    assert.ok(css.includes(`--background-color-canvas:${resolve({ preset: k }).pal.bg} !important`), k);
+    assert.ok(!/undefined|NaN/.test(css), k);
+  }
+  const re = new RegExp("^" + builtinPagesSheet({}).match(/regexp\("([^"]+)"\)/)[1] + "$");
+  assert.ok(re.test("about:preferences") && re.test("about:neterror?e=x") && !re.test("about:blank") && !re.test("about:srcdoc") && !re.test("https://a.test/"));
 });
 t("torrc: tor stops when the Painz that started it is gone", () => {
   assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l", ownerPid: 4242 }).includes("__OwningControllerProcess 4242\n"));

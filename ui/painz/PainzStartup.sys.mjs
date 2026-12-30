@@ -27,6 +27,60 @@ export function showNote(win, text, ms = 2200) {
   }
 }
 
+// Gives a panel the height its page needs, up to what the window has room for, so nothing is cut off half way.
+// The frame's load event does not reach this window, so the page is looked at until it has drawn something.
+function fitPanel(frame, tries = 20) {
+  const win = frame.documentGlobal;
+  win.setTimeout(() => {
+    const height = frame.contentDocument?.body?.firstElementChild?.getBoundingClientRect().height;
+    if (height) {
+      frame.style.height = `${Math.min(Math.ceil(height) + 2, Math.max(300, win.innerHeight - 140))}px`;
+    } else if (tries > 0) {
+      fitPanel(frame, tries - 1);
+    }
+  }, 50);
+}
+
+const SITE = "https://p4inz-code.github.io/painz-browser/";
+
+// The About window. Firefox's own text says there who makes the browser, how it is updated and where to give money. None
+// of that is true for Painz, so those lines go, and Painz's version and links take their place.
+export function dressAboutWindow(win) {
+  const doc = win.document;
+  const get = id => doc.getElementById(id);
+  for (const id of ["release", "distribution", "distributionId", "updateDeck", "updateIcon", "currentChannelText", "communityDesc", "contributeDesc", "submit-feedback", "aboutDialogHelpLink", "releasenotes", "trademark"]) {
+    const el = get(id);
+    if (el) {
+      el.hidden = true;
+      el.style.display = "none";
+    }
+  }
+  const line = text => {
+    const p = doc.createXULElement("description");
+    p.className = "text-blurb";
+    p.textContent = text;
+    return p;
+  };
+  const link = (text, href) => {
+    const a = doc.createXULElement("label", { is: "text-link" });
+    a.className = "bottom-link";
+    a.setAttribute("href", href);
+    a.textContent = text;
+    return a;
+  };
+  get("version").textContent = `Version ${Services.prefs.getStringPref("painz.version", "")}`;
+  get("detailsBox").append(
+    line("Made by P4inz Interactive Labs."),
+    line(`Built on Firefox ${Services.appinfo.version} by Mozilla and its community. Painz is not made or backed by Mozilla.`),
+    line("New versions: Painz settings, About.")
+  );
+  const bottom = get("bottomBox").querySelector("hbox");
+  for (const old of [...bottom.children].slice(1)) {
+    old.remove();
+  }
+  bottom.append(link("Help", SITE + "help.html"), link("Privacy", SITE + "privacy.html"), link("Source code", "https://github.com/p4inz-code/painz-browser"));
+}
+
 export class PainzStartup {
   QueryInterface = ChromeUtils.generateQI(["nsIObserver"]);
 
@@ -57,6 +111,13 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not add the Burn button:", ex);
     }
+    Services.obs.addObserver({ observe: win => {
+      win.addEventListener("load", () => {
+        if (win.location.href === "chrome://browser/content/aboutDialog.xhtml") {
+          dressAboutWindow(win);
+        }
+      }, { once: true });
+    } }, "domwindowopened");
     try {
       this.addSettingsButton();
     } catch (ex) {
@@ -165,6 +226,7 @@ export class PainzStartup {
         panel.replaceChildren();
         const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
         frame.setAttribute("src", "chrome://browser/content/painz/workspaces.html");
+        fitPanel(frame);
         frame.style.width = "340px";
         frame.style.height = "420px";
         frame.style.border = "0";
@@ -200,6 +262,7 @@ export class PainzStartup {
         panel.replaceChildren();
         const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
         frame.setAttribute("src", "chrome://browser/content/painz/shield.html");
+        fitPanel(frame);
         frame.style.width = "340px";
         frame.style.height = "380px";
         frame.style.border = "0";
@@ -256,6 +319,7 @@ export class PainzStartup {
         panel.replaceChildren();
         const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
         frame.setAttribute("src", "chrome://browser/content/painz/circuit.html");
+        fitPanel(frame);
         frame.style.width = "340px";
         frame.style.height = "420px";
         frame.style.border = "0";

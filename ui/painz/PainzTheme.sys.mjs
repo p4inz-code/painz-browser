@@ -263,6 +263,9 @@ export function windowSheet(state) {
   --panel-background-color:var(--painz-surface) !important;--panel-text-color:var(--painz-text) !important;--panel-border-color:var(--painz-bstrong) !important;
   --sidebar-background-color:var(--painz-surface) !important;--sidebar-text-color:var(--painz-text) !important;
   --toolbarbutton-icon-fill:var(--painz-text) !important;
+  --urlbar-box-background-color:var(--painz-surface3) !important;--urlbar-box-text-color:var(--painz-text) !important;
+  --urlbar-box-background-color-focus:var(--painz-surface3) !important;--urlbar-box-background-color-hover:var(--painz-surface3) !important;
+  --urlbar-box-background-color-active:var(--painz-surface3) !important;--urlbar-box-text-color-hover:var(--painz-text) !important;
   --toolbarbutton-background-color-hover:var(--painz-surface3) !important;--toolbarbutton-background-color-active:var(--painz-surface3) !important;
   --urlbarview-background-color-hover:var(--painz-surface3) !important;--urlbarview-background-color-selected:var(--painz-surface3) !important;
   --urlbarview-text-color-selected:var(--painz-text) !important;--urlbarview-text-color-action:var(--painz-link) !important;
@@ -300,6 +303,55 @@ ${r.reduceMotion ? "*,*::before,*::after{animation:none !important;transition:no
 }
 
 // The whole look as one style sheet, for the screenshot tools and the tests.
+// The colours of Firefox's own pages (Settings, Add-ons, Passwords, error pages, the history window). Without this they are
+// white with blue buttons in the middle of a dark palette. It sets the names of Firefox's design system, so every page
+// follows. about:blank is left out: sites use it for their own empty frames.
+export function builtinPagesSheet(state) {
+  const r = resolve(state);
+  const p = r.pal;
+  const rule = names => names.map(([k, v]) => `--${k}:${v} !important;`).join("");
+  return `@-moz-document regexp("about:(?!blank|srcdoc).+"), url-prefix("chrome://browser/content/places/") {
+  :root{color-scheme:${r.scheme} !important;${rule([
+    ["background-color-canvas", p.bg], ["background-color-box", p.surface], ["background-color-list-item-hover", p.surface3],
+    ["text-color", p.text], ["text-color-deemphasized", p.dim], ["icon-color", p.text],
+    ["border-color", p.bstrong], ["border-color-deemphasized", p.line], ["border-color-interactive", p.bstrong],
+    ["card-border-color", p.line], ["sidebar-border-color", p.line],
+    ["color-accent-primary", r.accent], ["color-accent-primary-hover", mixHex(r.accent, p.text, 0.18)],
+    ["color-accent-primary-active", mixHex(r.accent, p.text, 0.3)], ["color-accent-primary-selected", r.accent],
+    ["button-text-color-primary", r.ink], ["button-text-color", p.text], ["button-background-color", p.surface3],
+    ["button-background-color-hover", mixHex(p.surface3, p.text, 0.1)], ["button-background-color-active", mixHex(p.surface3, p.text, 0.18)],
+    ["input-text-background-color", p.surface2], ["input-text-color", p.text],
+    ["link-color", linkColor(r)], ["link-color-hover", linkColor(r)], ["link-color-active", linkColor(r)],
+    ["focus-outline-color", r.accent], ["table-header-background-color", p.surface3], ["table-header-text-color", p.text],
+    ["table-row-background-color", p.surface], ["table-row-background-color-alternate", p.surface2],
+    ["toolbar-background-color", p.surface], ["toolbar-text-color", p.text],
+    ["toolbar-field-background-color", p.surface2], ["toolbar-field-text-color", p.text],
+    ["sidebar-background-color", p.surface], ["sidebar-text-color", p.text],
+  ])}}
+  :root, body{background-color:${p.bg} !important;color:${p.text} !important;}
+}
+@-moz-document url-prefix("about:firefoxview") {
+  :root{${rule([
+    ["fxview-background-color", p.bg], ["fxview-background-color-secondary", p.surface], ["fxview-text-primary-color", p.text],
+    ["fxview-text-secondary-color", p.dim], ["fxview-text-color-hover", p.text], ["fxview-primary-action-background", linkColor(r)],
+    ["fxview-element-background-hover", p.surface3], ["fxview-element-background-active", p.surface3],
+    ["fxview-indicator-stroke-color-hover", p.bstrong],
+  ])}}
+}
+@-moz-document url-prefix("chrome://browser/content/places/") {
+  #placesToolbox, #placesToolbar, #placesView, #placesList, #placeContent, #detailsPane, #infoPane, #contentView, tree, treechildren, treecols, treecol{
+    background-color:${p.surface} !important;color:${p.text} !important;border-color:${p.line} !important;}
+}
+@-moz-document url-prefix("about:privatebrowsing") {
+  html.private, html.private body{background:${p.bg} !important;}
+  content-search-handoff-ui{${rule([
+    ["content-search-handoff-ui-background-color", p.surface2], ["content-search-handoff-ui-color", p.text],
+    ["content-search-handoff-ui-unfocused-border-color", p.bstrong], ["content-search-handoff-ui-fakefocus-border-color", r.accent],
+  ])}}
+  .info-border{background:none !important;box-shadow:none !important;padding:0 !important;}
+  .promo, .info{background-color:${p.surface} !important;border-color:${p.bstrong} !important;box-shadow:none !important;}
+}`;
+}
 export function buildCss(state) {
   return `:root{${Object.entries(windowVars(state)).map(([k, v]) => `${k}:${v}`).join(";")}}\n${windowSheet(state)}`;
 }
@@ -361,7 +413,25 @@ export const PainzTheme = {
       console.error("Painz theme could not be applied:", ex);
     }
   },
+  // Registered for the whole program, so it reaches pages in every process and every window.
+  applyToBuiltinPages() {
+    try {
+      const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+      const uri = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(builtinPagesSheet(this.get())));
+      if (this.pagesSheet?.spec === uri.spec) {
+        return;
+      }
+      sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
+      if (this.pagesSheet) {
+        sss.unregisterSheet(this.pagesSheet, sss.USER_SHEET);
+      }
+      this.pagesSheet = uri;
+    } catch (ex) {
+      console.error("Painz colours could not be applied to the built-in pages:", ex);
+    }
+  },
   applyAll() {
+    this.applyToBuiltinPages();
     for (const win of Services.wm.getEnumerator("navigator:browser")) {
       this.applyToWindow(win);
     }
