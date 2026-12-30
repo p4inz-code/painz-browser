@@ -4,6 +4,14 @@ All notable changes to Painz Browser are documented here. There is no release ye
 
 ## [Unreleased]
 
+### Website
+- A new website with pages for features, downloads, checking a file, privacy, help and releases. The download centre picks the file for your system, starts the download on click and says what to do next. The hash checker works out the SHA-256 of a file in your browser and compares it with every published file. The list of files is made from GitHub's releases when a release is published, so the pages never show a file that is not public.
+
+### Fixed
+- Protection per site did nothing on addresses with an ending longer than six letters, such as `.technology`, because Firefox refuses them without saying so. Patch 0006 fixes it. Tested by laying the change over the beta 1 build; not in a new build yet.
+- Switching the Tor features on shows the Tor button and the two onion search engines at once, without a restart. Switching them off takes the engines out again. Before, they stayed in the list.
+- Error pages said "Firefox can't find the file" and the like, and a certificate warning said that Painz is backed by Mozilla. `scripts/brand-text.py` corrects these before the build, and `scripts/brand-scan.py` reads a finished build for product names that are left.
+
 ### Default look
 - The Fracture palette is the owner's approved default: deep violet, visible panels, a lighter purple accent and the gradient finish on the toolbar and sidebar. The high contrast looks stay plain unless an effect is picked. Every palette passes the contrast tests. Not in a build yet.
 

@@ -70,5 +70,10 @@ if [ -d "$ROOT/ui/branding/painz" ]; then
     die "branding still carries a Nightly/Mozilla product name"
   fi
 fi
+# A second run on the same tree finds the names already changed, so this happens once.
+if [ ! -f "$SRC/.painz-brand-text" ]; then
+  python3 "$ROOT/scripts/brand-text.py" "$SRC"
+  touch "$SRC/.painz-brand-text"
+fi
 touch "$SRC/.painz-ui"
 echo "ui overlay done"

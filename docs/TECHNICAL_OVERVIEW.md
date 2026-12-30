@@ -59,7 +59,8 @@ The build runs from `/mnt` because the free runner's main disk is too small for 
 | `screens.js` | Downloads, find, bookmarks, history, errors, permissions, passwords, import |
 | `motion.js` | Start-up assembly, glint, shard drift, sweeps, theme fade |
 | `styles.css` | All styling, driven by CSS variables |
-| `brand.html`, `setup.html`, `site.html`, `social.html` | Brand sheet, installer and first run, website, social cards |
+| `brand.html`, `setup.html`, `social.html` | Brand sheet, installer and first run, social cards |
+| `../../site/` | The website. `scripts/make-site.py` puts its pages in one shared frame, adds the prototype as `app.html` and writes the public list of releases |
 | `shim.js` | Shared globals for the standalone pages |
 
 Design rules that the validator enforces: no native form controls, no rounded corners, no uppercase text, one asset version across pages. Focus rings are drawn inside the cut-corner shapes because `clip-path` hides anything outside them.

@@ -45,6 +45,10 @@ jobs:
         run: |
           python3 scripts/make-themes.py "$(mktemp -d)" ui/painz/PainzPresets.sys.mjs
           node scripts/test-painz.mjs
+      - name: The website builds, and its hash checker is right
+        run: |
+          node scripts/test-site.mjs
+          python3 scripts/make-site.py
       - name: Painz pages parse
         run: python3 scripts/check-live-pages.py
 

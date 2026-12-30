@@ -9,6 +9,7 @@ import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROTO = ROOT / "design" / "prototype"
+PAGES = ROOT / "site" / "pages"
 findings = []  # (level, rule, where, detail)
 
 
@@ -20,9 +21,9 @@ def read(p):
     return p.read_text(encoding="utf-8", errors="replace")
 
 
-css_files = [PROTO / "styles.css"]
-html_files = sorted(PROTO.glob("*.html"))
-js_files = sorted(PROTO.glob("*.js"))
+css_files = [PROTO / "styles.css", ROOT / "site" / "site.css"]
+html_files = sorted(PROTO.glob("*.html")) + sorted(PAGES.glob("*.html"))
+js_files = sorted(PROTO.glob("*.js")) + sorted((ROOT / "site").glob("*.js"))
 all_css = "\n".join(read(f) for f in css_files)
 # inline <style> blocks in pages count as CSS too
 inline = {}
@@ -30,7 +31,8 @@ for f in html_files:
     t = read(f)
     inline[f.name] = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", t, re.S))
 all_css += "\n" + "\n".join(inline.values())
-all_html = {f.name: read(f) for f in html_files}
+label = lambda f: f"site/{f.name}" if f.parent == PAGES else f.name
+all_html = {label(f): read(f) for f in html_files}
 all_js = {f.name: read(f) for f in js_files}
 
 
@@ -89,11 +91,11 @@ if re.search(r"letter-spacing\s*:\s*\.?\d*\.?\d+em", all_css):
 for name, t in all_html.items():
     cards = re.findall(r'<(?:div|article|li)[^>]*class="[^"]*\b(?:card|feat|feature)\b[^"]*"', t)
     icons = re.findall(r'<svg[^>]*>', t)
-    if len(cards) >= 6 and name == "site.html":
+    if len(cards) >= 6 and name.startswith("site/"):
         add("error", "icon-card-grid", name, f"{len(cards)} equal feature cards. The 'six cards with an icon each' layout is the most common template.")
-    if re.search(r'class="[^"]*\bstat\b', t) and re.search(r'>\s*0\s*<', t) and name == "site.html":
+    if re.search(r'class="[^"]*\bstat\b', t) and re.search(r'>\s*0\s*<', t) and name.startswith("site/"):
         add("warn", "giant-stat", name, "A giant single number in a card. Use it only if it was measured.")
-    if len(re.findall(r'class="[^"]*\bfaq\b', t)) and name == "site.html":
+    if len(re.findall(r'class="[^"]*\bfaq\b', t)) and name.startswith("site/"):
         add("warn", "faq-accordion", name, "An FAQ accordion. State the answers in the page where they matter.")
     if re.search(r"[\U0001F300-\U0001FAFF☀-➿]", body_text(t)):
         add("error", "emoji", name, "Emoji in the page text. Use drawn marks.")
@@ -101,8 +103,7 @@ for name, t in all_html.items():
         add("error", "emoji-heading", name, "Emoji in a heading.")
 
 # Emoji and dingbat symbols in scripts and as character references, not only in page text.
-import glob as _g
-for f in sorted(_g.glob(str(PROTO / "*.js"))) + sorted(_g.glob(str(PROTO / "*.html"))):
+for f in [str(x) for x in js_files + html_files]:
     tx = pathlib.Path(f).read_text(encoding="utf-8", errors="replace")
     if re.search(r"[🌀-🫿☀-➿⬀-⯿]", tx) or re.search(r"&#(?:1[2-9]\d{4}|9[7-9]\d{2}|1\d{4});", tx) or re.search(r"&#x1F[0-9A-F]{3};", tx, re.I):
         add("error", "emoji-symbol", pathlib.Path(f).name, "Emoji or a symbol character in a script or character reference. Use a drawn icon.")
@@ -129,7 +130,7 @@ for name, t in sources.items():
         break
     if "—" in t:
         add("error", "em-dash", name, "Em dash.")
-    if re.search(r"!\s", t) and name.endswith("site.html"):
+    if re.search(r"!\s", t) and name.startswith("site/"):
         add("warn", "exclaim", name, "Exclamation mark in marketing copy.")
 
 # 5. Honesty tells (invented numbers) ----------------------------------------------------

@@ -46,6 +46,7 @@ opts.binary_location = next((str(app / n) for n in ("painz", "firefox", "painz.e
 opts.add_argument("--no-remote")
 opts.set_preference("devtools.jsonview.enabled", False)  # the test reads check.torproject.org's raw JSON, not the viewer
 opts.set_preference("extensions.installDistroAddons", True)  # drivers turn this off, and Painz bundles uBlock Origin as a distribution add-on
+opts.set_preference("network.dns.localDomains", "one.test,two.test,one.technology")  # these names lead to the local test site
 for k, v in {"toolkit.legacyUserProfileCustomizations.stylesheets": True}.items():
     opts.set_preference(k, v)
 try:
@@ -315,6 +316,46 @@ try:
     want = ["DuckDuckGo", "Startpage", "Brave Search", "Ecosia", "Qwant"]
     rec("pass" if all(n in names for n in want) and engines.get("def") == "DuckDuckGo" else "fail", "the search engine list and the default are as designed", json.dumps(engines)[:160])
     rec("pass" if not any(n in names for n in ("Amazon.com", "Amazon", "eBay", "DuckDuckGo Onion", "Ahmia")) else "fail", "shopping and onion engines are not listed while the Tor feature is off", json.dumps(names)[:160])
+    # The onion engines follow the Tor setting, both ways (milestone 1.8).
+    names_js = "const cb = arguments[arguments.length-1]; const {SearchService} = ChromeUtils.importESModule('moz-src:///toolkit/components/search/SearchService.sys.mjs'); SearchService.init().then(async () => cb((await SearchService.getEngines()).map(e => e.name)))"
+    onion = {"DuckDuckGo Onion", "Ahmia"}
+    was_on = chrome("return Services.prefs.getBoolPref('painz.tor.enabled', false)")
+    seen = {}
+    for state in (True, False):
+        chrome("Services.prefs.setBoolPref('painz.tor.enabled', arguments[0])", state)
+        for _ in range(20):
+            got = onion & set(chrome_async(names_js) or [])
+            if got == (onion if state else set()):
+                break
+            time.sleep(0.5)
+        seen["on" if state else "off"] = sorted(got)
+        if state:
+            seen["button"] = chrome("return !!Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('painz-tor-button')")
+    chrome("Services.prefs.setBoolPref('painz.tor.enabled', arguments[0])", was_on)
+    rec("pass" if set(seen["on"]) == onion and not seen["off"] else "fail", "the onion search engines appear when Tor is switched on and go when it is switched off", json.dumps(seen))
+    rec("pass" if seen["button"] else "fail", "the Tor button appears at once when Tor is switched on")
+
+    # Protection per site: a level set for one site changes what that site can read, and leaves another site alone (milestone 1.2).
+    # HTTPS-only is switched off for this check, because the local test site has no certificate.
+    chrome("Services.prefs.unlockPref('dom.security.https_only_mode'); Services.prefs.setBoolPref('dom.security.https_only_mode', false)")
+    look_js = "return {touch: navigator.maxTouchPoints, frame: outerHeight - innerHeight, screen: screen.height === innerHeight}"
+
+    def look(host):
+        drv.get(f"http://{host}:{port}/")
+        return drv.execute_script(look_js)
+
+    def set_level(host, level):
+        chrome("ChromeUtils.importESModule('resource:///modules/painz/PainzShield.sys.mjs').PainzShield.setLevel(arguments[0], arguments[1])", host, level)
+
+    for host in ("one.test", "one.technology"):  # the second has a long ending, which Firefox's own check refuses (patch 0006)
+        plain, other = look(host), look("two.test")
+        set_level(host, "torlevel")
+        tor_level, other_after = look(host), look("two.test")
+        set_level(host, "standard")
+        back = look(host)
+        good = tor_level["screen"] and tor_level["frame"] == 0 and plain["frame"] > 0 and back == plain and other_after == other
+        rec("pass" if good else "fail", f"a protection level set for {host} changes that site only, and can be taken back", json.dumps({"plain": plain, "torlevel": tor_level, "back": back, "other": other_after}))
+    chrome("Services.prefs.clearUserPref('dom.security.https_only_mode')")
     # 10. Branding: no Firefox or Nightly product name in the brand files.
     brand = chrome_async("const cb = arguments[arguments.length-1]; Promise.all(['chrome://branding/locale/brand.properties','chrome://branding/locale/brand.ftl'].map(u => fetch(u).then(r => r.text()).catch(() => ''))).then(cb)")
     joined = " ".join(brand or [])

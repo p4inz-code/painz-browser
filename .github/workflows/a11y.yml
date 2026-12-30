@@ -7,7 +7,7 @@ name: a11y
 on:
   push:
     branches: [main]
-    paths: ['design/prototype/**', 'ui/**', 'tests/a11y/**', 'scripts/preview-chrome-pages.py', '.github/workflows/a11y.yml']
+    paths: ['design/prototype/**', 'site/**', 'scripts/make-site.py', 'ui/**', 'tests/a11y/**', 'scripts/preview-chrome-pages.py', '.github/workflows/a11y.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
           set -euo pipefail
           python3 scripts/make-themes.py "$(mktemp -d)" ui/painz/PainzPresets.sys.mjs
           python3 scripts/preview-chrome-pages.py
+          python3 scripts/make-site.py
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

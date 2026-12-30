@@ -1,0 +1,23 @@
+# Lines of a finished build that may name Firefox, Nightly or Mozilla. scripts/brand-scan.py reads this file.
+# Each line is a pattern, a tab and the reason. The pattern is matched against "file:key" and against the text.
+^brandings\.ftl:-(monitor|mozmonitor|send|mozilla-vpn|profiler|focus|relay|thunderbird|fakespot)-	Mozilla's own separate products and services
+^aboutAddons\.ftl:	Who recommends, builds or blocks an add-on. That is Mozilla
+^(addonNotifications|unifiedExtensions)\.ftl:.*block	Mozilla's add-on policies
+^aboutMozilla\.ftl:	The Book of Mozilla, a page about Mozilla
+^aboutSupport\.ftl:app-basics-key-mozilla	The name of Mozilla's own service key
+^aboutTelemetry\.ftl:	Links to Mozilla's documents. Telemetry is off and locked
+^processTypes\.ftl:	The technical name of a process
+^certError\.ftl:cert-error-mitm-	The certificate store is Mozilla's
+^pipnss\.properties:(certErrorMitM|ManufacturerID)	The certificate store and the security library are Mozilla's
+^browser\.ftl:identity-	The certificate store is Mozilla's
+^netmonitor\.properties:	The certificate store is Mozilla's
+^appExtensionFields\.ftl:extension-firefox-alpenglow-name	The name of a Mozilla theme
+^appmenu\.ftl:appmenu-other-protection-header2	A heading over Mozilla's own products
+^migrationWizard\.ftl:	Firefox as a browser to import from
+^onboarding\.ftl:	Firefox's welcome pages. They are switched off by policy
+^policies-descriptions\.ftl:	The name of a policy
+^preferences\.ftl:(addressbar-firefox-suggest-online|sync-)	Mozilla's online suggestions and sync. Both are off
+^default-bookmarks\.ftl:	Firefox's starter bookmarks
+^search\.ftl:add-engine-name-placeholder	Mozilla Developer Network as an example of a search engine
+^(aboutdebugging|application)\.ftl:	Developer tools that connect to other Firefox browsers
+^(jsonview|memory|responsive)\.properties:	Developer tools

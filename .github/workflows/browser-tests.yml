@@ -36,7 +36,13 @@ jobs:
           set -euo pipefail
           bash scripts/overlay-config.sh "$(ls -d app/*/ | head -1)"
 
+      # Reads the English text of the finished build for product names that are not ours (milestone 1.3).
+      - name: Brand scan
+        if: always()
+        run: python3 -I scripts/brand-scan.py "$(ls -d app/*/ | head -1)" brand-scan.md
+
       - name: Install libraries, geckodriver and selenium
+        if: always()
         run: |
           set -euo pipefail
           sudo apt-get update -q
