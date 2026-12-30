@@ -86,6 +86,8 @@ try:
     time.sleep(2)
     firstrun = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); return w.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec).filter(u => u.includes('flow=first'))")
     rec("pass" if firstrun else "fail", "the first-run page opens on a new profile", json.dumps(firstrun))
+    bar = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); return {title: w.gBrowser.selectedTab.label, address: w.gURLBar.value}")
+    rec("pass" if bar["title"] == "Welcome to Painz" and not bar["address"] else "fail", "the first-run page has its own title and shows no internal address", json.dumps(bar))
 
     # 2. The Painz module is present.
     try:

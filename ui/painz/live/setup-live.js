@@ -264,7 +264,14 @@ document.addEventListener('click', e => {
   applyingFirstRun = true;
   b.setAttribute('aria-disabled', 'true');
   b.textContent = 'Applying your choices';
-  applyFirstRun(KEYS.pick).then(() => { location.href = 'chrome://browser/content/painz/start.html'; });
+  applyFirstRun(KEYS.pick).then(() => {
+    const start = 'chrome://browser/content/painz/start.html';
+    try { // the new tab Painz opened behind the welcome page is not needed: this tab becomes the new tab
+      const g = window.browsingContext.topChromeWindow.gBrowser, here = g.getTabForBrowser(window.browsingContext.top.embedderElement);
+      for (const tab of [...g.tabs]) if (tab !== here && !tab.pinned && tab.linkedBrowser.currentURI?.spec === start) g.removeTab(tab);
+    } catch (ex) { console.error(ex); }
+    location.replace(start); // not href: Back would open the welcome page again
+  });
 }, true);
 
 const _bootLive = bootLive;
@@ -275,6 +282,7 @@ bootLive = function () {
     st.textContent = '.tbar{display:none!important}html,body{height:100%;overflow:hidden}body{background:var(--bg)}' +
       '.stage{height:100%;padding:0;display:block}.win.wide{width:100%;height:100%;min-height:0;filter:none;clip-path:none;background:none}.win.wide::before{display:none}';
     document.head.appendChild(st);
+    document.title = 'Welcome to Painz';
     ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs').PainzTheme.applyToPage(document);
     KEYS.flow = 'first'; KEYS.f = 0; render();
     return;

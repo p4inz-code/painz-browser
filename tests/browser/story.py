@@ -309,11 +309,14 @@ try:
         summary = drv.find_element(By.TAG_NAME, "body").text
         press('[data-go="restart"]')               # Start browsing
         done = wait(lambda: prefs("Services.prefs.getBoolPref('painz.firstrun.done', false)"), 30)
+        # One new tab is left, and Back does not lead into the welcome page again.
+        after = "const g = Services.wm.getMostRecentWindow('navigator:browser').gBrowser; const n = g.tabs.filter(t => t.linkedBrowser.currentURI.spec.endsWith('painz/start.html')).length; return n ? {starts: n, back: g.canGoBack} : null"
+        end = wait(lambda: chrome(after), 15) or {}
         level = prefs("Services.prefs.getStringPref('privacy.fingerprintingProtection.overrides', '')")
         look = prefs("JSON.parse(Services.prefs.getStringPref('painz.theme.json', '{}')).preset || ''")
         vertical = prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)")
-        ok = bool(done) and bool(level) and look == "paper" and vertical
-        return ok, f"{clicks} clicks; summary showed 'Strict' {'Strict' in summary}; saved: done={done}, level set={bool(level)}, look={look}, vertical={vertical}"
+        ok = bool(done) and bool(level) and look == "paper" and vertical and end.get("starts") == 1 and end.get("back") is False
+        return ok, f"{clicks} clicks; new tabs left and Back: {end}; summary showed 'Strict' {'Strict' in summary}; saved: done={done}, level set={bool(level)}, look={look}, vertical={vertical}"
     step("Asha", "first run", "sets up Painz on the first-run page", asha_first_run)
     used.add("vertical tabs") if prefs("Services.prefs.getBoolPref('sidebar.verticalTabs', false)") else None
 

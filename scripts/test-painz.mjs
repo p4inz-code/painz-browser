@@ -11,6 +11,11 @@ import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortF
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
+// PainzSetup imports by its address inside the browser, so its one pure function is read out of the file.
+import { readFileSync } from "node:fs";
+const setupSource = readFileSync(new URL("../ui/painz/PainzSetup.sys.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const removeLaterScript = new Function(setupSource.match(/export (function removeLaterScript[\s\S]*?\n})\n/)[1] + "; return removeLaterScript;")();
+
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
 
@@ -306,5 +311,12 @@ t("torrc: the control port is local, needs the cookie, and is off without its fi
 t("torrc: tor stops when the Painz that started it is gone", () => {
   assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l", ownerPid: 4242 }).includes("__OwningControllerProcess 4242\n"));
   assert.ok(!makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("OwningController"));
+});
+t("setup: the remove-later helper waits for one process and names only its own folders", () => {
+  const s = removeLaterScript(4242, ["C:\\Users\\A B\\Programs\\Painz", "C:\\100%\\Painz"]);
+  assert.ok(s.includes('"PID eq 4242"') && s.includes('rmdir /s /q "C:\\Users\\A B\\Programs\\Painz"'));
+  assert.ok(s.includes('rmdir /s /q "C:\\100%%\\Painz"'), "a percent sign in a folder name is doubled");
+  assert.equal(s.match(/rmdir/g).length, 4);
+  assert.ok(s.split("\n").every(l => l === "" || l.endsWith("\r")), "cmd needs Windows line ends");
 });
 console.log(`${n} tests passed`);

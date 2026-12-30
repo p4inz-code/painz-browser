@@ -215,6 +215,8 @@ export class PainzStartup {
       return;
     }
     this.firstRunShown = true;
+    // The address bar stays empty on this page, as on a new tab, instead of showing an internal address.
+    win.gInitialPages?.push("chrome://browser/content/painz/setup.html");
     win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/setup.html?flow=first");
   }
 

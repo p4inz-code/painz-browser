@@ -54,9 +54,11 @@ export class PainzCommandLine {
     // No window opens for a setup action, and Firefox quits when it has no window. Without this the browser shut down
     // in the middle of a long action (an install copies hundreds of megabytes) and the work was cut off.
     Services.startup.enterLastWindowClosingSurvivalArea();
+    // Quit comes first. Leaving the survival area with no window open makes Firefox quit by itself with code 0, and the
+    // quit after it is then ignored, so every failed setup used to look like a success.
     const finish = code => {
-      Services.startup.exitLastWindowClosingSurvivalArea();
       Services.startup.quit(Ci.nsIAppStartup.eForceQuit, code);
+      Services.startup.exitLastWindowClosingSurvivalArea();
     };
     let work;
     try {

@@ -135,3 +135,11 @@ Check now: a unit test covers the text, address and action colours of the dropdo
 What happened: `preview-chrome-pages.py` had stopped working after page scripts moved to their own files, so design changes to Settings and first run could not be looked at without a build. That is part of why their faults reached the owner.
 
 Check now: `make-next-preview.py` builds on it and shows the same pages, so a broken preview is seen the next time a design is shown.
+
+## Setup said it worked when it had not, and uninstall forgot the profile (2026-12-30)
+
+What happened: on the owner's PC an update with Painz open changed nothing and ended with exit code 0. "Remove everything" would have left the whole Painz profile on the computer. Every run of the setup also left its unpacked files in the temp folder.
+
+Why: the install test ran one clean install and one uninstall, on a machine without a Painz profile and with Painz closed. A note in that test said the launcher may not pass the exit code on. That was the bug itself, written down as a fact of life and worked around.
+
+Check now: `installer-test.yml` updates with Painz open, updates while Painz closes, uninstalls from the installed copy, and uninstalls with a Painz profile and a Firefox profile in place. It fails when the program's exit code differs from the result it reported. `package-windows.yml` runs the finished setup and fails if anything stays in the temp folder.
