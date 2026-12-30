@@ -20,6 +20,7 @@ h1{font:600 16px/1.3 var(--ui);margin:0}
 <div class="p" id="p"></div>
 <script src="shim.js"></script>
 <script>
+ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs").PainzTheme.applyToPage(document);
 const { PainzShield } = ChromeUtils.importESModule("resource:///modules/painz/PainzShield.sys.mjs");
 const TIERS = [
   ['standard', 'Standard', 'The default. Resists the most common fingerprinting methods. Few sites break.'],

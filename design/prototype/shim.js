@@ -22,3 +22,15 @@ const hex2rgb = h => { h = h.replace('#', ''); const n = parseInt(h, 16); return
 const rgb2hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const S = { reduce: false }, pop = { hidden: true };
 function say() {} function toast() {}
+/* Moves a window that has no title bar of the system's by the bar Painz draws. The buttons on the bar keep working. In an
+   ordinary browser tab the browser ignores moveTo, so the prototype pages are not affected. */
+function dragWindow(sel) {
+  document.addEventListener('pointerdown', e => {
+    const bar = e.target.closest(sel); if (!bar || e.button !== 0 || e.target.closest('button')) return;
+    const dx = e.screenX - window.screenX, dy = e.screenY - window.screenY;
+    bar.setPointerCapture(e.pointerId);
+    const move = ev => window.moveTo(ev.screenX - dx, ev.screenY - dy);
+    const stop = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', stop); bar.removeEventListener('pointercancel', stop); };
+    bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', stop); bar.addEventListener('pointercancel', stop);
+  });
+}

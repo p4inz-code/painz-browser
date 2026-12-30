@@ -9,9 +9,9 @@
 html,body{height:100%;overflow:hidden}
 body{background:var(--bg)}
 .dlg{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);height:100%;display:grid;grid-template-rows:34px 1fr}
-.bar{display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:var(--surface2);border-bottom:1px solid var(--line);font:500 12px/1 var(--ui);color:var(--dim);-moz-window-dragging:drag}
+.bar{display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:var(--surface2);border-bottom:1px solid var(--line);font:500 12px/1 var(--ui);color:var(--dim)}
 .bar .sp{flex:1}
-.bar button{width:42px;height:34px;display:grid;place-items:center;color:var(--dim);-moz-window-dragging:no-drag}
+.bar button{width:42px;height:34px;display:grid;place-items:center;color:var(--dim)}
 .body{padding:24px 28px;display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto}
 h1{font:600 24px/1.2 var(--ui);margin:0}
 .sub{color:var(--dim);margin:0;font-size:14px}
@@ -29,6 +29,8 @@ h1{font:600 24px/1.2 var(--ui);margin:0}
 </div>
 <script src="shim.js"></script>
 <script>
+ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs").PainzTheme.applyToPage(document);
+dragWindow('.bar');
 const { PainzBurn, BURN_DEFAULT } = ChromeUtils.importESModule("resource:///modules/painz/PainzBurn.sys.mjs");
 const OPTS = [
   ['tabs', 'Open tabs', 'Closes every tab and window and opens one new one.'],

@@ -4,12 +4,19 @@ All notable changes to Painz Browser are documented here. There is no release ye
 
 ## [Unreleased]
 
+### Default look
+- The Fracture palette is the owner's approved default: deep violet, visible panels, a lighter purple accent and the gradient finish on the toolbar and sidebar. The high contrast looks stay plain unless an effect is picked. Every palette passes the contrast tests. Not in a build yet.
+
+### Fixed in code after the first beta test
+- Changes from the owner's first beta test (`docs/BETA1_FINDINGS.md`). They are in the code and have not run in a build yet. Setup opens at 860 by 560 with its artwork and has a bar meant for dragging. First run fits its tab, shows a look the moment it is picked, and marks itself finished before an import starts. Its steps fill the page: the choice on the left, and what it does on the right. The setup bar carries the real disc in place of an outline shape. Theme changes no longer reload the window's style sheet. The address bar dropdown uses the palette. The gradient, shine and metal effects are drawn as strongly as readable text allows, on light palettes too. The Tor buttons have icons. Settings has panels, a grouped side list and more width. The section about Mozilla's data collection is hidden, because Painz collects nothing. Burn, the protection panel and the circuit panel follow the palette. A private window shows the ordinary disc, so cyan means Tor only. Text can be selected only in fields, codes, errors and logs.
+
 ### Changed
 - The Firefox base moves from ESR 153.8.0 to ESR 153.9.0, Mozilla's newest ESR (it carries their security fixes). The source hash is the one in Mozilla's published `SHA256SUMS`. All five patches apply to it, and every module address, Services name and pref Painz uses exists in its source (CI run 51127227200, check job). It compiled in the same run, which then stopped on the Tor download fixed below.
 
 - The bundled Tor daemon moves from the Tor Browser 16.0.3 expert bundle to 16.0.4. The hashes come from the Tor Project's signed checksum list, and its signature was checked against the Tor Browser Developers key. The files now come from the Tor Project's archive server, which keeps old versions, because the main server dropped 16.0.3 and broke a build.
 
 ### Added
+- A 1.0 design preview: the new default look, the new tab page with live customisation, the real Settings, setup, first-run and Burn pages, sketches of the four built-in add-ons, speed modes and the release plan. Run `python scripts/make-next-preview.py`, then `python design/serve.py`, and open http://localhost:5173/_next/index.html. The new looks and add-ons are proposals and are not in the browser.
 - The design prototype runs as one journey from start to finish: setup installs, first run's choices (look, tab layout, protection level, search engine) open the browser prototype with those choices in place, the window's close button closes it, and from there Painz can be opened again, uninstalled or set up from the start. Start it with `python design/serve.py` and open http://localhost:5173/setup.html.
 - A Tor window has its own accent colour now, as designed: cyan on dark palettes, a deep teal on light ones and a lighter cyan in high contrast, so it is never mistaken for an ordinary window.
 - Doctor in Painz Setup has a Report a problem button. It opens the beta bug form in your browser; nothing from the report is sent until you paste it.

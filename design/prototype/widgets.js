@@ -5,7 +5,7 @@
 /* ---------- logo: a shattered disc (redrawn as vector from the brand image) ---------- */
 let _lg = 0, LOGO_PHOTO = false;
 /* If the real logo photo is dropped at assets/logo.jpg, use it (cropped to the disc). Otherwise draw the vector. */
-(function probeLogo() { const im = new Image(); im.onload = () => { LOGO_PHOTO = true; if (typeof renderAll === 'function') renderAll(); }; im.src = 'assets/logo.jpg'; })();
+(function probeLogo() { const im = new Image(); im.onload = () => { LOGO_PHOTO = true; if (typeof renderAll === 'function') renderAll(); }; im.src = 'assets/logo-disc.png'; })();
 function _rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 /* a crack is a filled sliver: thickest mid-way, tapering to a point, like real glass */
 function _crack(pts, r, W, branch) {
@@ -22,7 +22,7 @@ function _crack(pts, r, W, branch) {
 }
 function logoSVG(detail) {
   const n = ++_lg;
-  if (LOGO_PHOTO) return `<svg class="logo-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><clipPath id="lp${n}"><circle cx="100" cy="100" r="96"/></clipPath></defs><image href="assets/logo.jpg" x="-13" y="-13" width="226" height="226" clip-path="url(#lp${n})" preserveAspectRatio="xMidYMid slice"/></svg>`;
+  if (LOGO_PHOTO) return `<svg class="logo-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><image href="assets/logo-disc.png" x="0" y="0" width="200" height="200"/></svg>`;
   const r = _rng(7);
   const cracks = [
     [[[62, 24], [57, 40], [48, 58], [43, 70], [40, 82], [32, 96], [24, 110]], 4.6],

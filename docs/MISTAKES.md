@@ -123,3 +123,15 @@ Check now: the story test clicks through every first-run step and fails if a cho
 What happened: Firefox 153 renamed `Node.ownerGlobal` to `documentGlobal`. Every Painz button handler found its window with `event.target.ownerGlobal`, which is now undefined, so `win.gBrowser` threw and Firefox's widget code logged it to its own log, not the console. The settings, workspaces, protection, circuit and onion buttons did nothing. The Tor and Burn buttons kept working only because they accept no window. The browser tests checked that the buttons exist, not that they work. The five-person story test clicked them with a real mouse, and its event counter showed the click and the command arriving while nothing happened.
 
 Check now: `scripts/validate.py` refuses `ownerGlobal` and `Services.search` in Painz code. The browser tests press the settings, workspaces, protection and Burn buttons and check that each opens what it should. The story test clicks every button with a real mouse and records the events a button received when a click does nothing.
+
+## Colours that Firefox no longer reads (2026-12-30)
+
+What happened: the address bar dropdown was unreadable on dark themes and several toolbar colours never applied. The theme engine set names such as `--toolbar-bgcolor`, `--toolbar-field-color` and `--arrowpanel-background`, which appear nowhere in the Firefox 153 source. Setting a name nobody reads gives no error. The contrast test passed because it measured Painz's own colours, not the ones Firefox drew.
+
+Check now: a unit test covers the text, address and action colours of the dropdown on every palette. Nothing yet compares the names Painz sets with the Firefox source. That check belongs next to `check-services.py`, and the Windows debug test has to open the dropdown and look at it.
+
+## A preview tool that no longer matched the pages (2026-12-30)
+
+What happened: `preview-chrome-pages.py` had stopped working after page scripts moved to their own files, so design changes to Settings and first run could not be looked at without a build. That is part of why their faults reached the owner.
+
+Check now: `make-next-preview.py` builds on it and shows the same pages, so a broken preview is seen the next time a design is shown.

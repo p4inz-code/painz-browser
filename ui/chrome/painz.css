@@ -178,10 +178,19 @@ tooltip {
 #painz-onion-button > .toolbarbutton-icon,
 #painz-tor-circuit-button > .toolbarbutton-icon {
   list-style-image: none;
-  width: 16px;
-  height: 16px;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3l6 9-6 9-6-9zM12 8l-2 4 2 5 2-5z'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+
+/* The Tor window and New identity buttons. They had no drawing, so the toolbar showed an empty slot for each. */
+#painz-tor-button > .toolbarbutton-icon,
+#painz-tor-newid-button > .toolbarbutton-icon {
+  list-style-image: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M4 5h16v14H4zM4 9h16M12 11l3 3-3 3-3-3z'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+#painz-tor-newid-button > .toolbarbutton-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M18 9l-2-3H9L6 9v6l3 3h6l3-3M18 5v4h-4M12 10v4M10 12h4'/%3E%3C/svg%3E");
 }
 
 /* One badge per protection mode (decision 55): the shield button's shape and colour, and a chip in the status bar.

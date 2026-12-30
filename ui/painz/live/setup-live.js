@@ -177,8 +177,11 @@ function bootLive() {
     }
   });
   // Drag the window by its drawn title bar.
+  dragWindow('.tbar');
   const st = document.createElement('style');
-  st.textContent = '.tbar{-moz-window-dragging:drag}.tbar button{-moz-window-dragging:no-drag}html,body{overflow:hidden}.stage{padding:0;place-items:start}.win{filter:none!important}';
+  // The design fills the window exactly. Dragging is done by dragWindow (shim.js), because Windows ignores the
+  // -moz-window-dragging rule in a window that has no title bar of its own.
+  st.textContent = 'html,body{height:100%;overflow:hidden}.stage{height:100%;padding:0;display:block}.win,.win.wide{width:100%;height:100%;min-height:0;filter:none!important}';
   document.head.appendChild(st);
   loadFileSystem().then(async () => {
     // Run from an installed copy: Manage. A setup that is newer than the installed Painz: Update, wherever Painz is
@@ -208,7 +211,8 @@ async function applyFirstRun(P) {
   try { // look: one of the built-in Painz themes
     const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
     const a = await AddonManager.getAddonByID(`${FIRST_THEMES[P.look] || 'painz-painz'}@themes.p4inz.org`);
-    if (a) { await a.enable(); done.push('theme'); }
+    // Not waited for: it only colours Firefox's own pages, and the window already has its colours.
+    if (a) { a.enable().catch(e => console.error(e)); done.push('theme'); }
     // The window's colours come from Painz's own theme engine (as in Settings), so the choice is set there too.
     const { PainzTheme, PRESETS } = ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs');
     if (P.look in PRESETS) { PainzTheme.set({ preset: P.look, accent: null, pal: {} }); done.push('palette'); }
@@ -224,24 +228,32 @@ async function applyFirstRun(P) {
     const eng = SearchService.getEngineByName(P.eng);
     if (eng) { await SearchService.setDefault(eng, Ci.nsISearchService.CHANGE_REASON_USER); done.push('search'); }
   } catch (e) { console.error(e); }
-  if (P.imp && P.imp !== 'none') { // import: bookmarks, history and logins only. Cookies never, as the page says.
-    try {
-      const { MigrationUtils } = ChromeUtils.importESModule('resource:///modules/MigrationUtils.sys.mjs');
-      const m = await MigrationUtils.getMigrator(P.imp);
-      if (!m) {
-        console.warn(`Painz first run: no ${P.imp} data was found on this computer, so nothing was imported.`);
-      } else {
-        const profiles = (await m.getSourceProfiles()) || [];
-        const profile = profiles[0] || null;
-        const T = MigrationUtils.resourceTypes;
-        const items = (T.BOOKMARKS | T.HISTORY | T.PASSWORDS) & (await m.getMigrateData(profile));
-        if (items) { await m.migrate(items, false, profile); done.push('import'); }
-      }
-    } catch (e) { console.error('Painz first run: the import did not finish.', e); }
-  }
+  // Finished is written first and to disk at once. The import then runs on its own (PainzFirstRun.sys.mjs), so closing
+  // Painz in the middle of it never brings this page back.
   Services.prefs.setBoolPref('painz.firstrun.done', true);
+  Services.prefs.savePrefFile(null);
+  if (P.imp && P.imp !== 'none') {
+    ChromeUtils.importESModule('resource:///modules/painz/PainzFirstRun.sys.mjs').PainzFirstRun.importFrom(P.imp);
+    done.push('import');
+  }
   return done;
 }
+
+// The look and the tab layout show in the real window as they are picked, before anything is finished.
+function previewChoice(group, value) {
+  if (group === 'look') {
+    const { PainzTheme, PRESETS } = ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs');
+    if (value in PRESETS) PainzTheme.set({ preset: value, accent: null, cut: null, pal: {} });
+  } else if (group === 'layout') {
+    Services.prefs.setBoolPref('sidebar.revamp', true);
+    Services.prefs.setBoolPref('sidebar.verticalTabs', value === 'vertical');
+  }
+}
+document.addEventListener('click', e => {
+  if (KEYS.flow !== 'first') return;
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  try { previewChoice(b.dataset.pick, b.dataset.v); } catch (ex) { console.error(ex); }
+});
 
 let applyingFirstRun = false;
 document.addEventListener('click', e => {
@@ -251,7 +263,7 @@ document.addEventListener('click', e => {
   if (applyingFirstRun) return; // one press only: a second one would import everything twice
   applyingFirstRun = true;
   b.setAttribute('aria-disabled', 'true');
-  b.textContent = KEYS.pick && KEYS.pick.imp && KEYS.pick.imp !== 'none' ? 'Importing, this can take a minute' : 'Applying your choices';
+  b.textContent = 'Applying your choices';
   applyFirstRun(KEYS.pick).then(() => { location.href = 'chrome://browser/content/painz/start.html'; });
 }, true);
 
@@ -259,8 +271,11 @@ const _bootLive = bootLive;
 bootLive = function () {
   if (new URLSearchParams(location.search).get('flow') === 'first') {
     const st = document.createElement('style');
-    st.textContent = '.tbar{display:none!important}html,body{overflow:auto}';
+    // The welcome fills its tab. The step scrolls when the window is short, and the buttons always stay in view.
+    st.textContent = '.tbar{display:none!important}html,body{height:100%;overflow:hidden}body{background:var(--bg)}' +
+      '.stage{height:100%;padding:0;display:block}.win.wide{width:100%;height:100%;min-height:0;filter:none;clip-path:none;background:none}.win.wide::before{display:none}';
     document.head.appendChild(st);
+    ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs').PainzTheme.applyToPage(document);
     KEYS.flow = 'first'; KEYS.f = 0; render();
     return;
   }

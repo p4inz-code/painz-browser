@@ -31,6 +31,7 @@ form input{width:100%}
 <div id="veil" hidden></div><div id="tip" hidden></div>
 <script src="shim.js"></script><script src="widgets.js"></script>
 <script>
+ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs").PainzTheme.applyToPage(document);
 $$('[data-logo]').forEach(e => e.innerHTML = logoSVG(true));
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();

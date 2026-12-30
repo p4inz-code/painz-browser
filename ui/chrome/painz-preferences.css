@@ -15,3 +15,23 @@
 #policies-container-content {
   display: none !important;
 }
+
+/* Firefox's "data collection and use" section describes studies, reports and pings, and says past data will be deleted
+   within 30 days. Painz sends none of it and collects nothing, so the text would be untrue here. */
+[groupid="dataCollection"],
+[data-srd-groupid="dataCollection"] {
+  display: none !important;
+}
+
+/* Firefox stops the settings at 600 px, which leaves most of a wide window empty. */
+.pane-container {
+  width: min(100%, 1040px) !important;
+}
+
+/* Text can not be selected, except in fields and where a person may need to copy it (P4INZ_RULES rule 24). */
+:root {
+  user-select: none !important;
+}
+input, textarea, #updateDeck, #version, .update-text-container {
+  user-select: text !important;
+}

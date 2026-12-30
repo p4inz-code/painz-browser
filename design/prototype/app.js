@@ -43,7 +43,7 @@ try { Object.assign(S, JSON.parse(localStorage.getItem('painz-proto') || '{}'));
 const save = () => { try { localStorage.setItem('painz-proto', JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
 const PRESETS = {
-  painz: { name: 'Fracture', theme: 'dark', accent: '#9b72ff', radius: 5, p1: '#0d0a18', p2: '#9b72ff' },
+  painz: { name: 'Fracture', theme: 'dark', accent: '#a584ff', radius: 5, p1: '#170f2b', p2: '#a584ff' },
   paper: { name: 'Bone', theme: 'light', accent: '#5b2fd0', radius: 5, p1: '#f7f5fb', p2: '#5b2fd0' },
   mocha: { name: 'Mocha', theme: 'dark', accent: '#cba6f7', radius: 5, p1: '#181825', p2: '#cba6f7', pal: { bg: '#11111b', surface: '#181825', surface2: '#1e1e2e', surface3: '#313244', text: '#cdd6f4', dim: '#a6adc8', line: '#313244', bstrong: '#7f849c' } },
   gruv: { name: 'Gruvbox', theme: 'dark', accent: '#fe8019', radius: 5, p1: '#282828', p2: '#fe8019', pal: { bg: '#1d2021', surface: '#282828', surface2: '#32302f', surface3: '#3c3836', text: '#ebdbb2', dim: '#bdae93', line: '#504945', bstrong: '#928374', dt: '#ff8f9c' } },

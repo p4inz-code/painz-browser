@@ -25,7 +25,7 @@ export const DEFAULTS = {
   pal: {}, // overrides for any of PAL_KEYS
   tabs: { cut: true, mark: "top", closeAlways: false, width: "normal" }, // mark: top | left | bottom | none; width: narrow | normal | wide
   reduceMotion: false,
-  effect: "flat", // flat | gradient | shine | metal, for the toolbar and sidebar surfaces (decision 58)
+  effect: "gradient", // flat | gradient | shine | metal, for the toolbar and sidebar surfaces (decision 58)
 };
 
 export const EFFECTS = ["flat", "gradient", "shine", "metal"];
@@ -59,7 +59,8 @@ export function sanitize(input) {
       width: oneOf(t.width, ["narrow", "normal", "wide"], DEFAULTS.tabs.width),
     },
     reduceMotion: !!s.reduceMotion,
-    effect: oneOf(s.effect, EFFECTS, DEFAULTS.effect),
+    // The high contrast looks stay plain unless the person picks an effect.
+    effect: oneOf(s.effect, EFFECTS, /^contrast/.test(s.preset) ? "flat" : DEFAULTS.effect),
   };
 }
 
@@ -70,24 +71,49 @@ export function mixHex(a, b, t) {
   return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
 
-// The colour stops of a surface under an effect, lightest to darkest last. Kept small, so text stays readable on every
-// stop; checks() tests text against each of them.
-export function effectStops(effect, base) {
+// The colour stops of a surface under an effect, top to bottom. Each stop goes as far from the surface as it can while the
+// text on it stays at 4.5:1 and every protection badge at 3:1, so an effect is as strong as the palette allows. Light
+// palettes are shaded with the accent and the text colour, because mixing white into a white toolbar shows nothing.
+export function effectStops(effect, r) {
+  const base = r.pal.surface;
+  const light = r.scheme === "light";
+  const badges = Object.values(levelColors(r));
+  const reads = c => contrast(r.pal.text, c) >= 4.5 && badges.every(b => contrast(b, c) >= 3);
+  const toward = (target, most) => {
+    for (let t = most; t > 0; t -= 0.02) {
+      const c = mixHex(base, target, t);
+      if (reads(c)) {
+        return c;
+      }
+    }
+    return base;
+  };
+  const tint = r.accent;
+  const shade = light ? r.pal.text : "#000000";
+  const glint = light ? "#ffffff" : mixHex(tint, "#ffffff", 0.5);
   switch (effect) {
-    case "gradient": return [mixHex(base, "#ffffff", 0.07), base];
-    case "shine": return [mixHex(base, "#ffffff", 0.14), base, base];
-    case "metal": return [mixHex(base, "#ffffff", 0.16), base, mixHex(base, "#000000", 0.1), mixHex(base, "#ffffff", 0.08)];
+    case "gradient": return light ? [base, toward(tint, 0.3)] : [toward(tint, 0.36), base];
+    case "shine": return light ? [toward(glint, 0.9), toward(tint, 0.12), toward(tint, 0.26), base] : [toward(glint, 0.34), toward(glint, 0.16), base, base];
+    case "metal": return light ? [toward(glint, 0.9), toward(shade, 0.2), toward(glint, 0.9), toward(shade, 0.12), base]
+      : [toward(glint, 0.32), toward(shade, 0.5), toward(glint, 0.24), toward(shade, 0.35), toward(glint, 0.14)];
     default: return [base];
   }
 }
 
-function effectCss(effect, base) {
-  const st = effectStops(effect, base);
+function effectCss(effect, r) {
+  const st = effectStops(effect, r);
   if (st.length === 1) {
     return "none";
   }
-  const at = { gradient: ["0%", "100%"], shine: ["0%", "48%", "100%"], metal: ["0%", "38%", "62%", "100%"] }[effect];
+  // Shine has a hard edge at the middle, like light on a disc. Gradient and metal fade.
+  const at = { gradient: ["0%", "100%"], shine: ["0%", "46%", "46%", "100%"], metal: ["0%", "28%", "50%", "74%", "100%"] }[effect];
   return `linear-gradient(180deg,${st.map((c, i) => `${c} ${at[i]}`).join(",")})`;
+}
+
+// A link colour that reads on every surface a link can sit on: the accent when it does, or the text colour.
+export function linkColor(r) {
+  const on = [r.pal.surface, r.pal.surface2, r.pal.surface3];
+  return on.every(c => contrast(r.accent, c) >= 4.5) ? r.accent : r.pal.text;
 }
 
 // The colour of each protection level's badge, per palette: Standard uses the text colour, Strict the accent, Tor-level a
@@ -152,7 +178,11 @@ export function checks(state) {
     ["Accent on a panel", r.accent, r.pal.surface, 3],
     ["Control borders on a panel", r.pal.bstrong, r.pal.surface, 3],
     ["Text on the accent", r.ink, r.accent, 4.5],
-    ...[...new Set(effectStops(r.effect, r.pal.surface))].filter(c => c !== r.pal.surface)
+    ["Page titles in the address bar list", r.pal.text, r.pal.surface2, 4.5],
+    ["The selected row in that list", r.pal.text, r.pal.surface3, 4.5],
+    ["Links in that list", linkColor(r), r.pal.surface2, 4.5],
+    ["Links on the selected row", linkColor(r), r.pal.surface3, 4.5],
+    ...[...new Set(effectStops(r.effect, r))].filter(c => c !== r.pal.surface)
       .map(c => [`Text on the ${r.effect} effect (${c})`, r.pal.text, c, 4.5]),
     ...Object.entries(levelColors(r)).map(([k, c]) => [`The ${k} badge on the toolbar`, c, r.pal.surface, 3]),
   ];
@@ -185,12 +215,34 @@ export function pageVars(state) {
   };
 }
 
-// The style sheet for the browser window.
-export function buildCss(state) {
+// Everything about a look that is a value. A change of palette, effect, accent or size only sets these on the window, so
+// it shows on the next frame and Firefox does not have to read a new style sheet.
+export function windowVars(state) {
   const r = resolve(state);
   const p = r.pal;
-  const tabCut = r.tabs.cut ? Math.max(0, r.cutPx * 1.6) : 0;
-  const markShadow = {
+  const tor = torAccent(r);
+  const level = levelColors(r);
+  const cut = r.tabs.cut ? Math.max(0, r.cutPx * 1.6) : 0;
+  return {
+    "--painz-bg": p.bg, "--painz-surface": p.surface, "--painz-surface2": p.surface2, "--painz-surface3": p.surface3,
+    "--painz-text": p.text, "--painz-dim": p.dim, "--painz-line": p.line, "--painz-bstrong": p.bstrong,
+    "--painz-accent": r.accent, "--painz-ink": r.ink, "--painz-link": linkColor(r),
+    "--painz-tor-accent": tor.accent, "--painz-tor-ink": tor.ink,
+    "--painz-level-standard": level.standard, "--painz-level-strict": level.strict,
+    "--painz-level-torlevel": level.torlevel, "--painz-level-tor": level.tor,
+    "--painz-effect": effectCss(r.effect, r), "--painz-scheme": r.scheme,
+    "--painz-cut": `${r.cutPx}px`, "--painz-tab-cut": `${cut}px`, "--painz-fs": `${r.fs}px`,
+    "--painz-tab-h": `${DENSITY[r.density]}px`, "--painz-tab-w": `${TAB_WIDTH[r.tabs.width]}px`,
+    "--painz-font": FONTS[r.font],
+  };
+}
+
+// The rules, which read the values above. The text is the same for most changes: only the tab mark, the close buttons,
+// the corner cut switch, the Painz font and reduced motion alter it. Firefox's own token names were checked against the
+// ESR 153 source (docs/MISTAKES.md, "Colours that Firefox no longer reads").
+export function windowSheet(state) {
+  const r = resolve(state);
+  const mark = {
     top: "inset 0 2px 0 var(--painz-accent)",
     left: "inset 2px 0 0 var(--painz-accent)",
     bottom: "inset 0 -2px 0 var(--painz-accent)",
@@ -202,45 +254,54 @@ export function buildCss(state) {
     : "";
   return `${font}
 :root{
-  --painz-bg:${p.bg};--painz-surface:${p.surface};--painz-surface2:${p.surface2};--painz-surface3:${p.surface3};
-  --painz-text:${p.text};--painz-dim:${p.dim};--painz-line:${p.line};--painz-bstrong:${p.bstrong};
-  --painz-accent:${r.accent};--painz-ink:${r.ink};--painz-cut:${r.cutPx}px;--painz-fs:${r.fs}px;--painz-tab-h:${DENSITY[r.density]}px;
-  --painz-font:${FONTS[r.font]};
-  --toolbar-bgcolor:${p.surface} !important;--toolbar-color:${p.text} !important;
-  --toolbar-field-background-color:${p.surface2} !important;--toolbar-field-color:${p.text} !important;
-  --toolbar-field-border-color:${p.bstrong} !important;--toolbar-field-focus-background-color:${p.surface2} !important;
-  --toolbar-field-focus-color:${p.text} !important;--lwt-accent-color:${p.bg} !important;--lwt-text-color:${p.text} !important;
-  --tab-selected-bgcolor:${p.surface3} !important;--tab-selected-textcolor:${p.text} !important;
-  --arrowpanel-background:${p.surface} !important;--arrowpanel-color:${p.text} !important;--arrowpanel-border-color:${p.bstrong} !important;
-  --focus-outline-color:${r.accent} !important;--toolbarbutton-hover-background:${p.surface3} !important;
-  --tab-min-height:${DENSITY[r.density]}px !important;--tab-min-width:${TAB_WIDTH[r.tabs.width]}px !important;
-  color-scheme:${r.scheme} !important;
+  --toolbar-background-color:var(--painz-surface) !important;--toolbar-text-color:var(--painz-text) !important;
+  --toolbar-field-background-color:var(--painz-surface2) !important;--toolbar-field-text-color:var(--painz-text) !important;
+  --toolbar-field-border-color:var(--painz-bstrong) !important;--toolbar-field-border-color-focus:var(--painz-accent) !important;
+  --toolbar-field-background-color-focus:var(--painz-surface2) !important;--toolbar-field-text-color-focus:var(--painz-text) !important;
+  --lwt-accent-color:var(--painz-bg) !important;--lwt-text-color:var(--painz-text) !important;
+  --tab-background-color-selected:var(--painz-surface3) !important;--tab-selected-textcolor:var(--painz-text) !important;
+  --panel-background-color:var(--painz-surface) !important;--panel-text-color:var(--painz-text) !important;--panel-border-color:var(--painz-bstrong) !important;
+  --sidebar-background-color:var(--painz-surface) !important;--sidebar-text-color:var(--painz-text) !important;
+  --toolbarbutton-icon-fill:var(--painz-text) !important;
+  --toolbarbutton-background-color-hover:var(--painz-surface3) !important;--toolbarbutton-background-color-active:var(--painz-surface3) !important;
+  --urlbarview-background-color-hover:var(--painz-surface3) !important;--urlbarview-background-color-selected:var(--painz-surface3) !important;
+  --urlbarview-text-color-selected:var(--painz-text) !important;--urlbarview-text-color-action:var(--painz-link) !important;
+  --urlbarview-separator-color:var(--painz-line) !important;--urlbarView-secondary-text-color:var(--painz-text) !important;
+  --link-color:var(--painz-link) !important;--focus-outline-color:var(--painz-accent) !important;
+  --tab-min-height:var(--painz-tab-h) !important;--tab-min-width:var(--painz-tab-w) !important;
+  color-scheme:var(--painz-scheme) !important;
 }
-:root[painz-tor]{--painz-accent:${torAccent(r).accent} !important;--painz-ink:${torAccent(r).ink} !important}
-#navigator-toolbox,#TabsToolbar{background-color:${p.bg} !important}
-#sidebar-main,sidebar-main,#sidebar-box,#sidebar-main .tools-and-extensions,#vertical-tabs{background-color:${p.surface} !important;color:${p.text} !important}
-#nav-bar,#PersonalToolbar,toolbar{background-color:${p.surface} !important;color:${p.text} !important}
-#nav-bar,#PersonalToolbar,#sidebar-main,sidebar-main{background-image:${effectCss(r.effect, p.surface)} !important}
-:root{--painz-level-standard:${levelColors(r).standard};--painz-level-strict:${levelColors(r).strict};--painz-level-torlevel:${levelColors(r).torlevel};--painz-level-tor:${levelColors(r).tor}}
-toolbarbutton:hover:not([disabled]){background-color:${p.surface3} !important}
-.tab-background{min-height:${DENSITY[r.density]}px !important;${tabCut ? `clip-path:polygon(${tabCut}px 0,100% 0,100% calc(100% - ${tabCut}px),calc(100% - ${tabCut}px) 100%,0 100%,0 ${tabCut}px) !important;` : ""}}
-.tab-background:is([selected],[multiselected]){background-color:${p.surface3} !important;box-shadow:${markShadow} !important}
+:root[painz-tor]{--painz-accent:var(--painz-tor-accent) !important;--painz-ink:var(--painz-tor-ink) !important}
+#navigator-toolbox,#TabsToolbar{background-color:var(--painz-bg) !important}
+#sidebar-main,sidebar-main,#sidebar-box,#vertical-tabs{background-color:var(--painz-surface) !important;color:var(--painz-text) !important}
+#nav-bar,#PersonalToolbar,toolbar{background-color:var(--painz-surface) !important;color:var(--painz-text) !important}
+#nav-bar,#PersonalToolbar,#sidebar-main,sidebar-main{background-image:var(--painz-effect) !important}
+.tools-and-extensions,.bottom-actions{border-top:1px solid var(--painz-line) !important;padding-top:6px !important}
+.tab-background{min-height:var(--painz-tab-h) !important}
+${r.tabs.cut && r.cutPx ? ".tab-background{clip-path:polygon(var(--painz-tab-cut) 0,100% 0,100% calc(100% - var(--painz-tab-cut)),calc(100% - var(--painz-tab-cut)) 100%,0 100%,0 var(--painz-tab-cut)) !important}" : ""}
+.tab-background:is([selected],[multiselected]){background-color:var(--painz-surface3) !important;box-shadow:${mark} !important}
 #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected],[multiselected]){box-shadow:${r.tabs.mark === "none" ? "none" : "inset 3px 0 0 var(--painz-accent)"} !important}
-.tabbrowser-tab[selected]{color:${p.text} !important}
-.tabbrowser-tab:not([selected]){color:${p.dim} !important}
-.tabbrowser-tab:hover:not([selected]) .tab-background{background-color:${p.surface2} !important}
+.tabbrowser-tab[selected]{color:var(--painz-text) !important}
+.tabbrowser-tab:not([selected]){color:var(--painz-dim) !important}
+.tabbrowser-tab:hover:not([selected]) .tab-background{background-color:var(--painz-surface2) !important}
 ${r.tabs.closeAlways ? ".tabbrowser-tab:not([pinned]) .tab-close-button{display:flex !important;visibility:visible !important}" : ""}
-.toolbarbutton-icon,.toolbarbutton-1{color:${p.text} !important;fill:${p.text} !important}
-#painz-statusbar{display:flex;gap:18px;align-items:center;padding:2px 12px;min-height:22px;background-color:${p.surface2} !important;color:${p.dim} !important;border-top:1px solid ${p.line} !important;font:12px "IBM Plex Mono",ui-monospace,monospace !important}
-#painz-statusbar[data-net="tor"] #painz-status-net{color:${p.text} !important}
-#urlbar-background,.urlbar-background{background-color:${p.surface2} !important;border:1px solid ${p.bstrong} !important}
-#urlbar[focused] > .urlbar-background{border-color:${r.accent} !important}
-#urlbar-input,.urlbar-input{color:${p.text} !important}
-panel,menupopup,.panel-arrowcontent{background-color:${p.surface} !important;color:${p.text} !important;border-color:${p.bstrong} !important}
-menuitem:hover,menu:hover,.subviewbutton:hover{background-color:${p.surface3} !important}
-toolbarbutton,#urlbar,.tab-label,menuitem,menu,label,description,.panel-subview-body{font-family:${FONTS[r.font]} !important;font-size:${r.fs}px !important}
+.toolbarbutton-icon,.toolbarbutton-1{color:var(--painz-text) !important;fill:var(--painz-text) !important}
+#painz-statusbar{display:flex;gap:18px;align-items:center;padding:2px 12px;min-height:22px;background-color:var(--painz-surface2) !important;color:var(--painz-dim) !important;border-top:1px solid var(--painz-line) !important;font:12px "IBM Plex Mono",ui-monospace,monospace !important}
+#painz-statusbar[data-net="tor"] #painz-status-net{color:var(--painz-text) !important}
+#urlbar-background,.urlbar-background{background-color:var(--painz-surface2) !important;border:1px solid var(--painz-bstrong) !important}
+#urlbar[focused] > .urlbar-background{border-color:var(--painz-accent) !important}
+#urlbar-input,.urlbar-input,.urlbarView,.urlbarView-title,.urlbarView-tags{color:var(--painz-text) !important}
+.urlbarView-url,.urlbarView-action{color:var(--painz-link) !important}
+panel,menupopup,.panel-arrowcontent{background-color:var(--painz-surface) !important;color:var(--painz-text) !important;border-color:var(--painz-bstrong) !important}
+menuitem:hover,menu:hover,.subviewbutton:hover{background-color:var(--painz-surface3) !important}
+toolbarbutton,#urlbar,.tab-label,menuitem,menu,label,description,.panel-subview-body{font-family:var(--painz-font) !important;font-size:var(--painz-fs) !important}
 ${r.reduceMotion ? "*,*::before,*::after{animation:none !important;transition:none !important}" : ""}
 `;
+}
+
+// The whole look as one style sheet, for the screenshot tools and the tests.
+export function buildCss(state) {
+  return `:root{${Object.entries(windowVars(state)).map(([k, v]) => `${k}:${v}`).join(";")}}\n${windowSheet(state)}`;
 }
 
 export function exportTheme(state) {
@@ -277,13 +338,25 @@ export const PainzTheme = {
 
   applyToWindow(win) {
     try {
-      const wu = win.windowUtils;
-      if (win.__painzSheet) {
-        wu.removeSheetUsingURIString(win.__painzSheet, wu.USER_SHEET);
+      const state = this.get();
+      const root = win.document.documentElement;
+      for (const [k, v] of Object.entries(windowVars(state))) {
+        root.style.setProperty(k, v);
       }
-      const uri = "data:text/css;charset=utf-8," + encodeURIComponent(buildCss(this.get()));
+      // The rules are loaded again only when their text changed, which a change of palette or effect never does.
+      const css = windowSheet(state);
+      if (win.__painzCss === css) {
+        return;
+      }
+      const wu = win.windowUtils;
+      const old = win.__painzSheet;
+      const uri = "data:text/css;charset=utf-8," + encodeURIComponent(css);
       wu.loadSheetUsingURIString(uri, wu.USER_SHEET);
+      if (old) {
+        wu.removeSheetUsingURIString(old, wu.USER_SHEET);
+      }
       win.__painzSheet = uri;
+      win.__painzCss = css;
     } catch (ex) {
       console.error("Painz theme could not be applied:", ex);
     }
@@ -313,6 +386,9 @@ export const PainzTheme = {
       doc.documentElement.setAttribute("data-theme", scheme);
     };
     paint();
-    Services.prefs.addObserver(PREF, { observe: paint });
+    const observer = { observe: paint };
+    Services.prefs.addObserver(PREF, observer);
+    // A closed page stops listening. Without this every page ever opened repainted on each change.
+    doc.defaultView.addEventListener("unload", () => Services.prefs.removeObserver(PREF, observer), { once: true });
   },
 };

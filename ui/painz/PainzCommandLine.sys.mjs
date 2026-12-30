@@ -27,7 +27,7 @@ export class PainzCommandLine {
         null,
         "chrome://browser/content/painz/setup.html",
         "_blank",
-        "chrome,dialog=no,all,width=760,height=520,resizable=no,titlebar=no",
+        "chrome,dialog=no,all,width=860,height=560,centerscreen,resizable=no,titlebar=no",
         null
       );
       return;
