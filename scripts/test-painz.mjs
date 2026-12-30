@@ -235,7 +235,8 @@ t("Tor window accent: cyan on dark, teal on light, its own in high contrast, and
 });
 t("theme: every palette with every effect keeps text readable and every level badge visible", () => {
   assert.deepEqual(EFFECTS, ["flat", "gradient", "shine", "metal"]);
-  assert.equal(sanitize({ effect: "chrome" }).effect, "flat");
+  assert.equal(sanitize({ effect: "chrome" }).effect, "gradient");
+  assert.equal(sanitize({ preset: "contrast" }).effect, "flat");
   for (const preset of Object.keys(PRESETS)) {
     for (const effect of EFFECTS) {
       const bad = checks({ preset, effect }).filter(c => (c.name.includes("effect") || c.name.includes("badge")) && !c.ok);

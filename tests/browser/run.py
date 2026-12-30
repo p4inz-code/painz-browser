@@ -195,7 +195,7 @@ try:
     sheet = win_js("return !!win.__painzSheet")
     rec("pass" if sheet else "fail", "the theme engine applied a style sheet to the window", str(sheet))
     navbg = win_js("return win.getComputedStyle(win.document.getElementById('nav-bar')).backgroundColor")
-    rec("pass" if navbg == "rgb(13, 10, 24)" else "fail", "the toolbar wears the Fracture palette", str(navbg))
+    rec("pass" if navbg == "rgb(23, 15, 43)" else "fail", "the toolbar wears the Fracture palette", str(navbg))
     status = win_js("const s = win.document.getElementById('painz-statusbar'); return s ? s.textContent : null")
     level = win_js("return win.document.documentElement.getAttribute('painz-level')")
     rec("pass" if status and "protection" in status and "Direct" in status and level == "standard" else "fail", "the status bar shows the protection level and the network, and the window carries the level", f"{status} / level={level}")

@@ -17,11 +17,11 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .hint{color:var(--dim);font-size:12px;text-align:center;margin:0 12px 10px;line-height:1.6}
 
 /* the setup window: a custom frame, no OS chrome */
-.win{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);width:min(860px,96vw);height:560px;display:grid;grid-template-rows:34px 1fr;filter:drop-shadow(0 30px 70px rgba(0,0,0,.65))}
+.win{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);width:min(860px,96vw);height:560px;display:grid;grid-template-rows:42px 1fr;filter:drop-shadow(0 30px 70px rgba(0,0,0,.65))}
 .win.wide{width:min(980px,96vw);height:auto;min-height:560px}
-.tbar{display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:#0a0716;border-bottom:1px solid var(--line);font:500 12px/1 var(--ui);color:var(--dim);user-select:none}
-.tbar .mk{width:16px;height:16px;flex:none}.tbar b{color:var(--text);font-weight:600}
-.tbar .sp{flex:1}.tbar button{width:42px;height:34px;display:grid;place-items:center;color:var(--dim)}
+.tbar{display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:var(--surface);border-bottom:1px solid var(--line);font:500 13px/1 var(--ui);color:var(--dim);user-select:none}
+.tbar .mk{width:26px;height:26px;flex:none}.tbar .mk svg{width:100%;height:100%;display:block}.tbar b{color:var(--text);font-weight:600}
+.tbar .sp{flex:1}.tbar button{width:46px;height:41px;display:grid;place-items:center;color:var(--dim)}
 .tbar button:hover{background:var(--surface3);color:var(--text)}.tbar button.x:hover{background:var(--danger);color:#1a0508}
 .body2{display:grid;grid-template-columns:266px 1fr;min-height:0}
 .win.wide .body2{grid-template-columns:1fr}
@@ -119,7 +119,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .dtl .db{margin-top:6px;padding:10px 12px;background:var(--surface2);font:12px/1.8 var(--mono);color:var(--dim)}
 
 /* the folder picker: our own, drawn inside the setup window */
-.scrim{position:absolute;inset:34px 0 0 0;background:rgba(3,1,10,.7);display:grid;place-items:center;z-index:5;animation:fade .18s both}
+.scrim{position:absolute;inset:42px 0 0 0;background:rgba(3,1,10,.7);display:grid;place-items:center;z-index:5;animation:fade .18s both}
 .fp{--cut:14px;--fill:var(--surface);--edge:var(--bstrong);width:min(480px,92%);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .fp h3{margin:0;font:600 16px/1.2 var(--ui)}
 .crumbs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}.crumbs button{color:var(--accent-text);padding:2px 4px}.crumbs button:hover{text-decoration:underline}
@@ -129,6 +129,27 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .flist li svg{width:16px;height:16px}
 
 .win.wide .main{padding:30px 44px 22px}
+/* first run fills its tab: the choice on the left, what it does on the right */
+.win.fr{width:min(1180px,96vw);height:min(700px,86vh)}
+.win.fr .body2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+.win.fr .main{padding:clamp(20px,5vh,64px) clamp(20px,4vw,72px) clamp(16px,3vh,32px);min-height:0;gap:14px;background:none;display:flex;flex-direction:column}
+.fr .main h1{font-size:clamp(28px,3.1vw,50px);line-height:1.05;letter-spacing:-.03em}.fr .main .sub{font-size:clamp(15px,1.15vw,18px);max-width:52ch}
+.win.fr .pane{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:6px 2px;background:none;border:0}
+.fr .cards,.fr .cards.four{grid-template-columns:1fr 1fr;flex:1 1 auto;grid-auto-rows:minmax(84px,1fr)}.fr .cards.one{grid-template-columns:1fr}.fr .cards.two{flex:0 0 auto}
+.fr .pick{padding:16px;justify-content:center}.fr .pick b{font-size:17px}.fr .pick span{font-size:14px}.fr .pick .sw8{flex:1;min-height:40px}
+.fr .hello{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}.fr .hello h1{font-size:clamp(38px,5.4vw,84px)}
+.fr .plan{list-style:none;margin:10px 0 0;padding:0;font-size:16px}.fr .plan li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.fr .plan svg{width:20px;height:20px;color:var(--accent-text);flex:none}.fr .plan span{margin-left:auto;color:var(--dim);font-size:14px;text-align:right}
+.see{position:relative;overflow:hidden;background:var(--surface2);border-left:1px solid var(--line);display:grid;align-items:center;padding:clamp(20px,4vw,64px);min-width:0;min-height:0}
+.see .disc{position:absolute;top:50%;left:12%;width:118%;aspect-ratio:1;transform:translateY(-50%)}.see .disc svg{width:100%;height:100%;display:block}
+.see .rows{width:100%;display:grid;font-size:clamp(15px,1.2vw,18px)}.see .rows>div{display:flex;align-items:center;gap:14px;padding:clamp(12px,2.2vh,22px) 0;border-top:1px solid var(--line)}.see .rows>div:first-child{border-top:0}.see .rows svg{width:24px;height:24px;color:var(--accent-text);flex:none}.see .rows em{margin-left:auto;font-style:normal;font-weight:600;color:var(--ok-text);text-align:right}.see .rows em.no{color:var(--dim)}.see .rows em.mid{color:var(--warn-text)}
+.mini{width:128%;height:min(74%,560px);background:var(--m0);color:var(--m4);display:grid;grid-template-rows:46px minmax(0,1fr);border:1px solid var(--m5)}
+.mini.v{grid-template-columns:32% minmax(0,1fr)}.mini .mb{grid-column:1/-1;background:var(--m1);border-bottom:1px solid var(--m2);display:flex;align-items:center;gap:8px;padding:0 12px}.mini .mb i{flex:none;width:12px;height:12px;border:2px solid var(--m5)}.mini .mb u{text-decoration:none;flex:1;max-width:60%;height:26px;background:var(--m2);border:1px solid var(--m5);font-size:13px;line-height:24px;padding:0 10px;white-space:nowrap;overflow:hidden}
+.mini .mt{background:var(--m1);display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-right:1px solid var(--m2)}.mini .mt b{font:500 13px/1 var(--ui);padding:11px 10px;white-space:nowrap;overflow:hidden}.mini .mt b:first-child{background:var(--m2);box-shadow:inset 3px 0 0 var(--m3)}
+.mini.h{grid-template-rows:40px 46px minmax(0,1fr)}.mini.h .mt{flex-direction:row;border:0;padding:5px 8px 0}.mini.h .mt b:first-child{box-shadow:inset 0 3px 0 var(--m3)}
+.mini .mp{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 clamp(16px,3vw,48px);min-width:0;position:relative;overflow:hidden}.mini .mp .lg{width:clamp(70px,8vw,130px);aspect-ratio:1}.mini .mp .lg svg{width:100%;height:100%;display:block}
+.mini .mq{display:flex;align-items:center;gap:12px;height:54px;border:1px solid var(--m5);background:var(--m1);padding:0 8px 0 14px;font-size:16px;max-width:460px}.mini .mq s{text-decoration:none;margin-left:auto;background:var(--m3);color:var(--m6);padding:10px 14px;font:600 13px/1 var(--ui)}
+@media(max-width:860px){.win.fr .body2{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.see{order:-1;height:26vh;border:0;border-bottom:1px solid var(--line);padding:14px 20px}.win.fr .body2{grid-template-rows:auto minmax(0,1fr)}.see .rows{font-size:14px}.see .rows>div{padding:6px 0}.mini{height:120%;width:110%;align-self:start}.see .disc{top:60%;left:30%;width:80%}.fr .hello{gap:10px}}
+@media(max-height:620px){.fr .main h1{font-size:28px}.fr .hello h1{font-size:40px}.fr .plan li{padding:8px 0}}
 @media(max-width:760px){.body2{grid-template-columns:1fr}.art{display:none}.cards,.cards.four{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -140,7 +161,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 <script src="shim.js?v=31"></script><script src="widgets.js?v=31"></script>
 <script>
 const NEED=410, FREE={'C:':38000,'D:':212000,'E:':300};
-const FS={'This PC':['C:\\','D:\\','E:\\'],'C:\\':['Users','Windows','Program Files'],'C:\\Users':['Atharva'],'C:\\Users\\Atharva':['AppData','Documents','Downloads'],'D:\\':['Programs','Games','Work'],'D:\\Programs':['Tools','Painz'],'E:\\':[]};
+const FS={'This PC':['C:\\','D:\\','E:\\'],'C:\\':['Users','Windows','Program Files'],'C:\\Users':['You'],'C:\\Users\\You':['AppData','Documents','Downloads'],'D:\\':['Programs','Games','Work'],'D:\\Programs':['Tools','Painz'],'E:\\':[]};
 const KEYS={flow:'inst',i:0,f:0,u:0,x:0,pct:0,err:'disk',path:'D:\\Programs\\Painz',picker:null,launch:true,
   mode:'keep',data:{bm:true,pw:true,set:true,ext:true},open:{},
   pick:{priv:'standard',look:'painz',layout:'vertical',eng:'DuckDuckGo',imp:'chrome'},opt:{desk:true,start:false,def:false,onion:false},checks:0,
@@ -154,7 +175,7 @@ const drive=p=>(p.match(/^[A-Za-z]:/)||[''])[0].toUpperCase();
 const EG='<span class="eg">Example</span>';
 
 /* ---------- the frame ---------- */
-const bar=t=>`<div class="tbar"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="#9b72ff" stroke-width="1.6"/></svg><span><b>Painz</b> ${t}</span><span class="sp"></span><button data-act="min" aria-label="Minimize (prototype)">&#8211;</button><button class="x" data-act="close" aria-label="Close (prototype)">${ico('x','sm')}</button></div>`;
+const bar=t=>`<div class="tbar"><span class="mk" data-logo></span><span><b>Painz</b> ${t}</span><span class="sp"></span><button data-act="min" aria-label="Minimize (prototype)">&#8211;</button><button class="x" data-act="close" aria-label="Close (prototype)">${ico('x','sm')}</button></div>`;
 const art=(list,idx)=>`<aside class="art" aria-label="Painz"><h2>Painz</h2><p>a browser that keeps quiet</p>${list?`<ol class="rail" aria-label="Steps">${list.map((s,n)=>`<li class="${n<idx?'done':''}" ${n===idx?'aria-current="step"':''}>${s}</li>`).join('')}</ol>`:''}</aside>`;
 const win=(t,list,idx,main,over='')=>`<div class="win edge" style="position:relative">${bar(t)}<div class="body2">${art(list,idx)}<section class="main">${main}</section></div>${over}</div>`;
 const head=(k,h,s,eg)=>`<div class="kick">${k}${eg?EG:''}</div><h1>${h}</h1>${s?`<p class="sub">${s}</p>`:''}`;
@@ -251,16 +272,27 @@ function err(){ const e=ERRS[KEYS.err], open=!!KEYS.dtl[KEYS.err];
   return `<div class="cards" style="grid-template-columns:repeat(4,1fr);width:min(980px,96vw);margin-bottom:16px" role="radiogroup" aria-label="Error">${tabs}</div>`+win('Setup',null,0,b)}
 
 /* ---------- first run: a page inside the browser, so it has no setup chrome ---------- */
+/* each look: page, bars, raised, accent, text, borders, text on the accent */
+const FLOOK={painz:['Fracture','#0c0719','#170f2b','#302156','#a584ff','#f1edfd','#8a7bbd','#0a0418'],paper:['Bone','#e4dfee','#f7f5fb','#ded8ec','#5b2fd0','#150f26','#7466a0','#ffffff'],mocha:['Mocha','#11111b','#181825','#313244','#cba6f7','#cdd6f4','#9399b2','#0a0418'],nord:['Nord','#242933','#2e3440','#434c5e','#88c0d0','#eceff4','#8f9bb3','#0a0418']};
+const FPRIV={standard:['Standard','Off','Off','Off','Rarely'],strict:['Strict','On','On','On','Sometimes'],torlevel:['Tor-level','On','On','On','Often']};
+function mini(P){ const c=FLOOK[P.look], v=P.layout==='vertical'; const tabs=`<div class="mt"><b>New tab</b><b>Compact disc</b><b>Weather</b></div>`, bar=`<div class="mb"><i></i><i></i><u>Search or type an address</u></div>`;
+  return `<div class="mini ${v?'v':'h'}" style="--m0:${c[1]};--m1:${c[2]};--m2:${c[3]};--m3:${c[4]};--m4:${c[5]};--m5:${c[6]};--m6:${c[7]}">${v?bar+tabs:tabs+bar}<div class="mp"><div class="lg" data-logo></div><div class="mq">${engLogo(P.eng,24)}<span>Search with ${P.eng}</span><s>Search</s></div></div></div>`; }
+function see(f,P){ const row=(i,n,s,c='')=>`<div>${ico(i)}<span>${n}</span><em class="${c}">${s}</em></div>`;
+  if(f===0||f===5) return `<div class="disc" data-logo></div>`;
+  if(f===1){ const y=P.imp!=='none'; return `<div class="rows">${row('star','Bookmarks',y?'Comes with you':'Not imported',y?'':'no')}${row('clock','History',y?'Comes with you':'Not imported',y?'':'no')}${row('lock','Logins',y?'Comes with you':'Not imported',y?'':'no')}${row('x','Cookies','Never imported','no')}</div>`; }
+  if(f===2){ const v=FPRIV[P.priv], r=(i,n,x)=>row(i,n,x==='On'?'Hidden':'Visible to sites',x==='On'?'':'no'); return `<div class="rows">${row('shield','Known trackers','Blocked')}${r('eye','Canvas drawing',v[1])}${r('text','Your fonts',v[2])}${r('gear','Hardware details',v[3])}${row('globe','Sites that break',v[4],v[4]==='Rarely'?'':'mid')}</div>`; }
+  return mini(P); }
 function first(){ const f=KEYS.f, P=KEYS.pick; let b='';
   const bar2=`<div class="prog3" aria-hidden="true">${FIRST.map((_,n)=>`<i class="${n<=f?'on':''}"></i>`).join('')}</div>`;
-  const ft=(back,l)=>`<div class="foot"><button class="btn" data-go="-1" ${back?'':'disabled'}>Back</button><span></span><div class="r"><button class="btn primary" data-go="1">${l||'Next'}</button></div></div>`;
-  if(f===0) b=`<div class="hero1"><div class="lg" data-logo></div><h1>Welcome to Painz</h1><p class="sub" style="max-width:46ch">Let's set up four things. It takes under a minute, and you can change every answer later.</p></div>${ft(false,'Get started')}`;
-  if(f===1) b=`${bar2}<h1>Bring your things</h1><p class="sub">Import from another browser. This is read on your device and never uploaded. You can skip it.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Import from">${[['chrome','Chrome'],['firefox','Firefox'],['brave','Brave'],['none','Skip for now']].map(x=>pick('imp',x[0],P.imp===x[0],x[1],'')).join('')}</div><p class="muted" style="font-size:13px;margin:6px 0 0">Bookmarks, history and logins. Cookies are not imported, so trackers don't follow you.</p></div>${ft(true,P.imp==='none'?'Skip':'Import and continue')}`;
-  if(f===2) b=`${bar2}<h1>How private?</h1><p class="sub">This sets how much your browser hides about your device. Higher levels break more websites, and you can lower them for a single site.</p><div class="pane"><div class="cards" role="radiogroup" aria-label="Privacy level">${[['standard','Standard','Blocks known trackers and fingerprinting scripts. Sites work normally.','Recommended'],['strict','Strict','Also hides canvas, fonts and hardware details. A few sites may ask you to verify.',''],['torlevel','Tor-level','Every user looks the same. Breaks many sites.','']].map(x=>pick('priv',x[0],P.priv===x[0],x[1],x[2],x[3]?`<em>${x[3]}</em>`:'')).join('')}</div></div>${ft(true)}`;
-  if(f===3) b=`${bar2}<h1>Pick a look</h1><p class="sub">Colours and tab layout. Both can be changed any time, and you can make your own theme.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Theme">${[['painz','Fracture','#0d0a18','#9b72ff'],['paper','Bone','#f7f5fb','#5b2fd0'],['mocha','Mocha','#181825','#cba6f7'],['nord','Nord','#2e3440','#88c0d0']].map(x=>`<button type="button" class="pick edge" role="radio" aria-checked="${P.look===x[0]}" data-pick="look" data-v="${x[0]}"><div class="sw8" style="--p1:${x[2]};--p2:${x[3]}"></div><b>${x[1]}</b></button>`).join('')}</div><div class="cards two" role="radiogroup" aria-label="Tab layout">${pick('layout','vertical',P.layout==='vertical','Vertical tabs','A sidebar. Good for many tabs.')}${pick('layout','horizontal',P.layout==='horizontal','Horizontal tabs','The classic strip along the top.')}</div></div>${ft(true)}`;
-  if(f===4) b=`${bar2}<h1>Choose a search engine</h1><p class="sub">Suggestions come from your own history only. Nothing is sent while you type.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Search engine">${['DuckDuckGo','Startpage','Brave Search','Google'].map(x=>pick('eng',x,P.eng===x,x,'',engLogo(x,24))).join('')}</div></div>${ft(true)}`;
-  if(f===5) b=`${bar2}<div class="hero1"><h1>You're set</h1><p class="sub">Here is what you chose.</p><div class="sum" style="max-width:440px"><div class="row"><span>Privacy</span><span>${{standard:'Standard',strict:'Strict',torlevel:'Tor-level'}[P.priv]}</span></div><div class="row"><span>Look</span><span>${{painz:'Fracture',paper:'Bone',mocha:'Mocha',nord:'Nord'}[P.look]}, ${P.layout} tabs</span></div><div class="row"><span>Search</span><span>${P.eng}</span></div></div></div><div class="foot"><button class="btn" data-go="-1">Back</button><span></span><div class="r"><button class="btn primary" data-go="restart">Start browsing</button></div></div>`;
-  return `<div class="win wide edge"><div class="tbar"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="#9b72ff" stroke-width="1.6"/></svg><span><b>Painz</b> Welcome</span><span class="sp"></span></div><div class="body2"><section class="main">${b}</section></div></div>`}
+  const ft=(back,l,go='1')=>`<div class="foot"><button class="btn" data-go="-1" ${back?'':'disabled'}>Back</button><span></span><div class="r"><button class="btn primary" data-go="${go}">${l||'Next'}</button></div></div>`;
+  const li=(i,t,s)=>`<li>${ico(i)}${t}<span>${s}</span></li>`;
+  if(f===0) b=`<div class="hello"><h1>Welcome to Painz</h1><p class="sub">Let's set up four things. It takes under a minute, and you can change every answer later.</p><ul class="plan">${li('dl','Bring your things','Bookmarks, history, logins')}${li('shield','How private','Three levels')}${li('lay','Your look','Colours and tabs')}${li('search','Search engine','Your pick')}</ul></div>${ft(false,'Get started')}`;
+  if(f===1) b=`${bar2}<h1>Bring your things</h1><p class="sub">Import from another browser. This is read on your device and never uploaded. You can skip it.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Import from">${[['chrome','Chrome'],['firefox','Firefox'],['brave','Brave'],['none','Skip for now']].map(x=>pick('imp',x[0],P.imp===x[0],x[1],'')).join('')}</div></div>${ft(true,P.imp==='none'?'Skip':'Import and continue')}`;
+  if(f===2) b=`${bar2}<h1>How private?</h1><p class="sub">This sets how much your browser hides about your device. You can lower it for a single site.</p><div class="pane"><div class="cards one" role="radiogroup" aria-label="Privacy level">${[['standard','Standard','Blocks known trackers and fingerprinting scripts. Sites work normally.','Recommended'],['strict','Strict','Also hides canvas, fonts and hardware details. A few sites may ask you to verify.',''],['torlevel','Tor-level','The strongest hiding Painz has. Breaks many sites.','']].map(x=>pick('priv',x[0],P.priv===x[0],x[1],x[2],x[3]?`<em>${x[3]}</em>`:'')).join('')}</div></div>${ft(true)}`;
+  if(f===3) b=`${bar2}<h1>Pick a look</h1><p class="sub">Colours and tab layout. Both can be changed any time, and you can make your own theme.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Theme">${Object.entries(FLOOK).map(([k,c])=>`<button type="button" class="pick edge" role="radio" aria-checked="${P.look===k}" data-pick="look" data-v="${k}"><div class="sw8" style="--p1:${c[2]};--p2:${c[4]}"></div><b>${c[0]}</b></button>`).join('')}</div><div class="cards two" role="radiogroup" aria-label="Tab layout">${pick('layout','vertical',P.layout==='vertical','Vertical tabs','A sidebar. Good for many tabs.')}${pick('layout','horizontal',P.layout==='horizontal','Horizontal tabs','The classic strip along the top.')}</div></div>${ft(true)}`;
+  if(f===4) b=`${bar2}<h1>Choose a search engine</h1><p class="sub">Suggestions come from your own history only. Nothing is sent while you type.</p><div class="pane"><div class="cards four" role="radiogroup" aria-label="Search engine">${['DuckDuckGo','Startpage','Brave Search','Google'].map(x=>pick('eng',x,P.eng===x,x,'',engLogo(x,32))).join('')}</div></div>${ft(true)}`;
+  if(f===5) b=`${bar2}<div class="hello"><h1>You're set</h1><ul class="plan">${li('shield','Privacy',FPRIV[P.priv][0])}${li('lay','Look',`${FLOOK[P.look][0]}, ${P.layout} tabs`)}${li('search','Search',P.eng)}${li('kbd','Every command','<kbd>Ctrl+K</kbd>')}${li('flame','Burn','<kbd>Alt+B</kbd>')}</ul></div>${ft(true,'Start browsing','restart')}`;
+  return `<div class="win wide fr edge"><div class="tbar"><span class="mk" data-logo></span><span><b>Painz</b> Welcome</span><span class="sp"></span></div><div class="body2"><section class="main">${b}</section><aside class="see" aria-hidden="true">${see(f,P)}</aside></div></div>`}
 
 /* ---------- plumbing ---------- */
 function runTimer(sel,done){ clearInterval(timer); KEYS.pct=0; timer=setInterval(()=>{ KEYS.pct=Math.min(100,KEYS.pct+4+Math.floor(Math.random()*8)); const f=$('#'+sel); if(f){f.style.strokeDashoffset=1-KEYS.pct/100; f.parentNode.setAttribute('aria-valuenow',KEYS.pct); const t=$('#'+sel+'t'); if(t) t.textContent=KEYS.pct+'%';}

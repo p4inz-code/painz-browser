@@ -80,7 +80,7 @@ const sw = (k, on, l) => `<button type="button" class="sw" role="switch" aria-ch
 const pick = (g, v, on, h, s = '') => `<button type="button" class="pick edge" role="radio" aria-checked="${on}" data-pick="${g}" data-v="${v}"><b>${h}</b>${s ? `<span>${s}</span>` : ''}</button>`;
 const slider = (k, v, lo, hi, step, unit, label) => `<div class="slr"><div class="tr" data-sl="${k}" data-lo="${lo}" data-hi="${hi}" data-step="${step}"><i class="fill" style="width:${(v - lo) / (hi - lo) * 100}%"></i><span class="th" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${v}" style="left:${(v - lo) / (hi - lo) * 100}%"></span></div><output>${v}${unit}</output></div>`;
 const NAMES = { bg: 'Window background', surface: 'Toolbar and panels', surface2: 'Fields and hover', surface3: 'Selected and pressed', text: 'Text', dim: 'Quiet text', line: 'Dividers', bstrong: 'Control borders' };
-const ACCENTS = ['#9b72ff', '#6ea8ff', '#ff7ac6', '#ffc857', '#7dff6a', '#ff6b81', '#5b2fd0', '#4de1ff'];
+const ACCENTS = ['#a584ff', '#6ea8ff', '#ff7ac6', '#ffc857', '#7dff6a', '#ff6b81', '#5b2fd0', '#4de1ff'];
 const PARTS = ['look', 'colours', 'effects', 'shape', 'tabs', 'check', 'share', 'priv', 'tor', 'ext', 'about'];
 const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
 const BUILT_IN = 'uBlock0@raymondhill.net';
@@ -100,7 +100,7 @@ function draw() {
   const html = {};
   html.look = `<h2>Look</h2><p class="sub">Start from a palette, then change anything. Every control below changes the browser as you use it.</p>
     <div class="cards" role="radiogroup" aria-label="Palette">${Object.entries(T.PRESETS).map(([k, p]) => `<button type="button" class="pick edge" role="radio" aria-checked="${st.preset === k}" data-preset="${k}"><i class="swatch" style="--p1:${p.surface};--p2:${p.accent}"></i><b>${esc(p.name)}</b></button>`).join('')}</div>`;
-  html.colours = `<h2>Colours</h2><p class="sub">Pick an accent, or set any colour yourself with a hex value such as #9b72ff.</p>
+  html.colours = `<h2>Colours</h2><p class="sub">Pick an accent, or set any colour yourself with a hex value such as #a584ff.</p>
     <div class="cards tight" role="radiogroup" aria-label="Accent colour">${ACCENTS.map(c => `<button type="button" class="pick edge" role="radio" aria-checked="${r.accent === c}" data-accent="${c}" aria-label="Accent ${c}"><i class="swatch" style="--p1:${c};--p2:${c}"></i></button>`).join('')}</div>
     <div class="colors">${[['accent', 'Accent', r.accent], ...T.PAL_KEYS.map(k => [k, NAMES[k], r.pal[k]])].map(([k, n, v]) => `<div class="crow"><i class="chip" style="background:${v}"></i><label for="c-${k}">${n}</label><span class="field edge"><input id="c-${k}" data-color="${k}" value="${v}" spellcheck="false" autocomplete="off" maxlength="7"></span>${(k === 'accent' ? st.accent : st.pal[k]) ? `<button class="rs" data-resetc="${k}">Reset</button>` : ''}</div>`).join('')}</div>`;
   html.shape = `<h2>Shape and text</h2>

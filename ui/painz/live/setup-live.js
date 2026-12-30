@@ -273,9 +273,7 @@ bootLive = function () {
     const st = document.createElement('style');
     // The welcome fills its tab. The step scrolls when the window is short, and the buttons always stay in view.
     st.textContent = '.tbar{display:none!important}html,body{height:100%;overflow:hidden}body{background:var(--bg)}' +
-      '.stage{height:100%;padding:0;display:block}.win.wide{width:100%;height:100%;min-height:0;filter:none;clip-path:none;background:none}.win.wide::before{display:none}' +
-      '.win.wide .body2{min-height:0}.win.wide .main{width:min(100%,1040px);margin:0 auto;min-height:0;padding:clamp(18px,5vh,56px) clamp(18px,4vw,44px) 22px;background:none}' +
-      '.win.wide .pane,.win.wide .hero1{flex:1 1 0;min-height:0;overflow:auto}.win.wide .hero1{justify-content:safe center}.win.wide .hero1 .sum{flex:none}';
+      '.stage{height:100%;padding:0;display:block}.win.wide{width:100%;height:100%;min-height:0;filter:none;clip-path:none;background:none}.win.wide::before{display:none}';
     document.head.appendChild(st);
     ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs').PainzTheme.applyToPage(document);
     KEYS.flow = 'first'; KEYS.f = 0; render();

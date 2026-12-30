@@ -29,7 +29,7 @@ h1{font:600 16px/1.3 var(--ui);margin:0}
 <script>
 const { PainzWorkspaces, COLORS } = ChromeUtils.importESModule("resource:///modules/painz/PainzWorkspaces.sys.mjs");
 ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs").PainzTheme.applyToPage(document);
-const SWATCH = { default: '#9b72ff', blue: '#3b82f6', turquoise: '#14b8a6', green: '#22c55e', yellow: '#eab308', orange: '#f97316', red: '#ef4444', pink: '#ec4899', purple: '#a855f7' };
+const SWATCH = { default: '#a584ff', blue: '#3b82f6', turquoise: '#14b8a6', green: '#22c55e', yellow: '#eab308', orange: '#f97316', red: '#ef4444', pink: '#ec4899', purple: '#a855f7' };
 const top_ = window.top;
 let color = 'blue', msg = '', pendingRemove = null;
 const curId = () => { try { return top_.gBrowser.selectedTab.userContextId || 0; } catch (e) { return 0; } };

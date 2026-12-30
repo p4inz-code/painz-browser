@@ -84,6 +84,21 @@ section.view[hidden]{display:none}
 .num .tk i{position:absolute;left:0;top:8px;height:2px;background:var(--accent)}
 .num .tk b{position:absolute;top:1px;width:12px;height:16px;margin-left:-6px;background:var(--accent);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
 .read{font-size:13px;color:var(--ok-text)}.read.no{color:var(--warn-text)}
+.ao{display:grid;gap:18px}.abar{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.abar .field{flex:0 1 340px;height:44px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);color:var(--dim);font-size:14px}.chips button:hover{color:var(--text);border-color:var(--bstrong)}.chips button[aria-checked=true]{background:var(--surface3);color:var(--text);border-color:var(--accent)}
+#gal{display:grid;gap:14px}.gh2{margin-top:10px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.acard{position:relative;background:var(--surface);border:1px solid var(--line);padding:18px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px 14px;align-items:center}.acard:hover{border-color:var(--bstrong)}.acard>p{grid-column:1/-1;color:var(--dim);font-size:14px;line-height:1.5}.acard .sw,.acard .btn{position:relative;z-index:1}
+.aname{text-align:left;display:grid;gap:4px}.aname b{font-size:16px}.aname small{color:var(--dim);font-size:13px}button.aname::after{content:"";position:absolute;inset:0}button.aname:focus-visible{outline:none}button.aname:focus-visible::after{outline:2px solid var(--accent)}
+.isoff .aic,.atry.isoff #try{opacity:.45}.alet{width:44px;height:44px;display:grid;place-items:center;background:var(--surface3);font-weight:600;font-size:18px}
+.stor{border:1px solid var(--line);background:var(--surface);padding:20px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.stor p{max-width:60ch}
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--dim);min-height:40px;justify-self:start}.back:hover{color:var(--text)}
+.ahead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.ahead h2{font-size:30px;letter-spacing:-.02em}.ahead .ln{margin-left:auto}.asay{font-size:18px;max-width:60ch}
+.adet{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}.adet aside{display:grid;gap:10px}.adet aside ul{list-style:none;margin:0 0 14px;padding:0}.adet aside li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}.adet aside li svg{flex:none;margin-top:3px;color:var(--accent)}.nope li svg{color:var(--danger-text)!important}
+.atry{background:var(--surface);border:1px solid var(--line);padding:20px;display:grid;gap:14px}#try{display:grid;gap:14px}.tl h4{margin:0;padding:14px 0 6px;font-size:14px}.row2{display:flex;gap:10px;flex-wrap:wrap;padding-top:10px}
+.tm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:center}.tmc{display:grid;gap:14px}.num .tk.hue::before{height:6px;top:6px;background:linear-gradient(90deg,#f55,#fc5,#5e5,#5ee,#66f,#f5e,#f55)}.num .tk.hue i{display:none}
+.tmv{border:1px solid var(--h);background:var(--a);color:var(--d);min-height:280px;display:grid;grid-template-rows:38px 42px 1fr}.tmv .t1{background:var(--b);display:flex;gap:4px;padding:5px 6px 0;font-size:13px;overflow:hidden}.tmv .t1>*{padding:9px 12px;font-weight:500;color:var(--e);white-space:nowrap}.tmv .t1 b{background:var(--c);color:var(--d);box-shadow:inset 0 3px 0 var(--f)}.tmv .t2{background:var(--b);color:var(--e);margin:0;padding:12px 14px;font-size:13px;border-bottom:1px solid var(--h)}.tmv .t3{padding:22px;display:grid;gap:10px;align-content:center;justify-items:start}.tmv .t3 div{font-size:26px;font-weight:600}.tmv .t3 p{color:var(--e);font-size:14px}.tmv .t3 i{font-style:normal;background:var(--f);color:var(--g);padding:10px 16px;font-weight:600;font-size:14px}
+.pairs{display:flex;flex-wrap:wrap;gap:8px 20px}.pairs>div{display:flex;align-items:center;gap:8px;font-size:13px}.pairs i{font-style:normal;font-weight:600;padding:6px 8px;border:1px solid var(--line)}.pairs em{font-style:normal;color:var(--ok-text);font-weight:600}.pairs em.no{color:var(--warn-text)}
+.bnp{position:relative;background:#fff;color:#222;min-height:210px;margin-bottom:12px}.bn{position:absolute;left:0;right:0;bottom:0;background:#222;color:#fff;padding:14px;font:14px/1.4 var(--ui)}.bn p{margin:4px 0 10px;font-size:13px}.bn span{display:inline-block;background:#fff;color:#222;padding:8px 12px;margin-right:8px}.bn .q{background:none;color:#fff;border:1px solid #999}
+@media(max-width:1000px){.adet,.tm{grid-template-columns:minmax(0,1fr)}}
 /* real pages in frames */
 .shot{display:grid;gap:10px}
 .shot iframe{width:100%;border:1px solid var(--bstrong);background:var(--bg);display:block}
@@ -187,22 +202,81 @@ function panel() {
     <div><div class="ln"><span>Clock</span>${sw('clock', S1.clock, 'Clock')}</div><div class="ln"><span>Shortcuts</span>${sw('short', S1.short, 'Shortcuts')}</div><button type="button" class="btn" data-act="reset">Back to the default look</button></div>`;
 }
 
-/* ---------- add-ons ---------- */
+/* ---------- add-ons: a gallery and a page for each, laid out like the plugin page of the Claude app ---------- */
+const AI = {
+  theme: ['#a584ff', '#170f2b', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z', 'M13 13h7l-7 7z'],
+  tabs: ['#ffb454', '#2a1600', 'M3 5h8l2 3h8v3H3z', 'M3 13h18v6H3z'],
+  page: ['#7fd6c2', '#04231c', 'M5 3h9l5 5v13H5z', 'M8 12h8v2H8zM8 16h5v2H8z'],
+  quiet: ['#ff8fa3', '#33060f', 'M3 10h4l5-5v14l-5-5H3z', 'M15 9l2-2 5 10-2 2z'],
+  ublock: ['#c9d1e4', '#1b2233', 'M12 3l8 3v6l-8 9-8-9V6z', 'M9 9h6v6H9z'],
+  plain: ['var(--surface3)', 'var(--text)', 'M5 5h6v6H5zM13 5h6v6h-6z', 'M5 13h6v6H5zM13 13h6v6h-6z'],
+};
+const aicon = (k, n = 44) => { const a = AI[k] || AI.plain, id = 'k' + k; return `<svg class="aic" width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 0h20v20l-4 4H0V4z" fill="${a[0]}"/><g transform="translate(3.6 3.6) scale(.7)"><path d="${a[2]}" fill="${a[1]}"/><path d="${a[3]}" fill="${a[1]}" opacity="${k === 'page' ? 0 : .55}"/>${k === 'page' ? `<path d="${a[3]}" fill="${a[0]}"/>` : ''}</g></svg>`; };
+const ADD = {
+  theme: { n: 'Theme maker', by: 'Painz', kind: 'Look', s: 'Make a whole look from one colour. Every pair is checked for readable text.', on: true, ask: ['Make me a calm green look', 'Copy my theme as a file', 'Fix a colour that is hard to read'], can: ['Change the colours, finish and shapes of the browser', 'Save and load theme files you pick'], cant: ['Read any website', 'Send anything over the internet'] },
+  tabs: { n: 'Tab manager', by: 'Painz', kind: 'Tabs', s: 'Every open tab in one place. Search, sleep, close copies and bring back what you closed.', on: true, ask: ['Find a tab by a word in its title', 'Put everything I am not using to sleep', 'Close the copies'], can: ['See the titles and addresses of your open tabs', 'Close, sleep and reopen tabs'], cant: ['Read what is on the pages', 'See tabs in a Tor window'] },
+  page: { n: 'Page colours', by: 'Painz', kind: 'Reading', s: 'Any website in a dark, paper or palette look, with an off switch per site.', on: true, ask: ['Read this article in the dark', 'Use my palette on every page', 'Leave this one site alone'], can: ['Change colours on the pages you visit', 'Remember which sites you switched it off for'], cant: ['Change text or forms', 'Send anything over the internet'] },
+  quiet: { n: 'Quiet web', by: 'Painz', kind: 'Privacy', s: 'Says no to cookie banners and cuts the tracking out of links.', on: true, ask: ['Reject this cookie banner', 'Clean a link before I share it', 'Show what was removed'], can: ['Press the reject button on known cookie banners', 'Remove known tracking words from links'], cant: ['Accept anything for you', 'Send the addresses you visit anywhere'] },
+  ublock: { n: 'uBlock Origin', by: 'Raymond Hill', kind: 'Privacy', s: 'Blocks ads and trackers. It ships with Painz and updates its own lists.', on: true, ask: ['Block an element on a page', 'Switch it off for one site', 'See what was blocked'], can: ['See and block requests on the pages you visit', 'Download its filter lists'], cant: [] },
+};
+const MORE = [['Bitwarden', 'Bitwarden Inc.', 'Logins', 'A password manager that fills your logins.'], ['Stylus', 'openstyles', 'Look', 'Restyle single websites with your own CSS.'], ['Violentmonkey', 'Violentmonkey', 'Tools', 'Run small scripts on the pages you choose.'], ['SingleFile', 'gildas', 'Reading', 'Save a whole page as one file.'], ['SponsorBlock', 'Ajay Ramachandran', 'Reading', 'Skip sponsored parts in videos.'], ['Tree Style Tab', 'piro', 'Tabs', 'Show tabs as a tree in the sidebar.']];
+const KINDS = ['All', 'Look', 'Tabs', 'Reading', 'Privacy', 'Logins', 'Tools'];
+let ao = { open: null, kind: 'All', q: '', store: false };
+const asw = (k, big) => `<button type="button" class="sw" role="switch" aria-checked="${ADD[k].on}" data-aon="${k}" aria-label="${ADD[k].n}"></button>`;
+function gallery() {
+  const hit = (n, s, kind) => (ao.kind === 'All' || ao.kind === kind) && (n + s).toLowerCase().includes(ao.q.toLowerCase());
+  const mine = Object.entries(ADD).filter(([, a]) => hit(a.n, a.s, a.kind)), more = MORE.filter(m => hit(m[0], m[3], m[2]));
+  return `<h2 class="gh2">Yours <span class="dim">${mine.length}</span></h2><div class="gal">${mine.map(([k, a]) => `<div class="acard ${a.on ? '' : 'isoff'}">${aicon(k)}<button type="button" class="aname" data-aopen="${k}"><b>${a.n}</b><small>${a.by === 'Painz' ? 'Built in' : 'Comes with Painz, by ' + a.by}, ${a.kind.toLowerCase()}</small></button>${asw(k)}<p>${a.s}</p></div>`).join('') || '<p class="dim">Nothing of yours matches that.</p>'}</div>
+    <h2 class="gh2">From Mozilla's add-on site</h2>${ao.store ? `<div class="gal">${more.map(m => `<div class="acard"><span class="alet">${m[0][0]}</span><div class="aname"><b>${m[0]}</b><small>By ${m[1]}, ${m[2].toLowerCase()}</small></div><button type="button" class="btn" data-aadd="${m[0]}">Add</button><p>${m[3]}</p></div>`).join('') || '<p class="dim">Nothing there matches that.</p>'}</div><p class="dim">Example list. The real one is read from addons.mozilla.org when you press Browse.</p>` : `<div class="stor"><p>Painz runs Firefox add-ons. Nothing is loaded from Mozilla until you ask, so this page stays private by default.</p><button type="button" class="btn primary" data-act="store">Browse add-ons</button></div>`}`;
+}
+function detail(k) {
+  const a = ADD[k];
+  return `<button type="button" class="back" data-act="aback">${ico('back', 'sm')}All add-ons</button><div class="ahead">${aicon(k, 76)}<div><h2>${a.n}</h2><p class="dim">${a.by === 'Painz' ? 'Built into Painz' : 'By ' + a.by}, ${a.kind.toLowerCase()}</p></div><label class="ln">${a.on ? 'On' : 'Off'}${asw(k)}</label></div><p class="asay">${a.s}</p>
+    <div class="adet"><div class="atry ${a.on ? '' : 'isoff'}"><h3>${k === 'ublock' ? 'Where to find it' : 'Try it here'}</h3><div id="try">${tryIt(k)}</div></div>
+    <aside><h3>Use it to</h3><ul>${a.ask.map(x => `<li>${ico('chev', 'sm')}${x}</li>`).join('')}</ul><h3>It can</h3><ul>${a.can.map(x => `<li>${ico('check', 'sm')}${x}</li>`).join('')}</ul>${a.cant.length ? `<h3>It cannot</h3><ul class="nope">${a.cant.map(x => `<li>${ico('x', 'sm')}${x}</li>`).join('')}</ul>` : ''}</aside></div>`;
+}
+/* theme maker: one colour in, a whole checked palette out */
+let TM = { hue: 262, sat: 60, depth: 11, light: false };
+const hsl = (h, s, l) => { s /= 100; l /= 100; const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return `#${f(0)}${f(8)}${f(4)}`; };
+function made() {
+  const { hue: h, sat, depth: d, light } = TM, q = sat * .75;
+  const pal = light ? { bg: hsl(h, q * .5, 93 - d * .5), surface: hsl(h, q * .5, 98), surface2: hsl(h, q * .55, 94), surface3: hsl(h, q * .6, 89), text: hsl(h, 40, 9), dim: hsl(h, 22, 32), line: hsl(h, 24, 82) } : { bg: hsl(h, q, d * .55), surface: hsl(h, q, d + 2), surface2: hsl(h, q, d + 6), surface3: hsl(h, q, d + 12), text: hsl(h, 40, 95), dim: hsl(h, 24, 77), line: hsl(h, 32, d + 17) };
+  const reach = (bgs, min, s, from) => { for (let l = from; l >= 0 && l <= 100; l += light ? -1 : 1) { const c = hsl(h, s, l); if (bgs.every(b => contrast(c, b) >= min)) return c; } return light ? '#000000' : '#ffffff'; };
+  const accent = reach([pal.surface, pal.surface2, pal.surface3], 4.5, sat + 25, light ? 50 : 58);
+  pal.bstrong = reach([pal.surface, pal.surface2], 3, sat * .4, light ? 60 : 45);
+  return { scheme: light ? 'light' : 'dark', pal, accent, ink: contrast('#ffffff', accent) > contrast('#0a0418', accent) ? '#ffffff' : '#0a0418' };
+}
+const tnum = (k, lo, hi, unit, label) => { const f = (TM[k] - lo) / (hi - lo) * 100; return `<div class="num" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${TM[k]}" data-num="${k}" data-in="tm" data-lo="${lo}" data-hi="${hi}" data-step="1"><span>${label}</span><output>${TM[k]}${unit}</output><span class="tk ${k === 'hue' ? 'hue' : ''}"><i style="width:${f}%"></i><b style="left:${f}%"></b></span></div>`; };
+function themeTry() {
+  const t = made(), p = t.pal, rows = [['Text', p.text, p.surface, 4.5], ['Quiet text', p.dim, p.surface2, 4.5], ['Accent', t.accent, p.surface, 4.5], ['Text on accent', t.ink, t.accent, 4.5], ['Borders', p.bstrong, p.surface, 3]];
+  return `<div class="tm"><div class="tmv" style="--a:${p.bg};--b:${p.surface};--c:${p.surface3};--d:${p.text};--e:${p.dim};--f:${t.accent};--g:${t.ink};--h:${p.bstrong}"><div class="t1"><b>New tab</b><span>Compact disc</span><span>Weather</span></div><div class="t2">Search or type an address</div><div class="t3"><div>${t.scheme === 'dark' ? 'After dark' : 'Daylight'}</div><p>Text you read, on the page colour.</p><i>Open</i></div></div>
+    <div class="tmc"><div class="seg" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" aria-checked="${!TM.light}" data-tml="0">Dark</button><button type="button" role="radio" aria-checked="${TM.light}" data-tml="1">Light</button></div>${tnum('hue', 0, 359, '°', 'Colour')}${tnum('sat', 0, 75, '%', 'Strength')}${tnum('depth', 2, 16, '', TM.light ? 'Shade' : 'Brightness')}</div></div>
+    <div class="pairs">${rows.map(r => { const c = contrast(r[1], r[2]); return `<div><i style="background:${r[2]};color:${r[1]}">Aa</i>${r[0]}<em class="${c >= r[3] ? '' : 'no'}">${c.toFixed(1)}</em></div>`; }).join('')}</div>
+    <div class="row2"><button type="button" class="btn primary" data-act="tuse">Wear it in this preview</button><button type="button" class="btn" data-act="tcopy">Copy as a file</button></div>`;
+}
 let TABS = [['github.com', 'painz-browser: pull requests', 'G', '#24292f'], ['github.com', 'painz-browser: actions', 'G', '#24292f'], ['youtube.com', 'Color theory for interfaces', 'Y', '#c4302b'], ['wikipedia.org', 'Compact disc', 'W', '#54595d'], ['wikipedia.org', 'Fracture mechanics', 'W', '#54595d'], ['github.com', 'painz-browser: actions', 'G', '#24292f']].map((t, i) => ({ id: i, site: t[0], name: t[1], l: t[2], c: t[3], zz: i === 3, on: false }));
-let tq = '', pc = 'dark', pcOff = false, qw = true, link = 'https://shop.example/shoes?id=42&utm_source=mail&fbclid=IwAR0x9&gclid=Cj0K';
+let tq = '', undo = null, pc = 'dark', pcOff = false, link = 'https://shop.example/shoes?id=42&utm_source=mail&fbclid=IwAR0x9&gclid=Cj0K', ban = 'idle';
 const TRACK = /^(utm_\w+|fbclid|gclid|dclid|msclkid|mc_eid|igshid|yclid|_hsenc|vero_id)$/i;
 function clean(u) { try { const x = new URL(u), gone = []; for (const k of [...x.searchParams.keys()]) if (TRACK.test(k)) { gone.push(k); x.searchParams.delete(k); } return { url: x.href, gone }; } catch (e) { return null; } }
 function tabList() {
   const list = TABS.filter(t => (t.name + t.site).toLowerCase().includes(tq.toLowerCase())), sites = [...new Set(list.map(t => t.site))], sel = TABS.filter(t => t.on).length;
-  return `${sites.map(s => `<h3>${s} <span class="dim">${list.filter(t => t.site === s).length}</span></h3>${list.filter(t => t.site === s).map(t => `<div><button type="button" class="chk edge" role="checkbox" aria-checked="${t.on}" data-tsel="${t.id}" aria-label="Select ${esc(t.name)}">${ico('check', 'sm')}</button>${fv([t.l, '', t.c])}<span class="nm ${t.zz ? 'off' : ''}">${esc(t.name)}</span><small>${t.zz ? 'Asleep' : 'Open'}</small></div>`).join('')}`).join('') || '<p class="dim">No tab matches that.</p>'}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:14px"><button type="button" class="btn" data-tact="sleep" ${sel ? '' : 'disabled'}>Sleep ${sel || ''}</button><button type="button" class="btn" data-tact="close" ${sel ? '' : 'disabled'}>Close ${sel || ''}</button><button type="button" class="btn" data-tact="dupes">Close duplicates</button></div>`;
+  return `${sites.map(s => `<h4>${s} <span class="dim">${list.filter(t => t.site === s).length}</span></h4>${list.filter(t => t.site === s).map(t => `<div><button type="button" class="chk edge" role="checkbox" aria-checked="${t.on}" data-tsel="${t.id}" aria-label="Select ${esc(t.name)}">${ico('check', 'sm')}</button>${fv([t.l, '', t.c])}<span class="nm ${t.zz ? 'off' : ''}">${esc(t.name)}</span><small>${t.zz ? 'Asleep' : 'Open'}</small></div>`).join('')}`).join('') || '<p class="dim">No tab matches that.</p>'}
+    <div class="row2"><button type="button" class="btn" data-tact="sleep" ${sel ? '' : 'disabled'}>Sleep ${sel || ''}</button><button type="button" class="btn" data-tact="close" ${sel ? '' : 'disabled'}>Close ${sel || ''}</button><button type="button" class="btn" data-tact="dupes">Close copies</button>${undo ? '<button type="button" class="btn" data-tact="undo">Bring them back</button>' : ''}</div>`;
 }
 const linkOut = () => { const c = clean(link); return !c ? '<p class="dim">Type a full address, starting with https://</p>' : `<p class="url">${esc(c.url)}</p><p class="dim">${c.gone.length ? 'Removed: ' + c.gone.map(esc).join(', ') : 'Nothing to remove in this one.'}</p>`; };
 function pageCol() {
-  const r = real(), st = pcOff ? 'background:#fff;color:#222' : pc === 'dark' ? 'background:#17171a;color:#e6e6e9' : `background:${r.pal.bg};color:${r.pal.text}`;
-  const h = pcOff ? '#0645ad' : pc === 'dark' ? '#9ab8ff' : r.accent;
-  return `<div class="page" style="${st}"><h4>Compact disc</h4><p>A compact disc stores data as tiny pits in a spiral track, read by a laser from the centre outwards.</p><p><span style="color:${h};text-decoration:underline">Read about the laser</span></p></div>`;
+  const r = real(), L2 = { dark: ['#17171a', '#e6e6e9', '#9ab8ff'], paper: ['#f3ead7', '#3a2f20', '#7a3b10'], mine: [r.pal.bg, r.pal.text, r.accent] }, c = pcOff ? ['#ffffff', '#222222', '#0645ad'] : L2[pc];
+  return `<div class="page" style="background:${c[0]};color:${c[1]}"><h4>Compact disc</h4><p>A compact disc stores data as tiny pits in a spiral track. A laser reads the track from the centre outwards, so the first song sits closest to the hole.</p><p><span style="color:${c[2]};text-decoration:underline">Read about the laser</span></p></div>`;
 }
+const banner = () => `<div class="page bnp"><h4>Corner Shop</h4><p>Hand-made mugs and plates.</p>${ban === 'show' ? '<div class="bn"><b>We value your privacy</b><p>We and our 412 partners store cookies on your device.</p><span>Accept all</span><span class="q">Reject</span></div>' : ''}</div><div class="ln"><span class="${ban === 'done' ? 'read' : 'dim'}">${ban === 'done' ? 'Quiet web pressed Reject for you.' : ban === 'show' ? 'A banner appears.' : 'Load a made-up shop that shows a banner.'}</span><button type="button" class="btn" data-act="ban">Load page</button></div>`;
+function tryIt(k) {
+  if (k === 'theme') return themeTry();
+  if (k === 'tabs') return `<span class="field edge fldx"><input id="tq" placeholder="Search your tabs" aria-label="Search your tabs" value="${esc(tq)}" autocomplete="off"></span><div class="tl" id="tl">${tabList()}</div>`;
+  if (k === 'page') return `<div class="seg" role="radiogroup" aria-label="Page look">${[['dark', 'Dark'], ['paper', 'Paper'], ['mine', 'My palette']].map(x => `<button type="button" role="radio" aria-checked="${pc === x[0]}" data-pc="${x[0]}">${x[1]}</button>`).join('')}</div><div id="pg">${pageCol()}</div><div class="ln"><span>On for wikipedia.org</span><button type="button" class="sw" role="switch" aria-checked="${!pcOff}" data-pcoff aria-label="On for wikipedia.org"></button></div>`;
+  if (k === 'quiet') return `<div id="bn">${banner()}</div><h3 style="margin-top:12px">Clean a link</h3><span class="field edge fldx"><input id="lk" aria-label="A link to clean" value="${esc(link)}" autocomplete="off" spellcheck="false"></span><div id="lo" style="display:grid;gap:8px">${linkOut()}</div>`;
+  return '<p class="dim">Its button sits in the toolbar. Press it to see what was blocked on the page you are on.</p>';
+}
+const addons = () => ao.open ? detail(ao.open) : `<div class="abar"><span class="field edge"><input id="aq" placeholder="Search add-ons" aria-label="Search add-ons" value="${esc(ao.q)}" autocomplete="off"></span><div class="chips" role="radiogroup" aria-label="Kind">${KINDS.map(k => `<button type="button" role="radio" aria-checked="${ao.kind === k}" data-kind="${k}">${k}</button>`).join('')}</div></div><div id="gal">${gallery()}</div>`;
 
 /* ---------- the views ---------- */
 const lead = (t, p) => `<div class="lead"><div><h1>${t}</h1><p>${p}</p></div></div>`;
@@ -210,24 +284,21 @@ const frame = (src, h, t) => `<div class="shot"><iframe src="${src}" title="${t}
 const list = a => `<ul class="what">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const HTML = {
   newtab: () => `${lead('The first thing people see', 'A deep violet default with visible panels, and the real disc breaking out of the edge. Change anything in the panel and the whole browser follows at once.')}<div class="stage"><div id="bw">${browser()}</div><div class="pan" id="pan">${panel()}</div></div>`,
-  pages: () => `${lead('Settings in clear panels', 'This is the real page from the browser code, already changed. Sections sit in panels, the side list is grouped and marks where you are, and the width is used. It still shows the old colours, because the new default waits for your yes.')}${frame('live/settings.html', 'min(78vh,860px)', 'Painz settings')}`,
-  install: () => `${lead('Setup at its real size', 'Beta 1 opened this window too narrow, and the design hides its artwork at that width. That is why it looked empty. It is 860 by 560 now, and you can drag it by the bar in Windows.')}${frame('setup.html', '760px', 'Painz setup')}${list(['The numbers here are examples. The real setup shows only what it measured.', 'Dragging needs the Windows build to check. A browser page cannot move its own window.'])}`,
-  welcome: () => `${lead('First run that fits and applies live', 'The page fills its tab, the buttons always stay in view, and the look you pick shows in the window straight away. An import keeps going in the background, so the welcome page does not come back.')}${frame('live/setup.html?flow=first', 'min(72vh,680px)', 'First run')}`,
+  pages: () => `${lead('Settings in clear panels', 'This is the real page from the browser code, already changed. Sections sit in panels, the side list is grouped and marks where you are, and the width is used. It wears the new default look you approved.')}${frame('live/settings.html', 'min(78vh,860px)', 'Painz settings')}`,
+  install: () => `${lead('Setup at its real size', 'The real disc sits in the title bar now, in place of the outline shape, and the bar is taller so you can see it.')}${frame('setup.html', '760px', 'Painz setup')}${list(['The numbers here are examples. The real setup shows only what it measured.', 'Dragging needs the Windows build to check. A browser page cannot move its own window.'])}`,
+  welcome: () => `${lead('First run fills the page', 'Your choice is on the left. The right half shows what it does: the disc, what comes with you, what sites can see, and a small browser wearing your look and tabs.')}${frame('live/setup.html?flow=first', 'clamp(560px,calc(100vh - 250px),900px)', 'First run')}`,
   details: () => `${lead('Smaller parts', 'Cyan now means Tor and nothing else. Burn follows your palette. The small icon needs your choice.')}<div class="two"><div class="box"><h2>Icon at small sizes</h2><p>The real disc turns into a purple blob at 16 pixels. The flat mark keeps the hole and the crack. I recommend the flat mark up to 32 pixels and the real disc above that.</p>
       <div class="icons">${[16, 24, 32, 64].map(n => `<figure><img src="assets/logo-disc.png" width="${n}" height="${n}" alt="">${n}</figure>`).join('')}</div><div class="icons">${[16, 24, 32, 64].map(n => `<figure><span style="width:${n}px;height:${n}px;display:block">${flat('var(--accent)')}</span>${n}</figure>`).join('')}</div></div>
       <div class="box"><h2>Private window</h2><p>The ordinary disc, with the word that says what it is.</p><div class="pw"><img src="assets/logo-disc.png" alt=""><h2>Private window</h2><span class="tag">Forgets this window when you close it</span><p class="dim" style="max-width:44ch;font-size:14px">Sites and your internet provider can still see your visit. For more, open a Tor window.</p></div></div></div>
       <div class="shot" style="margin-top:16px;max-width:560px"><h2>Burn</h2>${frame('live/burn.html', '660px', 'Burn')}</div>`,
-  addons: () => `${lead('Four built-in add-ons', 'Each ships with Painz and can be switched off. These are working sketches with sample data. The theme maker is the panel on the first tab, with more depth to come.')}<div class="two">
-      <div class="box"><h2>Tab manager</h2><p>Every tab grouped by site. Search, put tabs to sleep, close duplicates.</p><span class="field edge fldx"><input id="tq" placeholder="Search your tabs" aria-label="Search your tabs" value="${esc(tq)}" autocomplete="off"></span><div class="tl" id="tl">${tabList()}</div></div>
-      <div style="display:grid;gap:16px"><div class="box"><h2>Page colours</h2><p>Any website in a dark look or your own palette, with an off switch per site.</p><div class="seg" role="radiogroup" aria-label="Page look"><button type="button" role="radio" aria-checked="${pc === 'dark'}" data-pc="dark">Dark</button><button type="button" role="radio" aria-checked="${pc === 'mine'}" data-pc="mine">My palette</button></div><div id="pg">${pageCol()}</div><div class="ln"><span>On for this site</span><button type="button" class="sw" role="switch" aria-checked="${!pcOff}" data-pcoff aria-label="On for this site"></button></div></div>
-      <div class="box"><h2>Quiet web</h2><p>Cuts tracking out of links and rejects cookie banners for you. Paste a link to try it.</p><span class="field edge fldx"><input id="lk" aria-label="A link to clean" value="${esc(link)}" autocomplete="off" spellcheck="false"></span><div id="lo" style="display:grid;gap:8px">${linkOut()}</div></div></div></div>`,
+  addons: () => `<div id="aolead" ${ao.open ? 'hidden' : ''}>${lead('Add-ons, in one place', 'Laid out like the plugin page of the Claude app: yours on top, more below, and a page for each one that says what it can and cannot do. Open one to try it.')}</div><div class="ao" id="ao">${addons()}</div>`,
   speed: () => `${lead('Speed modes', 'Painz uses the Firefox engine, so page speed is close to Firefox. These modes change how it uses your computer. Every number gets measured before it is shown anywhere.')}<div class="box"><table><thead><tr><th scope="col">What changes</th><th scope="col">Saver</th><th scope="col">Balanced</th><th scope="col">Performance</th></tr></thead><tbody>
       ${[['For', 'Laptops on battery, older PCs', 'Most people', 'Strong desktops'], ['Unused tabs', 'Sleep soon', 'Sleep when memory is low', 'Stay awake'], ['Page processes', 'Fewer', 'Firefox default', 'More'], ['Memory cache', 'Small', 'Firefox default', 'Large'], ['Effects and motion', 'Reduced', 'On', 'On'], ['The cost', 'Slept tabs reload', 'None', 'Uses more memory']].map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${list(['Speedometer 3 and JetStream run on the same machine for Painz, Firefox and Chrome.', 'Painz says “faster” only where those runs show it.', 'Theme changes no longer reload the style sheet, which was the cause of the lag.'])}`,
   plan: () => `${lead('From here to 1.0', 'Beta 2 fixes what you found. Customisation is the big step after it. Nothing is published until you press Publish.')}<div class="steps">${[
       ['Beta 2: fixes', 'In progress', 'The 21 findings, checked by a Windows test that uses the real app with a mouse and keyboard, times each step and records the screen.', 'You: approve the screens here, then try the draft.', 1],
-      ['Beta 3: customisation', 'Waiting for your approval', 'The new default look, the new tab page with every control on the first tab, more presets, and themes shared as files.', 'You: approve the New tab and look screen.'],
+      ['Beta 3: customisation', 'Approved', 'The new default look, the new tab page with every control on the first tab, more presets, and themes shared as files.', 'You: try it in the draft.'],
       ['Beta 4: built-in add-ons', 'Waiting for your approval', 'Theme maker, Tab manager, Page colours and Quiet web, each with an off switch.', 'You: approve the add-ons, or swap one.'],
-      ['Beta 5: speed modes', 'Planned', 'Saver, Balanced and Performance, with measured results against Firefox and Chrome.', 'You: read the numbers before they are public.'],
+      ['Beta 5: speed modes', 'Approved', 'Saver, Balanced and Performance, with measured results against Firefox and Chrome.', 'You: read the numbers before they are public.'],
       ['Release candidate', 'Planned', 'No new features. Security, accessibility, a ten minute network capture and the five-person story test again.', 'You: a keyboard and screen reader pass.'],
       ['1.0', 'Planned', 'Website, screenshots and release notes from the final build. The draft waits for you.', 'You: press Publish.']].map(s => `<div><div><b>${s[0]}</b><br><span class="tag ${s[4] ? 'on' : ''}">${s[1]}</span></div><p>${s[2]}</p><p style="color:var(--text)">${s[3]}</p></div>`).join('')}</div>`,
 };
@@ -255,6 +326,7 @@ function cracks() {
   for (let i = 0; i < N; i++) for (let k = 0; k < 6; k++) { const a = rays[i], b = rays[(i + 1) % N]; x.beginPath(); x.moveTo(...a[k]); x.lineTo(...a[k + 1]); x.lineTo(...b[k + 1]); x.lineTo(...b[k]); x.closePath(); x.fillStyle = mixHex(r.pal.bg, r.accent, .04 + rnd() * .3 * (1 - k / 7)); x.fill(); x.strokeStyle = r.pal.bg; x.lineWidth = 5 - k * .5; x.stroke(); }
 }
 addEventListener('resize', cracks);
+const draw = () => { $('#aolead').hidden = !!ao.open; $('#ao').innerHTML = addons(); };
 
 document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('click', async e => {
@@ -269,27 +341,39 @@ document.addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(t); b.textContent = 'Copied. Paste it in the chat'; } catch (x) { b.textContent = 'Could not copy'; }
   }
   else if (d.tsel) { const t = TABS.find(t => t.id === +d.tsel); t.on = !t.on; $('#tl').innerHTML = tabList(); $(`[data-tsel="${d.tsel}"]`).focus(); }
-  else if (d.tact) { if (d.tact === 'sleep') TABS.forEach(t => { if (t.on) { t.zz = true; t.on = false; } }); if (d.tact === 'close') TABS = TABS.filter(t => !t.on); if (d.tact === 'dupes') TABS = TABS.filter((t, i) => TABS.findIndex(o => o.name === t.name && o.site === t.site) === i); $('#tl').innerHTML = tabList(); }
+  else if (d.tact) { const was = TABS.map(t => ({ ...t })); if (d.tact === 'sleep') TABS.forEach(t => { if (t.on) { t.zz = true; t.on = false; } }); if (d.tact === 'close') TABS = TABS.filter(t => !t.on); if (d.tact === 'dupes') TABS = TABS.filter((t, i) => TABS.findIndex(o => o.name === t.name && o.site === t.site) === i); if (d.tact === 'undo') { TABS = undo; undo = null; } else if (TABS.length < was.length) undo = was; $('#tl').innerHTML = tabList(); }
+  else if (d.aon) { ADD[d.aon].on = !ADD[d.aon].on; draw(); $(`[data-aon="${d.aon}"]`).focus(); }
+  else if (d.aopen) { ao.open = d.aopen; draw(); window.scrollTo(0, 0); $('.back').focus(); }
+  else if (d.act === 'aback') { const k = ao.open; ao.open = null; draw(); $(`[data-aopen="${k}"]`)?.focus(); }
+  else if (d.kind) { ao.kind = d.kind; draw(); $(`[data-kind="${d.kind}"]`).focus(); }
+  else if (d.act === 'store') { ao.store = true; draw(); $('[data-aadd]')?.focus(); }
+  else if (d.aadd) { b.textContent = 'Added (example)'; b.disabled = true; }
+  else if (d.tml) { TM.light = d.tml === '1'; $('#try').innerHTML = themeTry(); $(`[data-tml="${d.tml}"]`).focus(); }
+  else if (d.act === 'tuse') { const t = made(); LOOKS.mine = { name: 'My look', scheme: t.scheme, pal: t.pal, accent: t.accent }; S1.look = 'mine'; paint(); b.textContent = 'You are wearing it'; }
+  else if (d.act === 'tcopy') { const t = made(); try { await navigator.clipboard.writeText(JSON.stringify({ painzTheme: 1, name: 'My look', accent: t.accent, pal: t.pal }, null, 2)); b.textContent = 'Copied'; } catch (x) { b.textContent = 'Could not copy'; } }
+  else if (d.act === 'ban') { ban = 'show'; $('#bn').innerHTML = banner(); setTimeout(() => { if (!ADD.quiet.on) return; ban = 'done'; if ($('#bn')) $('#bn').innerHTML = banner(); }, 1100); }
   else if (d.pc) { pc = d.pc; $$('[data-pc]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#pg').innerHTML = pageCol(); }
   else if ('pcoff' in d) { pcOff = !pcOff; b.setAttribute('aria-checked', !pcOff); $('#pg').innerHTML = pageCol(); }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'note') { (V[view] = V[view] || {}).n = e.target.value; save(); }
+  if (e.target.id === 'aq') { ao.q = e.target.value; $('#gal').innerHTML = gallery(); }
   if (e.target.id === 'tq') { tq = e.target.value; $('#tl').innerHTML = tabList(); }
   if (e.target.id === 'lk') { link = e.target.value.trim(); $('#lo').innerHTML = linkOut(); }
 });
 /* numbers: drag anywhere on the row, or use the keys (rule 23) */
-const setNum = (el, v) => { const k = el.dataset.num, lo = +el.dataset.lo, hi = +el.dataset.hi, st = +el.dataset.step; S1[k] = Math.min(hi, Math.max(lo, Math.round(v / st) * st)); look(); };
+const box = el => el.dataset.in === 'tm' ? TM : S1;
+const setNum = (el, v) => { const k = el.dataset.num, lo = +el.dataset.lo, hi = +el.dataset.hi, st = +el.dataset.step, o = box(el); o[k] = Math.min(hi, Math.max(lo, Math.round(v / st) * st)); if (o === TM) $('#try').innerHTML = themeTry(); else look(); };
 document.addEventListener('pointerdown', e => {
-  const n = e.target.closest('.num'); if (!n) return; e.preventDefault(); const k = n.dataset.num, x0 = e.clientX, v0 = S1[k], w = n.clientWidth, lo = +n.dataset.lo, hi = +n.dataset.hi;
+  const n = e.target.closest('.num'); if (!n) return; e.preventDefault(); const k = n.dataset.num, x0 = e.clientX, w = n.clientWidth, lo = +n.dataset.lo, hi = +n.dataset.hi;
   const now = () => $(`[data-num="${k}"]`), tk = n.querySelector('.tk').getBoundingClientRect();
   if (e.clientY >= tk.top) setNum(n, lo + (e.clientX - tk.left) / tk.width * (hi - lo));
-  const base = S1[k]; const mv = ev => setNum(now(), base + (ev.clientX - x0) / w * (hi - lo) * (ev.altKey ? .2 : 1));
+  const base = box(n)[k]; const mv = ev => setNum(now(), base + (ev.clientX - x0) / w * (hi - lo) * (ev.altKey ? .2 : 1));
   const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); now()?.focus(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 document.addEventListener('keydown', e => {
-  const n = e.target.closest?.('.num'); if (n) { const k = n.dataset.num, m = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (m) { e.preventDefault(); setNum(n, S1[k] + m * n.dataset.step * (e.shiftKey ? 5 : 1)); $(`[data-num="${k}"]`).focus(); } return; }
+  const n = e.target.closest?.('.num'); if (n) { const k = n.dataset.num, m = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (m) { e.preventDefault(); setNum(n, box(n)[k] + m * n.dataset.step * (e.shiftKey ? 5 : 1)); $(`[data-num="${k}"]`).focus(); } return; }
   const r = e.target.closest?.('[role=radio]'); if (r) { const m = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (m) { e.preventDefault(); const a = $$('[role=radio]', r.parentNode); a[(a.indexOf(r) + m + a.length) % a.length].click(); } }
 });
 addEventListener('hashchange', show);

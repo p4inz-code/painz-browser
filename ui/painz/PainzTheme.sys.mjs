@@ -25,7 +25,7 @@ export const DEFAULTS = {
   pal: {}, // overrides for any of PAL_KEYS
   tabs: { cut: true, mark: "top", closeAlways: false, width: "normal" }, // mark: top | left | bottom | none; width: narrow | normal | wide
   reduceMotion: false,
-  effect: "flat", // flat | gradient | shine | metal, for the toolbar and sidebar surfaces (decision 58)
+  effect: "gradient", // flat | gradient | shine | metal, for the toolbar and sidebar surfaces (decision 58)
 };
 
 export const EFFECTS = ["flat", "gradient", "shine", "metal"];
@@ -59,7 +59,8 @@ export function sanitize(input) {
       width: oneOf(t.width, ["narrow", "normal", "wide"], DEFAULTS.tabs.width),
     },
     reduceMotion: !!s.reduceMotion,
-    effect: oneOf(s.effect, EFFECTS, DEFAULTS.effect),
+    // The high contrast looks stay plain unless the person picks an effect.
+    effect: oneOf(s.effect, EFFECTS, /^contrast/.test(s.preset) ? "flat" : DEFAULTS.effect),
   };
 }
 

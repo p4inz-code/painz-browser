@@ -10,7 +10,7 @@
 /* Painz Browser prototype. Visual language: "fracture". Hard edges, cut corners, hairlines,
    violet-black glass, cracks as the one recurring motif. No border-radius anywhere, no native widgets. */
 :root{
-  --accent:#9b72ff; --accent-ink:#0a0418; --accent-text:#9b72ff;
+  --accent:#a584ff; --accent-ink:#0a0418; --accent-text:#a584ff;
   --cut:5px; --fs:13px; --row-h:34px;
   --danger:#ff6b81; --warn:#ffc857; --ok:#6ee7a8; --danger-text:#ff6b81; --warn-text:#ffc857; --ok-text:#6ee7a8; --tor:#4de1ff; --tor-ink:#021820;
   --display:var(--ui);
@@ -19,8 +19,8 @@
   --font:var(--ui); --sb-w:268px;
 }
 [data-theme=dark]{
-  --bg:#06040d; --surface:#0d0a18; --surface2:#150f26; --surface3:#1f1738;
-  --text:#ece8fa; --dim:#a59fc0; --line:#2a2145; --bstrong:#7a6fa6; --shadow:0 0 0 1px #2a2145,0 24px 60px rgba(0,0,0,.7);
+  --bg:#0c0719; --surface:#170f2b; --surface2:#22173f; --surface3:#302156;
+  --text:#f1edfd; --dim:#b8aedb; --line:#3a2c62; --bstrong:#8a7bbd; --shadow:0 0 0 1px #3a2c62,0 24px 60px rgba(0,0,0,.7);
 }
 [data-theme=light]{
   --bg:#e4dfee; --surface:#f7f5fb; --surface2:#ece8f4; --surface3:#ded8ec;

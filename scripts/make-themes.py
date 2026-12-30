@@ -12,7 +12,7 @@ block = block[: block.index("};") + 1]
 presets = json.loads(subprocess.run(["node", "-e", f"process.stdout.write(JSON.stringify({block}))"], capture_output=True, text=True, check=True).stdout)
 
 BASE = {
-    "dark": dict(bg="#06040d", surface="#0d0a18", surface2="#150f26", surface3="#1f1738", text="#ece8fa", dim="#a59fc0", line="#2a2145", bstrong="#7a6fa6", ink="#0a0418"),
+    "dark": dict(bg="#0c0719", surface="#170f2b", surface2="#22173f", surface3="#302156", text="#f1edfd", dim="#b8aedb", line="#3a2c62", bstrong="#8a7bbd", ink="#0a0418"),
     "light": dict(bg="#e4dfee", surface="#f7f5fb", surface2="#ece8f4", surface3="#ded8ec", text="#150f26", dim="#55496f", line="#cbc3df", bstrong="#7466a0", ink="#ffffff"),
     "hc": dict(bg="#000000", surface="#000000", surface2="#000000", surface3="#1a1a1a", text="#ffffff", dim="#e8e8e8", line="#ffffff", bstrong="#ffffff", ink="#000000"),
 }
