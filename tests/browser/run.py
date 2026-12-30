@@ -360,6 +360,48 @@ try:
     brand = chrome_async("const cb = arguments[arguments.length-1]; Promise.all(['chrome://branding/locale/brand.properties','chrome://branding/locale/brand.ftl'].map(u => fetch(u).then(r => r.text()).catch(() => ''))).then(cb)")
     joined = " ".join(brand or [])
     rec("pass" if "Painz" in joined and "Nightly" not in joined and "Firefox Developer" not in joined else "fail", "the brand files name Painz and no Nightly or Developer edition", joined[:100].replace(chr(10), " "))
+    # 6b. Pressing the Tor button several times starts one hidden tor and says so (the owner's PC opened a console window per
+    # press). Needs the tor program but no network: tor is stopped again while it is still connecting.
+    if not chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()"):
+        rec("skip", "three presses of the Tor button start one hidden tor", "the tor program is not in this build")
+    else:
+        def tor_pids():
+            if sys.platform == "win32":
+                out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq tor.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
+                return [int(l.split('","')[1]) for l in out.splitlines() if l.startswith('"tor.exe"')]
+            out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True).stdout
+            return [int(l.split(None, 1)[0]) for l in out.splitlines() if "painz-tor" in l and "torrc" in l]
+        before = set(tor_pids())
+        chrome("""
+          const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
+          const w = Services.wm.getMostRecentWindow('navigator:browser');
+          w.__painzTorPress = [];
+          for (let i = 0; i < 3; i++) PainzTor.openWindow(w).then(r => w.__painzTorPress.push(r), e => w.__painzTorPress.push({err: String(e)}));
+        """)
+        note_js = "const n = Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('painz-note'); return n && !n.hidden ? n.textContent : ''"
+        note, most = chrome(note_js), set()
+        for _ in range(8):
+            most |= set(tor_pids()) - before
+            time.sleep(0.5)
+        hidden = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return !!PainzTor.proc?.startHidden")
+        shown = "not looked at on this system"
+        if sys.platform == "win32" and most:
+            # Attach to tor's own console from a helper and ask Windows whether its window is visible.
+            look = ("import ctypes,sys; k=ctypes.windll.kernel32; u=ctypes.windll.user32; k.GetConsoleWindow.restype=ctypes.c_void_p; "
+                    "u.IsWindowVisible.argtypes=[ctypes.c_void_p]; k.FreeConsole(); ok=k.AttachConsole(int(sys.argv[1])); "
+                    "w=k.GetConsoleWindow(); v=bool(w and u.IsWindowVisible(w)); k.FreeConsole(); sys.exit(3 if not ok else 1 if v else 0)")
+            shown = {0: "hidden", 1: "visible", 3: "no console"}.get(subprocess.run([sys.executable, "-c", look, str(min(most))]).returncode, "could not look")
+        chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
+        time.sleep(2)
+        after, answers = chrome(note_js), chrome("return Services.wm.getEnumerator('navigator:browser').getNext().__painzTorPress")
+        left = set(tor_pids()) - before
+        rec("pass" if len(most) == 1 and hidden and shown != "visible" else "fail", "three presses of the Tor button start one hidden tor", f"started {len(most)}, console window: {shown}")
+        rec("pass" if note.startswith("Starting Tor") else "fail", "the window says that Tor is starting", note)
+        rec("pass" if not left and len(answers or []) == 3 else "fail", "stopping Tor while it starts ends the program and answers every press", f"left {len(left)}, answers {json.dumps(answers)[:160]}, note {after!r}")
+        for w in list(drv.window_handles)[1:]:  # only there if tor connected within the few seconds above
+            drv.switch_to.window(w); drv.close()
+        drv.switch_to.window(drv.window_handles[0])
+
     # 7. Tor window: goes through Tor, and fails closed when tor is stopped. Skipped without the bundled tor program or network.
     has_tor = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()")
     if not has_tor:

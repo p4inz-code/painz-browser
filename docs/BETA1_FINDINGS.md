@@ -46,6 +46,7 @@ What was really behind some of them: the setup window could not move because Win
 ## Tor
 
 12. No Tor. `tor.exe` is in the Windows build (the build log says "bundled Tor 16.0.4 (windows_x86_64)"). Two likely causes: the Tor window is off unless "Enable Onion and Tor features" was switched on in setup, or a search went to DuckDuckGo's onion address from an ordinary window, which can never load. Tor has also never been started on Windows by a test. Waiting on an answer (was the Tor option on, and how the onion page was opened).
+12b. Beta 2 on the owner's PC, 2026-12-30: Tor does start on Windows, but in a black console window. `tor.exe` is a console program and Painz never asked Windows to hide it. Pressing the button again while Tor was starting began another Tor with another window, because a start under way was not remembered, and nothing said that Tor was starting. Fixed in code: hidden start, one shared start, a note in the window, and tor ends when Painz is gone. Waits for a Windows build.
 
 ## Why the tests missed these
 

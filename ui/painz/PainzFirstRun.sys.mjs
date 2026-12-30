@@ -53,6 +53,6 @@ export const PainzFirstRun = {
       nothing: "There was nothing to import from that browser.",
       failed: "The import did not finish. Your other choices were saved.",
     };
-    ChromeUtils.importESModule("resource:///modules/painz/PainzStartup.sys.mjs").PainzStartup.prototype.note(win, words[result]);
+    ChromeUtils.importESModule("resource:///modules/painz/PainzStartup.sys.mjs").showNote(win, words[result]);
   },
 };
