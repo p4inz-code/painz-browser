@@ -3,20 +3,24 @@
 </p>
 
 <h1 align="center">Painz Browser</h1>
-<p align="center"><b>A browser that keeps quiet.</b><br>A free, open-source, private and accessible browser built on Firefox. Windows and Linux.</p>
+<p align="center"><b>A private browser you can rearrange.</b><br>Free and open source, built on Firefox. For Windows and Linux.</p>
 
 <p align="center">
-  <a href="https://p4inz-code.github.io/painz-browser/app.html"><img src="assets/readme/btn-design.svg" alt="Try the interactive design prototype" width="260"></a>
-  <a href="docs/ROADMAP.md"><img src="assets/readme/btn-roadmap.svg" alt="Read the roadmap" width="260"></a>
+  <a href="https://p4inz-code.github.io/painz-browser/download.html"><img src="assets/readme/btn-download.svg" alt="Get Painz from the download centre" width="260"></a>
+  <a href="https://p4inz-code.github.io/painz-browser/help.html"><img src="assets/readme/btn-guide.svg" alt="Read the guide" width="260"></a>
   <a href="https://discord.gg/8UKt8s5FbW"><img src="assets/readme/btn-discord.svg" alt="Join the Discord" width="260"></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-beta%20planned%2031%20Dec%202026-9b72ff?style=flat-square&labelColor=0d0a18" alt="Status: public beta planned for 31 December 2026">
-  <img src="https://img.shields.io/badge/upstream-Firefox%20ESR%20153.9.0-7a6fa6?style=flat-square&labelColor=0d0a18" alt="Based on Firefox ESR 153.9.0">
-  <a href="https://github.com/p4inz-code/painz-browser/stargazers"><img src="https://img.shields.io/github/stars/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=4de1ff&label=stars" alt="Stars"></a>
+  <img src="https://img.shields.io/badge/status-beta%20in%20testing-9b72ff?style=flat-square&labelColor=0d0a18" alt="Status: the public beta is in testing">
+  <img src="https://img.shields.io/badge/built%20on-Firefox%20ESR%20153.9-7a6fa6?style=flat-square&labelColor=0d0a18" alt="Built on Firefox ESR 153.9">
+  <a href="https://github.com/p4inz-code/painz-browser/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/p4inz-code/painz-browser/build.yml?branch=main&style=flat-square&labelColor=0d0a18&label=checks" alt="Checks on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=ffc857&label=license" alt="GPLv3 license"></a>
-  <a href="https://github.com/p4inz-code/painz-browser/commits/main"><img src="https://img.shields.io/github/last-commit/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=6ee7a8&label=last%20commit" alt="Last commit"></a>
+  <a href="https://github.com/p4inz-code/painz-browser/stargazers"><img src="https://img.shields.io/github/stars/p4inz-code/painz-browser?style=flat-square&labelColor=0d0a18&color=4de1ff&label=stars" alt="Stars"></a>
+</p>
+
+<p align="center">
+  <a href="#download-and-install">Download</a> | <a href="#what-you-get">What you get</a> | <a href="#what-makes-painz-different">Why Painz</a> | <a href="#known-limitations">Limits</a> | <a href="#build-from-source">Build</a> | <a href="docs/README.md">Documentation</a>
 </p>
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
@@ -26,8 +30,6 @@ Most browsers ask you to trade something. Chrome learns what you do. Firefox is 
 It is a fork of Firefox ESR, not a new engine. That means a mature engine, strong accessibility and security updates that keep arriving, with a small set of changes on top. The interface was designed as a clickable prototype first, then built into the browser.
 
 There is no account, no cloud and no sponsored content. Painz is free software under the GPLv3 and is paid for by donations.
-
-> Painz Browser has **no download yet**. The public beta is planned for 31 December 2026. The browser builds on GitHub Actions for Linux and Windows and its tests run there, but nothing here is released, and nothing in this repository should be installed yet.
 
 <table>
 <tr>
@@ -54,34 +56,40 @@ There is no account, no cloud and no sponsored content. Painz is free software u
 
 <sub>Real screenshots of the beta build on Linux, taken by <code>.github/workflows/screenshots.yml</code> on a virtual display with no window manager, so there is no window frame in them.</sub>
 
-## Try the design
+## Download and install
 
-Run the interactive prototype on your own machine. Nothing is installed and nothing leaves your computer. The pages and search results in it are made up.
+The [download centre](https://p4inz-code.github.io/painz-browser/download.html) always shows the newest public version, picks the file for your system and lists the SHA-256 of each one. The first public beta is still being tested. Until it is published the page says so, and a file that calls itself Painz did not come from us.
 
-```
-python design/serve.py
-```
+| System | File | Good to know |
+|---|---|---|
+| Windows 10 and 11, 64-bit | `painz-Setup-<version>.exe` | Installs for your user, needs no administrator rights, and can check and remove itself |
+| Windows, without setup | `...win-x86_64.zip` | Unpack and start. It does not update itself |
+| Linux, 64-bit | `painz-browser-<version>-linux-x86_64.AppImage` | One file. Make it runnable with `chmod +x` and start it |
+| Linux archive | `...linux-x86_64.tar.xz` | Unpack and start. It does not update itself |
 
-Then open http://localhost:5173. Press `Ctrl+K` for the command palette, `Alt+B` for Burn, and open Settings, Network and Tor to switch on the Tor window. The [brand sheet](design/screenshots/09-brand-sheet.png), the [website design](design/screenshots/10-website.png) and the [installer and first run](design/screenshots/11-installer.png) are in `design/prototype/` as well.
+Painz is not code signed, so Windows warns about an unknown publisher the first time. Drop your download into the [hash checker](https://p4inz-code.github.io/painz-browser/verify.html) to see that it is the file we published. The check runs in your browser and nothing is uploaded. The steps are in [How to download and check a release](.github/release-download-guide.md).
 
-## Status
+You can also [try the interface in your browser](https://p4inz-code.github.io/painz-browser/app.html) without installing anything.
 
-| Part | State |
-|---|---|
-| Firefox ESR 153.9 base | Builds as Painz for Linux and Windows on GitHub Actions |
-| No telemetry | A ten minute idle capture of the build showed no Mozilla service and no telemetry. The only hosts were uBlock Origin's own filter lists |
-| Tracker blocking | uBlock Origin is built in. The browser tests show known ad requests blocked |
-| Tor window | In the browser tests it goes through Tor, opens onion addresses, refuses to load when tor is stopped, and gives each site its own circuit |
-| Burn, themes, workspaces, settings | Built and tested in the browser, and used end to end by the five-person story test ([docs/STORY_TEST.md](docs/STORY_TEST.md)) |
-| Updates | An in-app updater checks Painz's own releases once a day, checks each download's SHA-256 and installs only when you say so. It is new and has not yet moved one real release to the next |
-| Windows setup | Built. On GitHub Actions it installs, checks every file against its SHA-256, passes Doctor and uninstalls without leaving anything in the places it looks |
-| Downloads | None yet. The public beta is planned for 31 December 2026 |
+## What you get
+
+| Part | What it does | How far it is tested |
+|---|---|---|
+| Looks | Eight palettes, plus every colour, corner, tab and text size | Works in the build |
+| Quiet by default | Telemetry, studies, sponsored tiles and Mozilla background services are off and locked | A ten minute capture of an idle copy showed no Mozilla service. The only hosts were uBlock Origin's own filter lists |
+| uBlock Origin | Blocks ads and trackers from the first launch | The browser tests show known ad requests blocked |
+| Protection per site | Standard, Strict or Tor-level, set for one site when it needs it | A test sets a level for one site and reads the difference |
+| Tor window | A separate window through the Tor network, with a circuit for each site and onion addresses | Tested on Linux. It refuses to load when tor is stopped |
+| Burn | Erases tabs, history, cookies and cache in one step | Cookies and history proven gone |
+| Workspaces | Work, home and shopping apart, each with its own logins | Used end to end by the [story test](docs/STORY_TEST.md) |
+| Updates | Looks at Painz's own releases once a day, checks each download and installs when you say so | New. It has not yet moved one real release to the next |
+| Windows setup | Installs, checks every file, runs Doctor and uninstalls | Passes on GitHub Actions and leaves nothing in the places it looks |
 
 ## What makes Painz different
 
 It combines three things that other browsers have one or two of.
 
-Privacy comes first. There is no telemetry, and every build is checked with a ten minute capture to confirm it. uBlock Origin and strict tracking protection are on from the first launch. Fingerprint protection has three levels that you can lower for one site that breaks. A separate Tor window routes through the Tor network, and one Burn button closes everything and erases history, cookies and cache.
+Privacy comes first. There is no telemetry, and a release has to pass a ten minute network capture first. uBlock Origin and strict tracking protection are on from the first launch. Fingerprint protection has three levels that you can lower for one site that breaks. A separate Tor window routes through the Tor network, and one Burn button closes everything and erases history, cookies and cache.
 
 Accessibility is a requirement. Painz keeps everything Firefox already does for screen readers, keyboard use and high contrast. Everything added has to meet WCAG 2.2 AA, and every shortcut and menu works from the keyboard.
 
@@ -103,7 +111,8 @@ patches/      small patches to Firefox's own files
 config/       privacy prefs and policies
 ui/           our branding and interface code, copied into the Firefox tree
 scripts/      fetch, verify, patch, overlay, brand, validate
-design/       the interactive prototype, brand sheet, website and social cards
+design/       the interactive prototype, brand sheet and social cards
+site/         the website, its download centre and hash checker
 docs/         roadmap, plan, guides, handoffs
 ```
 
@@ -120,7 +129,7 @@ python scripts/validate.py
 
 ## Known limitations
 
-Stated plainly. There is no download yet. Nothing is code signed, so Windows shows an "unknown publisher" warning the first time. There is no macOS build. The screen-reader and keyboard-only checks in [design/TESTING.md](design/TESTING.md) are done by a person on the beta draft, before it is published. The window frame Painz draws itself is checked on a real desktop, not on the build machines. Painz is desktop only, with no phone version planned.
+The public beta is not published yet. Nothing is code signed, so Windows shows an "unknown publisher" warning the first time. There is no macOS build. The screen-reader and keyboard-only checks in [design/TESTING.md](design/TESTING.md) are done by a person on the beta draft, before it is published. The window frame Painz draws itself is checked on a real desktop, not on the build machines. Painz is desktop only, with no phone version planned.
 
 ## Roadmap
 
@@ -139,17 +148,9 @@ Painz is built in six sprints of ten milestones each. The living plan is in [doc
 
 ## Documentation
 
-- [Roadmap](docs/ROADMAP.md): the 60 milestones and the time to a stable build
-- [Plan](docs/PLAN.md): the decisions, the architecture and the risks
-- [Technical overview](docs/TECHNICAL_OVERVIEW.md): how the pipeline and the prototype are put together
-- [Agent guide](docs/AGENT_GUIDE.md): where the work is, what is held and what must not move
-- [Releasing](docs/RELEASING.md): how a release is cut
-- [Design notes](design/README.md): the prototype, the design language and the review gate
-- [Wording rules](design/WORDING.md): every public claim and the proof it needs
-- [Privacy](PRIVACY.md): what Painz will and will not do with your data
-- [Security](SECURITY.md): how to report a problem
-- [Third-party notices](THIRD_PARTY_NOTICES.md): licences for Firefox and other bundled parts
-- [Changelog](CHANGELOG.md): what changed
+- For people who use Painz: the [guide](https://p4inz-code.github.io/painz-browser/help.html), [privacy](PRIVACY.md), [support](SUPPORT.md) and the [changelog](CHANGELOG.md)
+- For people who build it: the [documentation index](docs/README.md), [contributing](CONTRIBUTING.md) and the [technical overview](docs/TECHNICAL_OVERVIEW.md)
+- For people who check it: [security](SECURITY.md), the [wording rules](design/WORDING.md) for public claims, the [proof matrix](docs/PROOF_MATRIX.md) and [third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## License
 

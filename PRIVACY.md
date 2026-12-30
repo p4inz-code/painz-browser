@@ -2,7 +2,7 @@
 
 **Painz Browser** is built by **Atharva Patil (`p4inz-code`)** with a strict **zero-telemetry** rule.
 
-> **Status:** Painz Browser has no release yet (milestone M0). This page is the promise the first release has to keep. Until the leak tests in CI check it automatically, treat it as a design goal, not a verified fact.
+> The public beta is not published yet. The build that was tested as beta 1 was left alone for ten minutes and its network traffic was recorded. No Mozilla service was contacted. The result is on the [website](https://p4inz-code.github.io/painz-browser/privacy.html).
 
 ## What Painz Browser will not do
 - No telemetry, ever. No usage data, no health reports, no experiments, no studies, no crash reports sent on their own.
@@ -16,15 +16,17 @@
 - Web requests you make. Pages you visit, and the search engine you choose, see what any website sees.
 - Extensions. If you install one from addons.mozilla.org, that request goes to Mozilla.
 - Crash reports are manual. If the browser crashes, you may choose to send a report. Nothing is sent unless you choose to.
-- Widevine (DRM video) is **off** by default. If you turn it on, the browser downloads Google's Widevine module.
+- Widevine (DRM video) is off and locked, so Google's module is never downloaded. Some streaming sites do not play.
+- uBlock Origin updates its filter lists from the hosts that publish them.
 
 ## Network modes
 - Normal windows connect directly. Your IP address is visible to the sites you visit.
-- Tor windows (milestone M3) route through the Tor network. Sites see a Tor exit address, not yours. See "What it is not" in the [README](README.md) before relying on this for anonymity.
+- Tor windows route through the Tor network. Sites see a Tor exit address, not yours. See "What it is not" in the [README](README.md) before relying on this for anonymity.
 - Custom profiles use a proxy or VPN you supply.
 
 ## What stays on your machine
 History, bookmarks, passwords (encrypted, with an optional master password), cookies and settings are stored in your profile folder only. Private and Tor windows leave nothing behind. The **Burn** button wipes everything at once.
 
 ## Known gaps
-- Firefox's built-in safe-browsing feature contacts Google. The plan turns this off and replaces it with local lists. Until that is done in M1, do not assume this is solved. See open item O1 in [PLAN.md](docs/PLAN.md).
+- Safe Browsing is off and locked, so no company is asked about the sites you visit. It also means that Painz does not warn you about a known phishing site.
+- Add-ons do not update by themselves, and Mozilla's add-on blocklist and certificate revocation lists are not downloaded.
