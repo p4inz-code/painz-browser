@@ -9,7 +9,7 @@ import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
 import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
-import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
+import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -231,7 +231,7 @@ t("Tor window accent: cyan on dark, teal on light, its own in high contrast, and
     }
     assert.ok(contrast(t.ink, t.accent) >= 4.5, `${k}: text on the Tor accent`);
   }
-  assert.ok(buildCss({ preset: "painz" }).includes(":root[painz-tor]{--painz-accent:#4de1ff"));
+  assert.ok(buildCss({ preset: "painz" }).includes("--painz-tor-accent:#4de1ff"));
 });
 t("theme: every palette with every effect keeps text readable and every level badge visible", () => {
   assert.deepEqual(EFFECTS, ["flat", "gradient", "shine", "metal"]);
@@ -244,6 +244,34 @@ t("theme: every palette with every effect keeps text readable and every level ba
   }
   assert.ok(buildCss({ preset: "painz", effect: "metal" }).includes("linear-gradient(180deg"));
   assert.ok(!buildCss({ preset: "painz", effect: "flat" }).includes("linear-gradient(180deg"));
+});
+t("theme: every effect can be seen on every palette, light ones included", () => {
+  for (const preset of Object.keys(PRESETS)) {
+    for (const effect of EFFECTS.filter(e => e !== "flat")) {
+      const stops = effectStops(effect, resolve({ preset, effect }));
+      const most = Math.max(...stops.flatMap(a => stops.map(b => contrast(a, b))));
+      assert.ok(most >= 1.2, `${preset} with ${effect}: the strongest step is only ${most.toFixed(2)}:1`);
+    }
+  }
+});
+t("theme: the address bar list is readable on every palette", () => {
+  for (const preset of Object.keys(PRESETS)) {
+    const r = resolve({ preset });
+    for (const bg of [r.pal.surface2, r.pal.surface3]) {
+      assert.ok(contrast(r.pal.text, bg) >= 4.5, `${preset}: titles on ${bg}`);
+      assert.ok(contrast(linkColor(r), bg) >= 4.5, `${preset}: links on ${bg}`);
+    }
+  }
+});
+t("theme: a change of palette, accent or effect changes values only, never the style sheet", () => {
+  const sheet = windowSheet({ preset: "painz" });
+  for (const preset of Object.keys(PRESETS).filter(k => (PRESETS[k].cut > 0) === (PRESETS.painz.cut > 0))) {
+    for (const effect of EFFECTS) {
+      assert.equal(windowSheet({ preset, effect, accent: "#ff7ac6" }), sheet, `${preset} with ${effect}`);
+    }
+  }
+  assert.notDeepEqual(windowVars({ preset: "painz" }), windowVars({ preset: "paper" }));
+  assert.ok(![...sheet.matchAll(/var\((--painz-[a-z0-9-]+)\)/g)].some(m => !(m[1] in windowVars({}))), "a rule reads a value nobody sets");
 });
 t("theme: high contrast comes in light and dark", () => {
   assert.equal(PRESETS.contrast.scheme, "dark");

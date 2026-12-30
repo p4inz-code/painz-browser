@@ -82,3 +82,18 @@ These are decisions 60 to 63 in `docs/QNA_PLAN_2026-12-04.md`.
 2. The four built-in add-ons: Theme maker and Tab manager (big and detailed), plus Page colours (any website in a dark or palette look, with a per-site off switch) and Quiet web (cookie banners rejected for you, tracking removed from links).
 3. The default look is a designed dark one.
 4. The first audience is customisers. Privacy stays the safe default under everything.
+
+## The releases on the way to 1.0
+
+Proposed on 30 December 2026 and shown in the design preview. The owner approves each design there before it is built, and presses Publish on every release.
+
+| Release | What it holds | Gate before the draft |
+|---|---|---|
+| 0.1.0-beta.2 | The 21 findings | Windows debug test, install and uninstall test, browser tests, 600 second capture, accessibility audit |
+| beta.3 | New default look, new tab page, presets, themes as files | The same, plus every preset passes the contrast check and a theme change stays under 300 ms |
+| beta.4 | Theme maker, Tab manager, Page colours, Quiet web | The same, plus each add-on can be switched off and sends nothing |
+| beta.5 | Saver, Balanced and Performance | The same, plus Speedometer 3 and JetStream results for Painz, Firefox and Chrome on one machine |
+| Release candidate | No new features | Security and accessibility rounds, the five-person story, a person with a keyboard and a screen reader |
+| 1.0 | The approved candidate | Website, screenshots and notes made from the final build |
+
+Before presets ship, the licence of each borrowed palette is checked and listed in `THIRD_PARTY_NOTICES.md`.

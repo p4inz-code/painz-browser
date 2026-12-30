@@ -4,6 +4,19 @@ The owner installed the draft on Windows on 30 December 2026 and tested it by ha
 
 The status of each item is one of: open, cause known, change made (not built yet), or waiting on an answer.
 
+## Where each one stands (30 December 2026)
+
+"Changed" means the code is changed and passed the checks that need no build. None of it has run in a real Painz build or on Windows yet. The per-item text below is the record of the first test and is left as it was written.
+
+| State | Items |
+|---|---|
+| Changed, waits for a build | 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19 |
+| Size changed to 860 by 560, look waits for the owner | 3 |
+| Drawn in the 1.0 preview, waits for the owner | 18, 20 |
+| Open | 12 (Tor on Windows), 21 (open and close stutter, has to be measured) |
+
+What was really behind some of them: the setup window could not move because Windows ignores the drag rule on a window without a custom title bar (2). The dropdown was unreadable because the theme set colour names that Firefox 153 no longer reads (7). The welcome page came back because it was marked finished only after the import (5). The empty toolbar slots were the Tor buttons, which had no icon (8).
+
 ## Installer
 
 1. The setup file shows Inno Setup's stock icon in Explorer. Cause: `installer/painz.iss` named no icon. Change made (not built yet): `SetupIconFile` now points at the Painz icon, Explorer's file details name Painz Browser, and `package-windows.yml` fails if the setup's icon is not the Painz icon.

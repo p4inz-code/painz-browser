@@ -6,7 +6,7 @@ One milestone is roughly one working week of one full-time developer, including 
 
 > **Time to a proper stable build: about 60 weeks (14 months).** Realistic range 10 to 20 months. See "How long, honestly" at the bottom.
 
-Last updated 2026-12-05. Status: **Sprints 1 to 4 in parallel, by the owner's go on 2026-12-04.** The first Linux build compiled. Most later milestones have first-version code and none has run in a build yet. See the status table below. Design phase is finished and lives in [`design/`](../design/).
+Last updated 2026-12-30. The steps from the first beta to 1.0 are in [`PLAN_1_0.md`](PLAN_1_0.md). Status on 2026-12-05: **Sprints 1 to 4 in parallel, by the owner's go on 2026-12-04.** The first Linux build compiled. Most later milestones have first-version code and none has run in a build yet. See the status table below. Design phase is finished and lives in [`design/`](../design/).
 
 ## Status by milestone (2026-12-23)
 

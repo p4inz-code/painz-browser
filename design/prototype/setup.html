@@ -17,19 +17,19 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .hint{color:var(--dim);font-size:12px;text-align:center;margin:0 12px 10px;line-height:1.6}
 
 /* the setup window: a custom frame, no OS chrome */
-.win{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);width:min(780px,96vw);height:500px;display:grid;grid-template-rows:34px 1fr;filter:drop-shadow(0 30px 70px rgba(0,0,0,.65))}
+.win{--cut:16px;--fill:var(--surface);--edge:var(--bstrong);width:min(860px,96vw);height:560px;display:grid;grid-template-rows:34px 1fr;filter:drop-shadow(0 30px 70px rgba(0,0,0,.65))}
 .win.wide{width:min(980px,96vw);height:auto;min-height:560px}
 .tbar{display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:#0a0716;border-bottom:1px solid var(--line);font:500 12px/1 var(--ui);color:var(--dim);user-select:none}
 .tbar .mk{width:16px;height:16px;flex:none}.tbar b{color:var(--text);font-weight:600}
 .tbar .sp{flex:1}.tbar button{width:42px;height:34px;display:grid;place-items:center;color:var(--dim)}
 .tbar button:hover{background:var(--surface3);color:var(--text)}.tbar button.x:hover{background:var(--danger);color:#1a0508}
-.body2{display:grid;grid-template-columns:236px 1fr;min-height:0}
+.body2{display:grid;grid-template-columns:266px 1fr;min-height:0}
 .win.wide .body2{grid-template-columns:1fr}
 /* the first-run window is a column: its step panel takes the room its content needs and the buttons sit at the foot (a flex:1 panel with min-height:0 in an auto-height column collapsed to nothing) */
 .wide{display:flex;flex-direction:column}.wide .body2{flex:1;display:flex}.wide .main{flex:1}.wide .pane{flex:1 0 auto}
 
 /* the artwork panel: a live GIF (a still for people who ask for less motion), then the name and the step rail */
-.art{position:relative;padding:206px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#07040f url(assets/setup-art.gif) no-repeat center top/236px 466px;border-right:1px solid var(--line);overflow:hidden}
+.art{position:relative;padding:234px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#07040f url(assets/setup-art.gif) no-repeat center top/cover;border-right:1px solid var(--line);overflow:hidden}
 @media (prefers-reduced-motion:reduce){.art{background-image:url(assets/setup-art.png)}}
 .art h2{margin:0 0 2px;font:600 24px/1.1 var(--ui);letter-spacing:-.02em;text-shadow:0 2px 14px #07040f}
 .art p{margin:0;color:#cfc6ee;font-size:13px;line-height:1.5;text-shadow:0 2px 10px #07040f}
@@ -41,7 +41,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .rail li[aria-current=step]{color:#fff;font-weight:600}.rail li[aria-current=step]::before{background:var(--accent)}
 
 /* the content panel */
-.main{padding:22px 28px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;background:var(--surface)}
+.main{padding:26px 32px 20px;display:flex;flex-direction:column;gap:10px;min-height:0;background:var(--surface)}
 .kick{font:500 12px/1 var(--ui);color:var(--accent-text);display:flex;gap:10px;align-items:center}
 .eg{font:600 12px/1 var(--ui);color:var(--warn-text);padding:3px 7px;border:1px solid currentColor}
 .main h1{margin:0;font:600 24px/1.2 var(--ui);letter-spacing:-.015em}
@@ -94,7 +94,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .pick:hover:not(:disabled){--edge:var(--bstrong);--fill:var(--surface3)}
 .pick[aria-checked=true]{--edge:var(--accent-text);--fill:var(--surface3)}
 .pick b{font:600 14px/1.3 var(--ui)}.pick span{color:var(--dim);font-size:13px;line-height:1.5}.pick em{font:600 12px/1 var(--ui);font-style:normal;color:var(--accent-text)}
-.pick .sw8{height:46px;margin-bottom:6px;background:linear-gradient(115deg,var(--p1) 60%,var(--p2) 60%)}
+.pick .sw8{width:100%;height:46px;margin-bottom:6px;background:linear-gradient(115deg,var(--p1) 60%,var(--p2) 60%)}
 .pick svg{width:20px;height:20px;color:var(--accent-text);margin-bottom:2px}
 .prog3{display:flex;gap:6px;margin-bottom:4px}.prog3 i{height:4px;flex:1;background:var(--surface3)}.prog3 i.on{background:var(--accent-text)}
 

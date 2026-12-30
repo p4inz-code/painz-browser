@@ -86,7 +86,7 @@ for name in ("styles.css", "shim.js", "widgets.js"):
 (dest / "fonts").mkdir(exist_ok=True)
 for f in (PROTO / "assets" / "fonts").glob("*.woff2"):
     shutil.copy(f, dest / "fonts" / f.name)
-for name in ("setup-art.gif", "setup-art.png", "favicon.png", "logo.jpg"):
+for name in ("setup-art.gif", "setup-art.png", "favicon.png", "logo-disc.png"):
     shutil.copy(PROTO / "assets" / name, dest / name)
 # The search engines' own logos, shown where an engine is chosen.
 (dest / "engines").mkdir(exist_ok=True)

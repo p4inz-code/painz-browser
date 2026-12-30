@@ -41,6 +41,10 @@ body{background:var(--bg);color:var(--text);font:var(--fs)/1.5 var(--font);overf
 button,input,textarea{font:inherit;color:inherit;border-radius:0}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 a{color:var(--accent-text)}
+/* Text can not be selected, except where a person needs to copy it: fields, error details, codes, logs and versions
+   (P4INZ_RULES rule 24). */
+body{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable],.sel,.sel *,.dtl .db,.logbox,.logbox *,.ustat.err,.host,.sum .row span:last-child{-webkit-user-select:text;user-select:text}
 ::selection{background:var(--accent);color:var(--accent-ink)}
 :focus{outline:0}
 :focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}

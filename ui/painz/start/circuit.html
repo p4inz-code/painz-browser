@@ -23,6 +23,7 @@ h1{font:600 16px/1.3 var(--ui);margin:0}
 <div class="p" id="p" aria-live="polite"></div>
 <script src="shim.js"></script>
 <script>
+ChromeUtils.importESModule("resource:///modules/painz/PainzTheme.sys.mjs").PainzTheme.applyToPage(document);
 const { PainzTor } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
 const { PainzTorControl } = ChromeUtils.importESModule("resource:///modules/painz/PainzTorControl.sys.mjs");
 const top_ = window.top;

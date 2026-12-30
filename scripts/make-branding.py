@@ -27,22 +27,10 @@ def circ(img, size):
     img.putalpha(m.resize((size, size), Image.LANCZOS))
     return img
 
-def cyan(img):                              # purple -> cyan, for private / Tor windows
-    rgba = img.convert('RGBA'); a = rgba.split()[3]
-    h, s, v = rgba.convert('RGB').convert('HSV').split()
-    h = h.point(lambda x: (x + 199) % 256)
-    out = Image.merge('HSV', (h, s, v)).convert('RGB').convert('RGBA'); out.putalpha(a)
-    return out
-
 MASTER = circ(disc, 1024)
-MASTER_CYAN = cyan(MASTER)
-
-def is_private(name):
-    n = name.lower()
-    return 'private' in n or 'pbmode' in n
 
 def render(name, w, h, flat=False):
-    m = MASTER_CYAN if is_private(name) else MASTER
+    m = MASTER                                           # a private window keeps the ordinary disc
     if w == h and not flat:                              # icon: logo fills the square, transparent corners
         pad = max(0, round(w * 0.04)); s = w - 2 * pad
         canvas = Image.new('RGBA', (w, h), (0, 0, 0, 0))

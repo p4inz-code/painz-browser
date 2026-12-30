@@ -6,7 +6,7 @@
 
 - The interface prototype runs with `python design/serve.py`, then open http://localhost:5173. There is no build step for it.
 - Before any push: `python scripts/validate.py`. It must pass with no errors.
-- Current state: the 0.1.0-beta.1 draft is being made. Sprints 1 to 4 are built on Firefox ESR 153.9, and the Linux build passes the browser tests, the five-person story (`docs/STORY_TEST.md`) and the ten minute capture. Read `docs/ROADMAP.md` for the milestones and `docs/QNA_PLAN_2026-12-04.md` for the decisions, up to 59.
+- Current state (30 December 2026): the owner tested the 0.1.0-beta.1 draft, which stays unpublished. `docs/BETA1_FINDINGS.md` says which findings are changed in code and which are open, and `docs/PLAN_1_0.md` has the releases to 1.0. New designs wait for the owner's approval in the preview (`scripts/make-next-preview.py`). Sprints 1 to 4 are built on Firefox ESR 153.9, and the Linux build passes the browser tests, the five-person story (`docs/STORY_TEST.md`) and the ten minute capture. Read `docs/ROADMAP.md` for the milestones and `docs/QNA_PLAN_2026-12-04.md` for the decisions, up to 63.
 - Read `docs/AGENT_GUIDE.md` first, then the newest `docs/SESSION_HANDOFF_*.md`.
 - Held work: publishing any release (the owner presses Publish on the draft) and sync across devices (1.2.0, decision 59). Signing is out (decision 48). The design lock of `docs/DESIGN_LOCK.md` was given on 2026-12-04 (decision 50), and changes since go through the planning rounds of rule 26.
 - Hard gate: no public claim without its proof. `design/WORDING.md` lists every claim and what has to be true before it is stated as fact.
