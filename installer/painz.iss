@@ -18,6 +18,16 @@
 AppName=Painz Browser
 AppVersion={#Version}
 AppPublisher=P4inz Interactive Labs
+; The Painz disc on the setup file in Explorer and the taskbar (the browser's own icon, 16 to 256 px).
+; Without it Windows shows Inno Setup's stock icon.
+SetupIconFile=..\ui\branding\painz\firefox.ico
+; What Explorer shows under Properties, Details.
+VersionInfoCompany=P4inz Interactive Labs
+VersionInfoDescription=Painz Browser Setup
+VersionInfoProductName=Painz Browser
+VersionInfoTextVersion={#Version}
+VersionInfoProductTextVersion={#Version}
+VersionInfoCopyright=P4inz Interactive Labs
 CreateAppDir=no
 Uninstallable=no
 PrivilegesRequired=lowest

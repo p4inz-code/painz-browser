@@ -66,6 +66,33 @@ jobs:
           "$h  $($exe.Name)" | Out-File -Encoding ascii "$($exe.FullName).sha256"
           Get-Content "$($exe.FullName).sha256"
 
+      - name: Check the setup carries the Painz icon
+        shell: pwsh
+        run: |
+          # Compares the icon Windows reads from the setup with the Painz icon file, so Inno's stock icon cannot slip back.
+          Add-Type -AssemblyName System.Drawing
+          $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
+          $got = [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName).ToBitmap()
+          $want = (New-Object System.Drawing.Icon("ui\branding\painz\firefox.ico", 32, 32)).ToBitmap()
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          $got.Save("$PWD\evidence\setup-icon-32.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $diff = 0
+          for ($x = 0; $x -lt 32; $x++) { for ($y = 0; $y -lt 32; $y++) {
+            $a = $got.GetPixel($x, $y); $b = $want.GetPixel($x, $y)
+            $diff += [math]::Abs($a.R - $b.R) + [math]::Abs($a.G - $b.G) + [math]::Abs($a.B - $b.B) + [math]::Abs($a.A - $b.A)
+          } }
+          $avg = $diff / (32 * 32 * 4)
+          "average difference per channel: $avg"
+          if ($avg -gt 8) { Write-Error "The setup's icon is not the Painz icon (average difference $avg)"; exit 1 }
+          $info = (Get-Item $exe.FullName).VersionInfo
+          "description: $($info.FileDescription), product: $($info.ProductName), version: $($info.ProductVersion)"
+          if ($info.ProductName -ne 'Painz Browser') { Write-Error "The setup's file details do not name Painz Browser"; exit 1 }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: setup-icon-evidence
+          path: evidence/*
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: painz-setup-windows
