@@ -65,6 +65,21 @@ begin
       Result := True;
 end;
 
+{ ExitProcess skips Inno's own clean-up, so everything unpacked (about 600 MB) used to stay in the temp folder after
+  every run. The last Painz processes can hold a file for a moment, so it tries for up to 10 seconds. }
+procedure CleanAndExit(Code: Integer);
+var
+  I: Integer;
+begin
+  for I := 1 to 40 do
+  begin
+    if DelTree(ExpandConstant('{tmp}'), True, True, True) then
+      Break;
+    Sleep(250);
+  end;
+  ExitProcess(Code);
+end;
+
 function InitializeSetup(): Boolean;
 var
   Work, Exe, Args, Dir: String;
@@ -76,7 +91,8 @@ begin
   ExtractTemporaryFile('payload.zip');
   { tar.exe ships with Windows 10 1803 and later and reads zip files quickly }
   if not Exec(ExpandConstant('{sys}\tar.exe'), '-xf "' + ExpandConstant('{tmp}\payload.zip') + '" -C "' + Work + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
-    ExitProcess(5);                      { PZ-HASH-05 family: the payload would not unpack }
+    CleanAndExit(5);                     { PZ-HASH-05 family: the payload would not unpack }
+  DeleteFile(ExpandConstant('{tmp}\payload.zip'));   { unpacked, and as big as the download }
 
   Exe := Work + '\painz\painz.exe';
   Dir := SwitchValue('dir');
@@ -97,6 +113,5 @@ begin
 
   if not Exec(Exe, Args, Work, SW_SHOW, ewWaitUntilTerminated, Code) then
     Code := 1;
-  DelTree(Work, True, True, True);
-  ExitProcess(Code);
+  CleanAndExit(Code);
 end;

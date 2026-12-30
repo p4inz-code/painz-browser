@@ -90,13 +90,15 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 
 /* choice cards */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards.two{grid-template-columns:1fr 1fr}.cards.four{grid-template-columns:repeat(4,1fr)}
-.pick{--cut:12px;--fill:var(--surface2);--edge:var(--line);padding:15px;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
-.pick:hover:not(:disabled){--edge:var(--bstrong);--fill:var(--surface3)}
+.pick{--cut:12px;--fill:var(--surface2);--edge:var(--bstrong);padding:15px;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
+.pick:hover:not(:disabled){--edge:var(--text);--fill:var(--surface3)}
 .pick[aria-checked=true]{--edge:var(--accent-text);--fill:var(--surface3)}
 .pick b{font:600 14px/1.3 var(--ui)}.pick span{color:var(--dim);font-size:13px;line-height:1.5}.pick em{font:600 12px/1 var(--ui);font-style:normal;color:var(--accent-text)}
 .pick .sw8{width:100%;height:46px;margin-bottom:6px;background:linear-gradient(115deg,var(--p1) 60%,var(--p2) 60%)}
 .pick svg{width:20px;height:20px;color:var(--accent-text);margin-bottom:2px}
-.prog3{display:flex;gap:6px;margin-bottom:4px}.prog3 i{height:4px;flex:1;background:var(--surface3)}.prog3 i.on{background:var(--accent-text)}
+.prog3{display:flex;gap:6px;margin-bottom:4px}.prog3 i{height:6px;flex:1;border:1px solid var(--bstrong)}.prog3 i.on{border-color:var(--accent-text);background:var(--accent-text)}.stepn{color:var(--dim);font-size:13px;margin:0}
+/* one width for the main button on every step, so it stays under the pointer */
+.fr .foot .btn.primary{min-width:190px;justify-content:center}
 
 /* uninstall: exactly what goes, grouped, from the install record */
 .grp{border-top:1px solid var(--line)}.grp:first-child{border-top:0}
@@ -140,7 +142,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .fr .hello{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}.fr .hello h1{font-size:clamp(38px,5.4vw,84px)}
 .fr .plan{list-style:none;margin:10px 0 0;padding:0;font-size:16px}.fr .plan li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.fr .plan svg{width:20px;height:20px;color:var(--accent-text);flex:none}.fr .plan span{margin-left:auto;color:var(--dim);font-size:14px;text-align:right}
 .see{position:relative;overflow:hidden;background:var(--surface2);border-left:1px solid var(--line);display:grid;align-items:center;padding:clamp(20px,4vw,64px);min-width:0;min-height:0}
-.see .disc{position:absolute;top:50%;left:12%;width:118%;aspect-ratio:1;transform:translateY(-50%)}.see .disc svg{width:100%;height:100%;display:block}
+.see .disc{justify-self:center;width:min(78%,440px);aspect-ratio:1}.see .disc svg{width:100%;height:100%;display:block}
 .see .rows{width:100%;display:grid;font-size:clamp(15px,1.2vw,18px)}.see .rows>div{display:flex;align-items:center;gap:14px;padding:clamp(12px,2.2vh,22px) 0;border-top:1px solid var(--line)}.see .rows>div:first-child{border-top:0}.see .rows svg{width:24px;height:24px;color:var(--accent-text);flex:none}.see .rows em{margin-left:auto;font-style:normal;font-weight:600;color:var(--ok-text);text-align:right}.see .rows em.no{color:var(--dim)}.see .rows em.mid{color:var(--warn-text)}
 .mini{width:128%;height:min(74%,560px);background:var(--m0);color:var(--m4);display:grid;grid-template-rows:46px minmax(0,1fr);border:1px solid var(--m5)}
 .mini.v{grid-template-columns:32% minmax(0,1fr)}.mini .mb{grid-column:1/-1;background:var(--m1);border-bottom:1px solid var(--m2);display:flex;align-items:center;gap:8px;padding:0 12px}.mini .mb i{flex:none;width:12px;height:12px;border:2px solid var(--m5)}.mini .mb u{text-decoration:none;flex:1;max-width:60%;height:26px;background:var(--m2);border:1px solid var(--m5);font-size:13px;line-height:24px;padding:0 10px;white-space:nowrap;overflow:hidden}
@@ -148,7 +150,7 @@ body{background:radial-gradient(1100px 650px at 72% -12%,#1b1042 0%,var(--bg) 62
 .mini.h{grid-template-rows:40px 46px minmax(0,1fr)}.mini.h .mt{flex-direction:row;border:0;padding:5px 8px 0}.mini.h .mt b:first-child{box-shadow:inset 0 3px 0 var(--m3)}
 .mini .mp{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 clamp(16px,3vw,48px);min-width:0;position:relative;overflow:hidden}.mini .mp .lg{width:clamp(70px,8vw,130px);aspect-ratio:1}.mini .mp .lg svg{width:100%;height:100%;display:block}
 .mini .mq{display:flex;align-items:center;gap:12px;height:54px;border:1px solid var(--m5);background:var(--m1);padding:0 8px 0 14px;font-size:16px;max-width:460px}.mini .mq s{text-decoration:none;margin-left:auto;background:var(--m3);color:var(--m6);padding:10px 14px;font:600 13px/1 var(--ui)}
-@media(max-width:860px){.win.fr .body2{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.see{order:-1;height:26vh;border:0;border-bottom:1px solid var(--line);padding:14px 20px}.win.fr .body2{grid-template-rows:auto minmax(0,1fr)}.see .rows{font-size:14px}.see .rows>div{padding:6px 0}.mini{height:120%;width:110%;align-self:start}.see .disc{top:60%;left:30%;width:80%}.fr .hello{gap:10px}}
+@media(max-width:860px){.win.fr .body2{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.see{order:-1;height:26vh;border:0;border-bottom:1px solid var(--line);padding:14px 20px}.win.fr .body2{grid-template-rows:auto minmax(0,1fr)}.see .rows{font-size:14px}.see .rows>div{padding:6px 0}.mini{height:120%;width:110%;align-self:start}.see .disc{width:auto;height:100%}.fr .hello{gap:10px}}
 @media(max-height:620px){.fr .main h1{font-size:28px}.fr .hello h1{font-size:40px}.fr .plan li{padding:8px 0}}
 @media(max-width:760px){.body2{grid-template-columns:1fr}.art{display:none}.cards,.cards.four{grid-template-columns:1fr 1fr}}
 </style>
@@ -283,7 +285,8 @@ function see(f,P){ const row=(i,n,s,c='')=>`<div>${ico(i)}<span>${n}</span><em c
   if(f===2){ const v=FPRIV[P.priv], r=(i,n,x)=>row(i,n,x==='On'?'Hidden':'Visible to sites',x==='On'?'':'no'); return `<div class="rows">${row('shield','Known trackers','Blocked')}${r('eye','Canvas drawing',v[1])}${r('text','Your fonts',v[2])}${r('gear','Hardware details',v[3])}${row('globe','Sites that break',v[4],v[4]==='Rarely'?'':'mid')}</div>`; }
   return mini(P); }
 function first(){ const f=KEYS.f, P=KEYS.pick; let b='';
-  const bar2=`<div class="prog3" aria-hidden="true">${FIRST.map((_,n)=>`<i class="${n<=f?'on':''}"></i>`).join('')}</div>`;
+  /* four questions, four bars: the welcome and the summary are not steps */
+  const bar2=`<div class="prog3" aria-hidden="true">${[1,2,3,4].map(n=>`<i class="${n<=f?'on':''}"></i>`).join('')}</div>${f<5?`<p class="stepn">Step ${f} of 4</p>`:''}`;
   const ft=(back,l,go='1')=>`<div class="foot"><button class="btn" data-go="-1" ${back?'':'disabled'}>Back</button><span></span><div class="r"><button class="btn primary" data-go="${go}">${l||'Next'}</button></div></div>`;
   const li=(i,t,s)=>`<li>${ico(i)}${t}<span>${s}</span></li>`;
   if(f===0) b=`<div class="hello"><h1>Welcome to Painz</h1><p class="sub">Let's set up four things. It takes under a minute, and you can change every answer later.</p><ul class="plan">${li('dl','Bring your things','Bookmarks, history, logins')}${li('shield','How private','Three levels')}${li('lay','Your look','Colours and tabs')}${li('search','Search engine','Your pick')}</ul></div>${ft(false,'Get started')}`;

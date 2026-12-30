@@ -39,6 +39,38 @@ async function listFiles(root, rel = "") {
   return out;
 }
 
+// Starts an installed program on its own, without waiting for it.
+function open(exe) {
+  const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+  proc.init(exe);
+  proc.runwAsync([], 0);
+}
+
+// The helper that removes folders this Painz still holds open. It waits for the process to end, however long the person
+// reads the receipt, then removes exactly the folders it was given and itself. A script file is used because Firefox
+// writes quotes inside an argument as \", which cmd does not understand.
+export function removeLaterScript(pid, folders) {
+  const remove = folders.map(p => `if exist "${p.replace(/%/g, "%%")}" rmdir /s /q "${p.replace(/%/g, "%%")}" 2>nul`);
+  return [
+    "@echo off",
+    "chcp 65001 >nul",
+    'cd /d "%TEMP%"',
+    "set n=0",
+    ":wait",
+    `tasklist /nh /fi "PID eq ${pid}" 2>nul | find " ${pid} " >nul || goto gone`,
+    "ping -n 2 127.0.0.1 >nul",
+    "set /a n+=1",
+    "if %n% lss 3600 goto wait",
+    'del "%~f0" & exit /b',
+    ":gone",
+    "ping -n 3 127.0.0.1 >nul",
+    ...remove,
+    "ping -n 4 127.0.0.1 >nul",
+    ...remove,
+    'del "%~f0" & exit /b',
+  ].join("\r\n") + "\r\n";
+}
+
 export const PainzSetup = {
   EXIT,
 
@@ -115,8 +147,17 @@ export const PainzSetup = {
 
   async run(action, opts = {}) {
     switch (action) {
-      case "install":
-        return this.install(opts);
+      case "install": {
+        const result = await this.install(opts);
+        // Painz closed itself for this update. When the update fails, the old Painz is still there and opens again. When
+        // it is busy, Painz is open already.
+        if (opts.relaunch && result.exit !== EXIT.OK && result.exit !== EXIT.BUSY) {
+          try {
+            open(fileOf(join(result.dest, Services.dirsvc.get("XREExeF", Ci.nsIFile).leafName)));
+          } catch (ex) {}
+        }
+        return result;
+      }
       case "uninstall":
         return this.uninstall(opts);
       case "doctor":
@@ -186,6 +227,12 @@ export const PainzSetup = {
             await IOUtils.move(dest, old);
             break;
           } catch (ex) {
+            // A move that fails leaves an empty folder at the new place. With that folder there, Firefox moves Painz into
+            // it instead of to it, and every later try fails too, also after Painz has closed. Nothing was moved yet
+            // (checked first), so the empty folder is removed before the next try.
+            if (await IOUtils.exists(join(dest, MANIFEST))) {
+              await IOUtils.remove(old, { recursive: true, ignoreAbsent: true }).catch(() => {});
+            }
             if (Date.now() >= until) {
               // Painz is almost always still open. Nothing was replaced.
               throw Object.assign(new Error("install folder in use: " + ex), { code: EXIT.BUSY });
@@ -263,9 +310,7 @@ export const PainzSetup = {
     await IOUtils.writeJSON(join(dest, RECORD), record);
     if (relaunch) {
       try {
-        const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
-        proc.init(exe);
-        proc.runwAsync([], 0);
+        open(exe);
         result.steps.push({ step: "open Painz again" });
       } catch (ex) {
         result.steps.push({ step: "open Painz again", error: String(ex) });
@@ -348,9 +393,11 @@ export const PainzSetup = {
     const local = Services.dirsvc.get("LocalAppData", Ci.nsIFile).path;
     const roaming = Services.dirsvc.get("AppData", Ci.nsIFile).path;
     const tmp = Services.dirsvc.get("TmpD", Ci.nsIFile).path;
-    const places = [join(local, "Painz"), join(tmp, "painz-setup")];
+    // Firefox keeps profiles under a vendor folder, and Painz's vendor is Mozilla (application.ini). Only the Painz folder
+    // in it is touched: Firefox's own profiles are next to it.
+    const places = [join(local, "Mozilla", "Painz"), join(local, "Painz"), join(tmp, "painz-setup")];
     if (data === "all") {
-      places.push(join(roaming, "Painz"));
+      places.push(join(roaming, "Mozilla", "Painz"), join(roaming, "Painz"));
     }
     for (const p of places) {
       if (await IOUtils.exists(p)) {
@@ -361,19 +408,30 @@ export const PainzSetup = {
       }
     }
     // The install folder holds the running program when setup is started from the installed copy. Files that are locked
-    // are reported, not hidden, and a small helper removes the folder a few seconds after Painz exits.
+    // are reported, not hidden, and a small helper removes what is left once Painz has closed. The same goes for the
+    // profile when setup runs in it.
     let installLeft = false;
     try {
       await IOUtils.remove(dest, { recursive: true });
       removed.push(dest);
     } catch (ex) {
       installLeft = true;
+    }
+    const later = [];
+    for (const p of [dest, ...places]) {
+      if (await IOUtils.exists(p)) {
+        later.push(p);
+      }
+    }
+    if (later.length) {
       try {
-        const cmd = fileOf(Services.env.get("ComSpec") || "C:\\Windows\\System32\\cmd.exe");
+        const pid = Services.appinfo.processID;
+        const script = join(tmp, `painz-remove-${pid}.cmd`);
+        await IOUtils.writeUTF8(script, removeLaterScript(pid, later));
         const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
-        proc.init(cmd);
+        proc.init(fileOf(Services.env.get("ComSpec") || "C:\\Windows\\System32\\cmd.exe"));
         proc.startHidden = true; // no console window
-        proc.runwAsync(["/c", `ping -n 4 127.0.0.1 >nul & rmdir /s /q "${dest}"`], 2);
+        proc.runwAsync(["/c", script], 2);
       } catch (e2) {}
     }
 

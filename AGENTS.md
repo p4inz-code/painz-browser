@@ -1,6 +1,6 @@
 # Working on Painz Browser
 
-**Read [P4INZ_RULES.md](P4INZ_RULES.md) first. It holds all standing rules of the owner (29 of them) and it wins over this file.**
+**Read [P4INZ_RULES.md](P4INZ_RULES.md) first. It holds all standing rules of the owner (32 of them) and it wins over this file.**
 
 ## Fast recon
 
