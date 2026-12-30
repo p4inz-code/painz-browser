@@ -370,18 +370,23 @@ try:
             bg[u] = drv.execute_script("return getComputedStyle(document.body || document.documentElement).backgroundColor")
         except Exception as e:
             bg[u] = "ERR " + str(e)[:60]
-    rec("pass" if set(bg.values()) == {"rgb(12, 7, 25)"} else "fail", "Firefox's own pages use the Fracture palette", json.dumps(bg))
+    want = chrome("const T = ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs'); return T.resolve(T.PainzTheme.get()).pal.bg")
+    want = "rgb(%d, %d, %d)" % tuple(int(want[i:i + 2], 16) for i in (1, 3, 5))
+    rec("pass" if set(bg.values()) == {want} else "fail", "Firefox's own pages use the chosen palette", f"want {want}, got {json.dumps(bg)}")
     foxes = chrome_async("""
       const cb = arguments[arguments.length - 1];
       Promise.all(["chrome://global/skin/illustrations/kit-concerned.svg", "chrome://global/skin/illustrations/no-connection.svg",
         "chrome://browser/skin/trustpanel-graphic-enabled.svg"].map(u => fetch(u).then(r => r.text()).then(t => t.includes("data:image/png") ? "" : u))).then(r => cb(r.filter(Boolean)), e => cb([String(e)]));
     """)
     rec("pass" if not foxes else "fail", "the disc stands where Firefox shows its fox", json.dumps(foxes))
-    drv.get(f"http://127.0.0.1:{port}/")
-    chrome("Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('painz-shield-button').click()")
+    chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", f"http://127.0.0.1:{port}/")
+    time.sleep(2)
+    drv.set_context("chrome")
+    drv.find_element("css selector", "#painz-shield-button").click()
+    drv.set_context("content")
     time.sleep(1.5)
-    fit = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'), f = w.document.querySelector('#painz-shield-panel iframe'); const r = f && {frame: f.clientHeight, page: Math.ceil(f.contentDocument.body.firstElementChild.getBoundingClientRect().height), room: w.innerHeight - 140}; w.document.getElementById('painz-shield-panel')?.hidePopup(); return r")
-    rec("pass" if fit and fit["frame"] >= min(fit["page"], fit["room"]) else "fail", "the protection panel shows all three levels", json.dumps(fit))
+    fit = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'), f = w.document.querySelector('#painz-shield-panel iframe'); const r = f && {frame: f.clientHeight, page: Math.ceil(f.contentDocument.body.firstElementChild.getBoundingClientRect().height), room: w.innerHeight - 140}; w.document.getElementById('painz-shield-panel')?.hidePopup(); w.gBrowser.removeTab(w.gBrowser.selectedTab); return r")
+    rec("pass" if fit and fit["page"] > 300 and fit["frame"] >= min(fit["page"], fit["room"]) else "fail", "the protection panel shows all three levels", json.dumps(fit))
     rec("pass" if chrome("return !Services.prefs.getBoolPref('browser.privatebrowsing.resetPBM.enabled')") else "fail", "a private window has one Burn button")
 
     # 6b. Pressing the Tor button several times starts one hidden tor and says so (the owner's PC opened a console window per
