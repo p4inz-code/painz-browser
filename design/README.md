@@ -77,7 +77,7 @@ Prototype v0.1 saved. Audit run: no native controls on any settings page, 11 flo
 | `screens.js` | Downloads, find in page, bookmarks and bookmarks bar, history, tab search, tab drag and hover preview, permission prompts, HTTPS / blocked / offline / certificate / crash pages, passwords, import |
 | `brand.html` | Brand sheet: logo rules, colour, type, shape, icons, motion, voice |
 | `setup.html` | Installer flow and first-run wizard |
-| `site.html` | Website and download page (downloads disabled until a beta exists) |
+| `../../site/` | The website: its pages, download centre and hash checker. `python scripts/make-site.py` builds it into `_site/` |
 | `social.html` | Instagram cards, 1080x1350. Open with `?c=1` to `?c=6` |
 | `../social/painz-card-1..6.png` | The six cards exported as PNG |
 | `motion.js` | Signature motion: start-up assembly, glint, drifting shards, menu stagger, Tor sweep, theme fade (all off with Reduce motion) |

@@ -5,7 +5,7 @@
 // It cannot replace a person with NVDA or Narrator. design/TESTING.md has that script. This finds the mechanical faults:
 // missing names, bad roles, contrast, focus order traps. A page with a serious or critical fault fails the run.
 //
-// Usage: node run.mjs <site-root> <report.md>     (site-root is design/prototype, with _live built by the preview script)
+// Usage: node run.mjs <site-root> <report.md>     (site-root is design/prototype, with _live built by the preview script and _site by make-site.py)
 
 import http from "node:http";
 import fs from "node:fs";
@@ -20,7 +20,7 @@ const reportPath = process.argv[3];
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
 const server = http.createServer((req, res) => {
-  const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
+  const p = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/painz-browser\//, "/_site/")); // the published address, which 404.html uses
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", "Cache-Control": "no-store" });
   fs.createReadStream(p).pipe(res);
@@ -29,9 +29,10 @@ await new Promise(r => server.once("listening", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const PAGES = [
-  ["prototype: browser", "index.html"], ["website", "site.html"], ["brand sheet", "brand.html"],
+  ["prototype: browser", "index.html"], ["brand sheet", "brand.html"],
   ["start page", "_live/start.html"], ["Burn", "_live/burn.html"], ["protection panel", "_live/shield.html"],
   ["Painz settings", "_live/settings.html"], ["command palette", "_live/palette.html"], ["workspaces", "_live/workspaces.html"],
+  ...["index", "features", "download", "verify", "privacy", "help", "releases", "404"].map(p => ["website: " + p, `_site/${p}.html`]),
 ];
 const chrome = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox", "--disable-gpu"] });
@@ -44,7 +45,7 @@ for (const theme of ["dark", "light"]) {
     const errs = [];
     page.on("pageerror", e => errs.push(String(e).slice(0, 120)));
     try {
-      await page.evaluateOnNewDocument(t => { try { localStorage.setItem("pref:painz.theme.json", JSON.stringify({ preset: t === "light" ? "paper" : "painz" })); } catch (e) {} }, theme);
+      await page.evaluateOnNewDocument(t => { try { localStorage.setItem("painz-site-theme", t); localStorage.setItem("pref:painz.theme.json", JSON.stringify({ preset: t === "light" ? "paper" : "painz" })); } catch (e) {} }, theme);
       await page.goto(`${base}/${file}`, { waitUntil: "networkidle0", timeout: 30000 });
       if (file === "index.html" && theme === "light") {
         await page.evaluate(() => window.postMessage({ painz: "preset", id: "paper" }, location.origin));

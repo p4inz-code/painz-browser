@@ -1,44 +1,75 @@
 name: Site
 
-# Publishes the website and the interactive prototype to GitHub Pages.
-# The landing page is design/prototype/site.html and the browser prototype is app.html.
+# Publishes the website and the interactive prototype to GitHub Pages. scripts/make-site.py builds both.
+# The download centre and the hash checker read data/releases.json, which is made here from GitHub's own list of public
+# releases. A visitor's browser therefore asks nobody but this site. The list is made again when a release is published,
+# changed or withdrawn, and once a day in case one of those events is missed.
 on:
   push:
     branches: [main]
-    paths:
-      - 'design/prototype/**'
-      - '.github/workflows/pages.yml'
+    paths: ['site/**', 'design/prototype/**', 'scripts/make-site.py', '.github/workflows/pages.yml']
+  release:
+    types: [published, unpublished, edited, deleted, prereleased, released]
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'release' && 'ask' || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # A release event runs on its tag, and the github-pages environment accepts main only. So it asks for a run on main.
+  ask:
+    if: github.event_name == 'release'
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the site build on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=main
+
+  build:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Assemble the site
+      - name: Build the site with the public releases
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir _site
-          cp -R design/prototype/. _site/
-          mv _site/index.html _site/app.html
-          mv _site/site.html _site/index.html
-          # the landing page and the brand sheet embed the prototype
-          sed -i 's#src="index.html?#src="app.html?#' _site/index.html _site/brand.html
-          touch _site/.nojekyll
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+          set -euo pipefail
+          node scripts/test-site.mjs
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 scripts/make-site.py _site "$RUNNER_TEMP/releases.json"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
-      - id: deployment
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.again.outputs.page_url || steps.first.outputs.page_url }}
+    steps:
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      # On 2026-12-30 a deploy did not find the files uploaded one second earlier. So it gets a second try.
+      - if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - id: again
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
