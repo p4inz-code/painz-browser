@@ -158,6 +158,25 @@ try:
         ok = len(verdict) == len(AD_HOSTS)
         rec("pass" if ok else "fail", "known ad requests are blocked", f"page saw {probe[1]}; uBlock Origin's logger: {json.dumps(verdict)}")
 
+    # 3b. The protection panel on a web page. It is checked this early on purpose: late in this long driven session every panel
+    # closes at once on a web page. The same steps in fresh sessions keep it open, so the cause looks like the driver, not proven.
+    here = drv.current_window_handle
+    drv.switch_to.new_window("tab")
+    drv.get(f"http://127.0.0.1:{port}/")
+    # The driver stays in the window's own context meanwhile: going back to the page's context closes an open panel.
+    drv.set_context("chrome")
+    drv.find_element("css selector", "#painz-shield-button").click()
+    time.sleep(1.5)
+    fit = drv.execute_script("""
+      const w = Services.wm.getMostRecentWindow('navigator:browser'), p = w.document.getElementById('painz-shield-panel'), f = p.querySelector('iframe');
+      const r = {state: p.state, frame: f.clientHeight, page: Math.ceil(f.contentDocument.body.firstElementChild.getBoundingClientRect().height), room: w.innerHeight - 140};
+      p.hidePopup();
+      return r;""")
+    drv.set_context("content")
+    drv.close()
+    drv.switch_to.window(here)
+    rec("pass" if fit and fit["page"] > 300 and fit["frame"] >= min(fit["page"], fit["room"]) else "fail", "the protection panel shows all three levels", json.dumps(fit))
+
     # 4. Burn erases what was chosen, and leaves passwords, bookmarks and settings.
     drv.get(f"http://127.0.0.1:{port}/")
     hosts = "return Services.cookies.cookies.map(c => c.host + ' ' + c.name)"
@@ -379,14 +398,6 @@ try:
         "chrome://browser/skin/trustpanel-graphic-enabled.svg"].map(u => fetch(u).then(r => r.text()).then(t => t.includes("data:image/png") ? "" : u))).then(r => cb(r.filter(Boolean)), e => cb([String(e)]));
     """)
     rec("pass" if not foxes else "fail", "the disc stands where Firefox shows its fox", json.dumps(foxes))
-    chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", f"http://127.0.0.1:{port}/")
-    time.sleep(2)
-    drv.set_context("chrome")
-    drv.find_element("css selector", "#painz-shield-button").click()
-    drv.set_context("content")
-    time.sleep(1.5)
-    fit = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'), f = w.document.querySelector('#painz-shield-panel iframe'); const r = f && {frame: f.clientHeight, page: Math.ceil(f.contentDocument.body.firstElementChild.getBoundingClientRect().height), room: w.innerHeight - 140}; w.document.getElementById('painz-shield-panel')?.hidePopup(); w.gBrowser.removeTab(w.gBrowser.selectedTab); return r")
-    rec("pass" if fit and fit["page"] > 300 and fit["frame"] >= min(fit["page"], fit["room"]) else "fail", "the protection panel shows all three levels", json.dumps(fit))
     rec("pass" if chrome("return !Services.prefs.getBoolPref('browser.privatebrowsing.resetPBM.enabled')") else "fail", "a private window has one Burn button")
 
     # 6b. Pressing the Tor button several times starts one hidden tor and says so (the owner's PC opened a console window per
