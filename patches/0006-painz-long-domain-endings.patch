@@ -1,0 +1,24 @@
+# Painz: protection per site also works for addresses with a long ending.
+#
+# What: lets the per-site fingerprinting list take domain endings of up to 63 characters, with digits and hyphens.
+# Why:  Firefox refuses endings longer than 6 letters without saying so. On a .technology or .photography site, or one with
+#       a non-Latin ending (xn--...), the level a person picks in Painz's protection panel would do nothing.
+# Applies to: Firefox ESR 153.9.0 (upstream/VERSION).
+
+--- a/toolkit/components/resistfingerprinting/FingerprintingWebCompatService.sys.mjs
++++ b/toolkit/components/resistfingerprinting/FingerprintingWebCompatService.sys.mjs
+@@ -34,12 +34,12 @@
+     },
+     "firstPartyDomain": {
+       "type": "string",
+-      "pattern": "^(\\*|(?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,6}$",
++      "pattern": "^(\\*|(?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z][A-Za-z0-9-]{0,61}[A-Za-z0-9]$",
+       "description": "The first-party domain associated with the override. Use '*' to match all domains. Only legit domains allowed."
+     },
+     "thirdPartyDomain": {
+       "type": "string",
+-      "pattern": "^(\\*|(?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,6}$",
++      "pattern": "^(\\*|(?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z][A-Za-z0-9-]{0,61}[A-Za-z0-9]$",
+       "description": "The third-party domain associated with the override. Use '*' to match all domains. Only legit domains allowed. Leave this field empty if the override is only for the first-party context."
+     }
+   }

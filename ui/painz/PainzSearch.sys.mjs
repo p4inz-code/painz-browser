@@ -24,19 +24,32 @@ export const ONION_ENGINES = [
 export const isOnionUrl = u => /^https?:\/\/[a-z2-7]{56}\.onion\//.test(u) && u.includes("{searchTerms}");
 
 export const PainzSearch = {
-  async ensureOnionEngines() {
-    if (!Services.prefs.getBoolPref("painz.tor.enabled", false)) {
-      return [];
-    }
+  // Makes the list follow the setting: adds the two engines when the Tor feature is on and takes them out when it is off.
+  // The search service keeps engines between starts, so switching the feature off has to remove them.
+  async syncOnionEngines() {
+    const on = Services.prefs.getBoolPref("painz.tor.enabled", false);
     const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
     await SearchService.init();
-    const added = [];
+    const changed = [];
     for (const e of ONION_ENGINES) {
-      if (!SearchService.getEngineByName(e.name)) {
+      const engine = SearchService.getEngineByName(e.name);
+      if (on && !engine) {
         await SearchService.addUserEngine({ name: e.name, url: e.url, alias: "" });
-        added.push(e.name);
+        changed.push(e.name);
+      } else if (!on && engine) {
+        await SearchService.removeEngine(engine, SearchService.CHANGE_REASON.USER);
+        changed.push(e.name);
       }
     }
-    return added;
+    return changed;
+  },
+
+  // One change at a time, so switching on and off quickly ends in the state of the last switch.
+  follow() {
+    const run = () => {
+      this.pending = (this.pending || Promise.resolve()).then(() => this.syncOnionEngines()).catch(e => console.error("Painz onion engines:", e));
+    };
+    Services.prefs.addObserver("painz.tor.enabled", run);
+    run();
   },
 };

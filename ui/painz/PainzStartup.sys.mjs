@@ -52,9 +52,14 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not add the protection button:", ex);
     }
-    if (Services.prefs.getBoolPref("painz.tor.enabled", false)) {
-      this.startTorFeature();
+    try {
+      ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs").PainzSearch.follow();
+    } catch (ex) {
+      console.error("Painz could not follow the Tor setting for search:", ex);
     }
+    // The Tor buttons come as soon as the feature is switched on. They go away at the next start after it is switched off.
+    Services.prefs.addObserver("painz.tor.enabled", () => this.startTorFeature());
+    this.startTorFeature();
     this.applySetupChoices().catch(ex => console.error("Painz could not apply the setup choices:", ex));
     try {
       ChromeUtils.importESModule("resource:///modules/painz/PainzUpdate.sys.mjs").PainzUpdate.init();
@@ -64,9 +69,12 @@ export class PainzStartup {
   }
 
   startTorFeature() {
+    if (this.torStarted || !Services.prefs.getBoolPref("painz.tor.enabled", false)) {
+      return;
+    }
+    this.torStarted = true;
     try {
       this.addTor();
-      ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs").PainzSearch.ensureOnionEngines().catch(e => console.error("Painz onion engines:", e));
       ChromeUtils.importESModule("resource:///modules/painz/PainzOnion.sys.mjs").PainzOnion.init();
     } catch (ex) {
       console.error("Painz could not add the Tor window button:", ex);
@@ -87,7 +95,6 @@ export class PainzStartup {
     }
     if (record.choices.tor && !Services.prefs.getBoolPref("painz.tor.enabled", false)) {
       Services.prefs.setBoolPref("painz.tor.enabled", true);
-      this.startTorFeature();
     }
     if (record.choices.makeDefault) {
       // Windows 10 and 11 let only the person choose the default browser, so this opens Windows' own page for it.
