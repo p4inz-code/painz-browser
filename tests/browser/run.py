@@ -358,6 +358,12 @@ try:
         good = tor_level["screen"] and tor_level["frame"] == 0 and plain["frame"] > 0 and back == plain and other_after == other
         rec("pass" if good else "fail", f"a protection level set for {host} changes that site only, and can be taken back", json.dumps({"plain": plain, "torlevel": tor_level, "back": back, "other": other_after}))
     chrome("Services.prefs.clearUserPref('dom.security.https_only_mode')")
+    # 9b. A private window: its tab has a name, and no two toolbar buttons have the same icon (Burn and Firefox's own button did).
+    private = chrome_async("""const cb = arguments[arguments.length-1]; const w = Services.wm.getMostRecentWindow('navigator:browser').OpenBrowserWindow({private: true});
+      w.addEventListener('load', () => w.setTimeout(() => { const icons = [...w.document.querySelectorAll('#nav-bar toolbarbutton')].filter(b => b.getBoundingClientRect().width)
+        .map(b => w.getComputedStyle(b.querySelector('.toolbarbutton-icon') || b).listStyleImage).filter(i => i.includes('flame'));
+        const r = {name: w.gBrowser.selectedTab.label, flames: icons.length}; w.close(); cb(r); }, 4000), {once: true})""") or {}
+    rec("pass" if private.get("name") == "Private window" and private.get("flames") == 1 else "fail", "a private window has a named tab and one flame button", json.dumps(private))
     # 10. Branding: no Firefox or Nightly product name in the brand files.
     brand = chrome_async("const cb = arguments[arguments.length-1]; Promise.all(['chrome://branding/locale/brand.properties','chrome://branding/locale/brand.ftl'].map(u => fetch(u).then(r => r.text()).catch(() => ''))).then(cb)")
     joined = " ".join(brand or [])

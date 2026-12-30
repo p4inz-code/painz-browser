@@ -1,0 +1,17 @@
+# Painz: the private window's tab has a name.
+#
+# What: gives Firefox's private browsing page a title.
+# Why:  Firefox names this tab only while the page is also its new tab page. Painz has its own new tab page, so the tab was
+#       called "about:privatebrowsing".
+# Applies to: Firefox ESR 153.9.0 (upstream/VERSION).
+
+--- a/browser/components/privatebrowsing/content/aboutPrivateBrowsing.html
++++ b/browser/components/privatebrowsing/content/aboutPrivateBrowsing.html
+@@ -13,6 +13,7 @@
+       content="default-src chrome:; img-src chrome: blob:; object-src 'none';"
+     />
+     <meta name="color-scheme" content="light dark" />
++    <title>Private window</title>
+     <link rel="icon" href="chrome://browser/skin/privatebrowsing/favicon.svg" />
+     <link
+       rel="stylesheet"

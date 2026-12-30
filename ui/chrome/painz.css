@@ -37,6 +37,11 @@
   list-style-image: url("chrome://browser/skin/flame.svg");
 }
 
+/* Firefox's own "Clear private session" button uses the same flame, so a private window had two identical buttons. */
+#reset-pbm-toolbar-button {
+  list-style-image: url("chrome://global/skin/icons/delete.svg") !important;
+}
+
 /* The protection button uses the shield icon. Mozilla's tracking-protection shield is not reused here. */
 #painz-shield-button {
   list-style-image: url("chrome://browser/skin/painz-shield.svg");
