@@ -294,6 +294,7 @@ ${r.tabs.closeAlways ? ".tabbrowser-tab:not([pinned]) .tab-close-button{display:
 #urlbar-background,.urlbar-background{background-color:var(--painz-surface2) !important;border:1px solid var(--painz-bstrong) !important}
 #urlbar[focused] > .urlbar-background{border-color:var(--painz-accent) !important}
 #urlbar-input,.urlbar-input,.urlbarView,.urlbarView-title,.urlbarView-tags{color:var(--painz-text) !important}
+#urlbar-input::placeholder,.urlbar-input::placeholder,.searchbar-textbox::placeholder{color:var(--painz-dim) !important;opacity:1 !important}
 .urlbarView-url,.urlbarView-action{color:var(--painz-link) !important}
 panel,menupopup,.panel-arrowcontent{background-color:var(--painz-surface) !important;color:var(--painz-text) !important;border-color:var(--painz-bstrong) !important}
 menuitem:hover,menu:hover,.subviewbutton:hover{background-color:var(--painz-surface3) !important}

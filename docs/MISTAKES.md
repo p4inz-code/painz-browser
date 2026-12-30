@@ -143,3 +143,11 @@ What happened: on the owner's PC an update with Painz open changed nothing and e
 Why: the install test ran one clean install and one uninstall, on a machine without a Painz profile and with Painz closed. A note in that test said the launcher may not pass the exit code on. That was the bug itself, written down as a fact of life and worked around.
 
 Check now: `installer-test.yml` updates with Painz open, updates while Painz closes, uninstalls from the installed copy, and uninstalls with a Painz profile and a Firefox profile in place. It fails when the program's exit code differs from the result it reported. `package-windows.yml` runs the finished setup and fails if anything stays in the temp folder.
+
+## Mozilla's fox on Painz's own error page (2026-12-30)
+
+What happened: the page a person sees when a site cannot be reached showed Mozilla's fox next to "Painz can't connect". So did the site information panel and several empty lists. Painz replaced three fox pictures and nobody looked for the rest.
+
+Why: the brand scan reads text, not pictures, and no test looked at an error page.
+
+Check now: `scripts/brand-art.py` runs before every build and in the quick check on every push to a pull request. It stops when a listed picture is gone or when Firefox has a fox picture that is not listed. It goes by file name, so a fox in a file with another name still needs a person's eyes.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Makes a copy of a finished Painz with the interface of this checkout laid over it, so a change can be tried in the real
 browser in a minute instead of after a two hour build. It covers everything under ui/, config/, the texts of
-scripts/brand-text.py and the pictures of scripts/brand-art.py. It does NOT cover patches/ or a new Firefox: those need a build.
+scripts/brand-text.py and the pictures of scripts/brand-art.py. From patches/ it covers only
+0007, the private window's name. The other patches and a new Firefox need a build.
 The copy is for testing only. Its files no longer match the published hashes, so Doctor will say so.
 Usage: python3 scripts/try-ui.py <installed or unpacked Painz> <new folder>"""
 import importlib.util, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
@@ -60,6 +61,8 @@ def main():
                     for path, old, repl in texts:
                         if name.endswith(path):
                             new = new.replace(old.encode(), repl.encode())
+                elif base == "aboutPrivateBrowsing.html" and b"<title>" not in data:
+                    new = data.replace(b"<link", b"<title>Private window</title>\n    <link", 1)
                 if new != data:
                     done.append(name)
                 seen.add(name)
