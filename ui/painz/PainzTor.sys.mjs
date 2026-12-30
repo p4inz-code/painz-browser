@@ -25,7 +25,7 @@ export function readTorLog(text) {
   return { ready: READY_LINE.test(text), socksPort: port ? Number(port) : null };
 }
 
-export function makeTorrc({ dataDir, logFile, geoip, geoip6, controlPortFile, cookieFile }) {
+export function makeTorrc({ dataDir, logFile, geoip, geoip6, controlPortFile, cookieFile, ownerPid }) {
   // The control port is only for the circuit panel: it listens on 127.0.0.1 and needs the cookie in the profile.
   const control = controlPortFile && cookieFile
     ? ["ControlPort auto", "CookieAuthentication 1", `CookieAuthFile ${cookieFile}`, `ControlPortWriteToFile ${controlPortFile}`]
@@ -37,6 +37,8 @@ export function makeTorrc({ dataDir, logFile, geoip, geoip6, controlPortFile, co
     "ClientOnly 1",
     "AvoidDiskWrites 1",
     `Log notice file ${logFile}`,
+    // tor runs without a window, so it must not outlive Painz: it checks that this process exists and stops when it is gone.
+    ownerPid ? `__OwningControllerProcess ${ownerPid}` : "",
     geoip ? `GeoIPFile ${geoip}` : "",
     geoip6 ? `GeoIPv6File ${geoip6}` : "",
   ].filter(Boolean).join("\n") + "\n";
@@ -48,8 +50,18 @@ export function socksAuth(site, identity, siteRound) {
   return { user: site || "painz-other", pass: `${identity || "0"}:${siteRound || 0}` };
 }
 
+const STARTING_TEXT = "Starting Tor. This can take a minute or two.";
+const START_ERRORS = {
+  "PZ-TOR-01": "Tor is not part of this copy of Painz.",
+  "PZ-TOR-02": "Tor stopped while it was starting. Press Tor window to try again.",
+  "PZ-TOR-03": "Tor could not connect in two minutes. Check your connection, then press Tor window to try again.",
+};
+
 export const PainzTor = {
   proc: null,
+  starting: null, // the start under way, shared by everyone who asks for tor meanwhile
+  opening: new Map(), // address -> the Tor window being opened for it, so a second press does not open a second one
+  renewing: null, // the new identity under way
   identity: String(Math.floor(Math.random() * 1e12)),
   siteRounds: new Map(),
   socksPort: null,
@@ -57,7 +69,7 @@ export const PainzTor = {
   containerId: null,
 
   get running() {
-    return !!this.proc && !!this.socksPort;
+    return !!this.proc?.isRunning && !!this.socksPort; // tor can also end on its own
   },
 
   dataDir() {
@@ -152,11 +164,27 @@ export const PainzTor = {
     return f;
   },
 
-  // Starts tor and waits until it says it is ready. Returns { ok, socksPort } or { ok: false, error }.
-  async start(timeoutMs = 120000) {
-    if (this.running) {
-      return { ok: true, socksPort: this.socksPort };
+  // Starts tor and waits until it says it is ready. Returns { ok, socksPort } or { ok: false, error }. There is only ever
+  // one start under way: a second call while tor is starting waits for the same one.
+  start(timeoutMs = 120000) {
+    if (this.starting) {
+      return this.starting;
     }
+    if (this.running) {
+      return Promise.resolve({ ok: true, socksPort: this.socksPort });
+    }
+    const mine = this.launch(timeoutMs, () => this.starting === mine).finally(() => {
+      if (this.starting === mine) {
+        this.starting = null;
+      }
+    });
+    this.starting = mine;
+    return mine;
+  },
+
+  // current() is false once stop() was called, or another start took over.
+  async launch(timeoutMs, current) {
+    const stopped = { ok: false, error: "PZ-TOR-02", message: "tor stopped while starting." };
     const exe = this.torPath();
     if (!exe.exists()) {
       return { ok: false, error: "PZ-TOR-01", message: "The tor program is not part of this build." };
@@ -176,10 +204,16 @@ export const PainzTor = {
       geoip6: (await IOUtils.exists(geoip6)) ? geoip6 : "",
       controlPortFile: this.controlPortFile(),
       cookieFile: this.cookieFile(),
+      ownerPid: Services.appinfo.processID,
     }));
     await IOUtils.remove(this.controlPortFile(), { ignoreAbsent: true });
+    if (!current()) {
+      return stopped;
+    }
     const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
     proc.init(exe);
+    // tor.exe is a console program. Without this Windows opens a black console window for it, and closing that ends tor.
+    proc.startHidden = true;
     // The Linux tor bundle keeps its libevent and OpenSSL next to the program, and the program does not look there by
     // itself. The loader is pointed at that folder for this one launch and put back straight after, so nothing else
     // Painz starts later sees it. nsIProcess starts the program inside runwAsync, so the setting is in place in time.
@@ -202,14 +236,20 @@ export const PainzTor = {
     const t0 = Date.now();
     while (Date.now() - t0 < timeoutMs) {
       await new Promise(r => setTimeout(r, 750));
+      if (!current()) {
+        return stopped;
+      }
       if (!proc.isRunning) {
-        this.proc = null;
-        return { ok: false, error: "PZ-TOR-02", message: "tor stopped while starting." };
+        this.stop();
+        return stopped;
       }
       let text = "";
       try {
         text = await IOUtils.readUTF8(logFile);
       } catch (e) {}
+      if (!current()) {
+        return stopped;
+      }
       const st = readTorLog(text);
       if (st.socksPort) {
         this.socksPort = st.socksPort;
@@ -229,6 +269,21 @@ export const PainzTor = {
     } catch (e) {}
     this.proc = null;
     this.socksPort = null;
+    this.starting = null;
+  },
+
+  // Says in the window what tor is doing. Starting can take a minute or two, and silence looks like a dead button.
+  say(win, text, ms) {
+    if (win && !win.closed) {
+      ChromeUtils.importESModule("resource:///modules/painz/PainzStartup.sys.mjs").showNote(win, text, ms);
+    }
+  },
+  sayResult(win, result) {
+    if (result.ok) {
+      this.say(win, "Tor is ready.");
+    } else {
+      this.say(win, `${START_ERRORS[result.error] || START_ERRORS["PZ-TOR-02"]} (${result.error})`, 12000);
+    }
   },
 
   // The Tor container: created once, found again by name.
@@ -280,7 +335,17 @@ export const PainzTor = {
 
   // New identity (milestone 3.9): forget everything the Tor container stored, close its tabs, restart tor so it builds
   // fresh circuits, and open one new Tor tab. It restarts the program because that needs no control connection.
-  async newIdentity(parentWindow) {
+  newIdentity(parentWindow) {
+    if (!this.renewing) {
+      this.renewing = this.renewIdentity(parentWindow).finally(() => { this.renewing = null; });
+    }
+    return this.renewing;
+  },
+
+  async renewIdentity(parentWindow) {
+    if (this.starting && this.opening.size) {
+      return this.openWindow(parentWindow); // the first Tor window is still on its way, so its identity is new already
+    }
     const id = this.ensureContainer();
     const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
     // A window that holds only Tor tabs would close with its last tab (and with it, perhaps the whole browser). Such a
@@ -306,7 +371,10 @@ export const PainzTor = {
     this.siteRounds.clear();
     this.stop();
     if (kept) {
+      const win = kept.documentGlobal;
+      this.say(win, STARTING_TEXT, 0);
       const started = await this.start();
+      this.sayResult(win, started);
       return started.ok ? { ok: true, socksPort: started.socksPort } : started;
     }
     const opener = parentWindow && !parentWindow.closed ? parentWindow : BrowserWindowTracker.getTopWindow();
@@ -314,10 +382,27 @@ export const PainzTor = {
   },
 
   // Opens a Tor window: starts tor if needed, then a new window whose first tab is in the Tor container.
-  async openWindow(parentWindow, url = "about:blank") {
+  // Pressing the button again while that window is on its way gives the same window, not another one.
+  openWindow(parentWindow, url = "about:blank") {
+    let job = this.opening.get(url);
+    if (!job) {
+      job = this.makeWindow(parentWindow, url).finally(() => this.opening.delete(url));
+      this.opening.set(url, job);
+    }
+    return job;
+  },
+
+  async makeWindow(parentWindow, url) {
     const id = this.ensureContainer();
     this.installFilter(); // installed before tor is ready on purpose, so nothing can connect directly meanwhile
+    const wait = !this.running;
+    if (wait) {
+      this.say(parentWindow, STARTING_TEXT, 0);
+    }
     const started = await this.start();
+    if (wait) {
+      this.sayResult(parentWindow, started);
+    }
     if (!started.ok) {
       return started;
     }
@@ -341,7 +426,7 @@ export const PainzTor = {
     this.guardWindow(win, id);
     win.addEventListener("unload", () => {
       const left = BrowserWindowTracker.orderedWindows.some(w => w !== win && w.gBrowser.tabs.some(t => t.userContextId === id));
-      if (!left) {
+      if (!left && !this.opening.size) {
         this.stop();
       }
     });

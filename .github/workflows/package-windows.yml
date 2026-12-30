@@ -86,7 +86,8 @@ jobs:
           if ($avg -gt 8) { Write-Error "The setup's icon is not the Painz icon (average difference $avg)"; exit 1 }
           $info = (Get-Item $exe.FullName).VersionInfo
           "description: $($info.FileDescription), product: $($info.ProductName), version: $($info.ProductVersion)"
-          if ($info.ProductName -ne 'Painz Browser') { Write-Error "The setup's file details do not name Painz Browser"; exit 1 }
+          # Inno Setup fills these fields up with spaces, so they are trimmed before the comparison.
+          if ("$($info.ProductName)".Trim() -ne 'Painz Browser') { Write-Error "The setup's file details do not name Painz Browser"; exit 1 }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

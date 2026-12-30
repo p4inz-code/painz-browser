@@ -303,4 +303,8 @@ t("torrc: the control port is local, needs the cookie, and is off without its fi
   assert.ok(on.includes("ControlPort auto") && on.includes("CookieAuthentication 1") && on.includes("CookieAuthFile /d/ck") && on.includes("ControlPortWriteToFile /d/cp"));
   assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("ControlPort 0"));
 });
+t("torrc: tor stops when the Painz that started it is gone", () => {
+  assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l", ownerPid: 4242 }).includes("__OwningControllerProcess 4242\n"));
+  assert.ok(!makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("OwningController"));
+});
 console.log(`${n} tests passed`);

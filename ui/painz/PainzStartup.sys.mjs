@@ -7,6 +7,26 @@
 
 const START_URL = "chrome://browser/content/painz/start.html";
 
+// A short note at the bottom of the window, drawn by Painz. It leaves on its own after a moment, or stays until the next
+// note when ms is 0.
+export function showNote(win, text, ms = 2200) {
+  const doc = win.document;
+  let box = doc.getElementById("painz-note");
+  if (!box) {
+    box = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
+    box.id = "painz-note";
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    (doc.getElementById("painz-statusbar") || doc.getElementById("browser")).before(box);
+  }
+  box.textContent = text;
+  box.hidden = false;
+  win.clearTimeout(box.timer);
+  if (ms) {
+    box.timer = win.setTimeout(() => { box.hidden = true; }, ms);
+  }
+}
+
 export class PainzStartup {
   QueryInterface = ChromeUtils.generateQI(["nsIObserver"]);
 
@@ -198,23 +218,6 @@ export class PainzStartup {
     win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/setup.html?flow=first");
   }
 
-  // A short note at the bottom of the window, drawn by Painz. It leaves on its own after a few seconds.
-  note(win, text) {
-    const doc = win.document;
-    let box = doc.getElementById("painz-note");
-    if (!box) {
-      box = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
-      box.id = "painz-note";
-      box.setAttribute("role", "status");
-      box.setAttribute("aria-live", "polite");
-      (doc.getElementById("painz-statusbar") || doc.getElementById("browser")).before(box);
-    }
-    box.textContent = text;
-    box.hidden = false;
-    win.clearTimeout(box.timer);
-    box.timer = win.setTimeout(() => { box.hidden = true; }, 2200);
-  }
-
   // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
   addTor() {
     const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
@@ -320,7 +323,7 @@ export class PainzStartup {
         e.preventDefault();
         e.stopPropagation();
         pinnedArmed = Date.now();
-        this.note(win, "Pinned tab. Press Ctrl+W again to close it.");
+        showNote(win, "Pinned tab. Press Ctrl+W again to close it.");
       }, true);
       // ` opens and closes the sidebar, like its own button. Never while typing: a text field that took the key marks it
       // as used, and Painz's own fields (the address bar) are skipped.

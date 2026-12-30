@@ -372,6 +372,7 @@ export const PainzSetup = {
         const cmd = fileOf(Services.env.get("ComSpec") || "C:\\Windows\\System32\\cmd.exe");
         const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
         proc.init(cmd);
+        proc.startHidden = true; // no console window
         proc.runwAsync(["/c", `ping -n 4 127.0.0.1 >nul & rmdir /s /q "${dest}"`], 2);
       } catch (e2) {}
     }
