@@ -40,9 +40,10 @@ def ip():
 
 
 def tor_pids():
-    if sys.platform == "win32":  # every tor.exe, so close other Tor windows first
-        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq tor.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
-        return [int(l.split('","')[1]) for l in out.splitlines() if l.startswith('"tor.exe"')]
+    if sys.platform == "win32":
+        ask = "Get-CimInstance Win32_Process -Filter \"Name='tor.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }"
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True, creationflags=0x08000000).stdout
+        return [int(l.split(None, 1)[0]) for l in out.splitlines() if "torrc" in l and pathlib.Path(profile).name in l]
     out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True).stdout
     return [int(l.split(None, 1)[0]) for l in out.splitlines() if "torrc" in l and profile in l]
 
