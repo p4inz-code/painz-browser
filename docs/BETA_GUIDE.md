@@ -32,7 +32,7 @@ There is also a `.tar.xz` archive. Unpack it and start the program in the unpack
 - The first-run page: pick a privacy level, a look, a search engine, and import from Chrome, Firefox or Brave if you like.
 - Ordinary browsing with vertical tabs, a few of your usual sites, and the palettes in Settings.
 - Burn: choose what to erase and check that it did.
-- The protection button on a site: Standard, Strict and Tor-level, and what breaks.
+- The protection button on a site: Standard, Strict and Maximum, and what breaks.
 - The Tor window, if you turned the Tor features on: open one, visit a site, open the circuit panel, try New identity.
 - Settings, About: Check for updates.
 - On Windows, Painz Setup's Doctor: run the checks.

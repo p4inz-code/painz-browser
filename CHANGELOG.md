@@ -8,6 +8,9 @@ All notable changes to Painz Browser are documented here. There is no release ye
 - A new website with pages for features, downloads, checking a file, privacy, help and releases. The download centre picks the file for your system, starts the download on click and says what to do next. The hash checker works out the SHA-256 of a file in your browser and compares it with every published file. The list of files is made from GitHub's releases when a release is published, so the pages never show a file that is not public.
 
 ### Fixed
+- An onion address or an onion search in an ordinary window ended in "Server Not Found". It opens in the Tor window now, and starts Tor when needed. With the Tor feature off, Painz says how to switch it on.
+- The strongest protection level was called "Tor-level", next to "Direct" in the status bar, and read as if Tor was on. It is called "Maximum", and the status bar says "Not through Tor" or "Through Tor".
+- The sidebar had a button for tabs from other devices, which needs an account Painz does not have. It is gone.
 - Tor window. A tab in the Tor container went out without Tor after a restart, until the first Tor window was opened. It is held from the start now. Pages opened in a Tor window stayed in the history and could be reopened from the list of closed windows; a Tor window is now also a private window, and closing the last one forgets its data. A site in a Tor window could reach programs on this computer. Tor starts again by itself when it ends unexpectedly, and nothing is sent meanwhile. "New circuit for this site" could go on showing the old circuit.
 - uBlock Origin did not run in private windows. It does now.
 - Settings, Add-ons, Passwords, Downloads, History, error pages and the private window page were white with blue buttons, or stock purple, in the middle of a dark palette. They follow the palette now, all nine of them.

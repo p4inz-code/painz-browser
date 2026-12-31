@@ -93,7 +93,7 @@ try:
             seen[f"{host} {level}"] = b.d.execute_script(read, ask)
     utc = lambda s: s["offset"] == 0
     rec(not utc(seen["one.test standard"]) and utc(seen["one.test strict"]) and utc(seen["one.test torlevel"]) and not utc(seen["two.test strict"]) and not utc(seen["two.test torlevel"]),
-        "Strict and Tor-level hide the time zone from that site only", json.dumps(seen))
+        "Strict and Maximum hide the time zone from that site only", json.dumps(seen))
     b.js(mod("PainzShield") + "PainzShield.setLevel('one.test', 'standard')")
     b.js("Services.prefs.clearUserPref('dom.security.https_only_mode')")
 

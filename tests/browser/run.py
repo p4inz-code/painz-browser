@@ -220,7 +220,7 @@ try:
     rec("pass" if navbg == "rgb(23, 15, 43)" else "fail", "the toolbar wears the Fracture palette", str(navbg))
     status = win_js("const s = win.document.getElementById('painz-statusbar'); return s ? s.textContent : null")
     level = win_js("return win.document.documentElement.getAttribute('painz-level')")
-    rec("pass" if status and "protection" in status and "Direct" in status and level == "standard" else "fail", "the status bar shows the protection level and the network, and the window carries the level", f"{status} / level={level}")
+    rec("pass" if status and "protection" in status and "Not through Tor" in status and level == "standard" else "fail", "the status bar shows the protection level and the network, and the window carries the level", f"{status} / level={level}")
     for wid in ("painz-burn-button", "painz-shield-button", "painz-settings-button", "painz-workspaces-button"):
         found = win_js("return !!win.document.getElementById('%s')" % wid)
         rec("pass" if found else "fail", "toolbar button %s is present" % wid, str(found))

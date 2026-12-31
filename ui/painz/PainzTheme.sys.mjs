@@ -116,7 +116,7 @@ export function linkColor(r) {
   return on.every(c => contrast(r.accent, c) >= 4.5) ? r.accent : r.pal.text;
 }
 
-// The colour of each protection level's badge, per palette: Standard uses the text colour, Strict the accent, Tor-level a
+// The colour of each protection level's badge, per palette: Standard uses the text colour, Strict the accent, Maximum a
 // warning colour, a Tor window its own Tor accent. Each is at least 3:1 on the toolbar, as a control must be.
 export function levelColors(r) {
   const light = r.scheme === "light";

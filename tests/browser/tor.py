@@ -193,6 +193,24 @@ try:
     rec(stored > 0 and left == 0, "closing the last Tor window forgets its cookies", f"{stored} before, {left} left")
     closed = b.js("return win.SessionStore ? JSON.stringify(win.SessionStore.getClosedWindowData()) + win.SessionStore.getBrowserState() : ''") or ""
     rec("eff.org" not in closed, "a closed Tor window can not be opened again from the list of closed windows", f"{len(closed)} characters read")
+
+    # An onion address in an ordinary window moves to a Tor window by itself, also when tor is not running yet. A second one
+    # goes to the same window.
+    for n, q in enumerate(("hi", "again"), 1):
+        b.js("const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor'));"
+             "w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", ONION + "?q=" + q)
+        for _ in range(40):
+            time.sleep(2)
+            at = b.js("""const out = {tor: [], plain: [], windows: 0};
+              for (const w of Services.wm.getEnumerator('navigator:browser')) { const t = w.document.documentElement.hasAttribute('painz-tor'); out.windows += t;
+                for (const x of w.gBrowser.tabs) if (!x.linkedBrowser.webProgress.isLoadingDocument) out[t ? 'tor' : 'plain'].push([x.linkedBrowser.currentURI.spec, x.linkedBrowser.documentURI?.spec.slice(0, 14) || '']); }
+              return out;""")
+            good = any("q=" + q in u and ".onion" in u and not d.startswith("about:") for u, d in at["tor"])
+            if good:
+                break
+        rec(good and at["windows"] == 1 and not any(".onion" in u for u, d in at["plain"]),
+            "an onion search in an ordinary window opens in a Tor window" if n == 1 else "the next onion address uses the same Tor window",
+            json.dumps({"tor windows": at["windows"], "tor tabs": len(at["tor"]), "left in the ordinary window": sum(".onion" in u for u, d in at["plain"])}))
     b.quit()
 
     # The next start: the Tor container exists, but tor was not started. A tab in it (restored, or opened from a menu) must not

@@ -63,7 +63,7 @@ export const PainzOnion = {
         const win = event.target.documentGlobal;
         const entry = self.targets.get(win.gBrowser.selectedBrowser);
         if (entry) {
-          ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.openWindow(win, entry.target);
+          ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.openTab(win, entry.target);
         }
       },
     });

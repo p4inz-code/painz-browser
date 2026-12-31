@@ -194,7 +194,7 @@ tooltip {
 }
 
 /* One badge per protection mode (decision 55): the shield button's shape and colour, and a chip in the status bar.
-   Standard is an outline shield, Strict a filled one, Tor-level a striped one, a Tor window the onion. Colours come from
+   Standard is an outline shield, Strict a filled one, Maximum a striped one, a Tor window the onion. Colours come from
    the theme engine (--painz-level-*), checked for 3:1 on the toolbar in every palette. */
 #painz-shield-button > .toolbarbutton-icon {
   list-style-image: none !important;

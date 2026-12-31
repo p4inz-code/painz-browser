@@ -311,6 +311,7 @@ export const PainzTor = {
   // that came back with the last session, or was opened from a container menu, went out directly until tor was started.
   // Whatever a crash left behind in the container is removed too.
   guard() {
+    Services.obs.addObserver(this, "http-on-modify-request");
     const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
     const id = ContextualIdentityService.getPublicIdentities().find(i => i.name === TOR_CONTAINER_NAME);
     if (id) {
@@ -393,18 +394,64 @@ export const PainzTor = {
       },
     };
     pps.registerChannelFilter(this.filter, 0);
-    Services.obs.addObserver(this, "http-on-modify-request");
   },
 
-  // Requests from the Tor container to this computer or its network are stopped before they are sent.
+  // Every request passes here before it is sent. From the Tor container, requests to this computer or its network stop here.
+  // From an ordinary tab, a page with an onion address moves to a Tor window: it can not open anywhere else.
   observe(subject) {
     try {
       const channel = subject.QueryInterface(Ci.nsIHttpChannel);
       const uc = channel.loadInfo.originAttributes.userContextId;
-      if (uc && uc === this.containerId && isLocalHost(channel.URI.host)) {
-        channel.cancel(Cr.NS_ERROR_CONNECTION_REFUSED);
+      const host = channel.URI.host;
+      if (uc && uc === this.containerId) {
+        if (isLocalHost(host)) {
+          channel.cancel(Cr.NS_ERROR_CONNECTION_REFUSED);
+        }
+      } else if (host.endsWith(".onion")) {
+        this.moveOnion(channel);
       }
     } catch (e) {}
+  },
+
+  moveOnion(channel) {
+    const li = channel.loadInfo;
+    const browser = li.browsingContext?.top?.embedderElement;
+    const win = browser?.documentGlobal;
+    if (li.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_DOCUMENT || channel.requestMethod !== "GET" || !win?.gBrowser) {
+      return;
+    }
+    if (!Services.prefs.getBoolPref("painz.tor.enabled", false)) {
+      this.say(win, "This is an onion address. It opens only through Tor. Switch Tor on in Painz settings, Onion and Tor.", 12000);
+      return;
+    }
+    const url = channel.URI.spec;
+    channel.cancel(Cr.NS_BINDING_ABORTED);
+    const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+    setTimeout(() => {
+      const tab = win.closed ? null : win.gBrowser.getTabForBrowser(browser);
+      if (tab?.selected) {
+        win.gURLBar.handleRevert();
+      }
+      // A tab that was opened only for this address has nothing left to show.
+      if (tab && win.gBrowser.tabs.length > 1 && browser.currentURI?.spec === "about:blank") {
+        win.gBrowser.removeTab(tab);
+      }
+      this.openTab(win, url);
+    }, 0);
+  },
+
+  // Opens an address through Tor: in the Tor window that is open, or in a new one.
+  async openTab(parentWindow, url) {
+    const win = this.running ? this.windows().pop() : null;
+    if (!win) {
+      return this.openWindow(parentWindow, url);
+    }
+    win.gBrowser.selectedTab = win.gBrowser.addTab(url, {
+      userContextId: this.ensureContainer(),
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    });
+    win.focus();
+    return { ok: true, socksPort: this.socksPort };
   },
 
   // New identity (milestone 3.9): forget everything the Tor container stored, close its tabs, restart tor so it builds

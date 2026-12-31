@@ -143,6 +143,11 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not hold the Tor tabs:", ex);
     }
+    // Profiles from before 0.1.0-beta.3 saved a sidebar with the button for tabs from other devices, which need an account.
+    const tools = Services.prefs.getStringPref("sidebar.main.tools", "");
+    if (/syncedtabs/.test(tools)) {
+      Services.prefs.setStringPref("sidebar.main.tools", tools.split(",").filter(t => t !== "syncedtabs").join(","));
+    }
     // The Tor buttons come as soon as the feature is switched on. They go away at the next start after it is switched off.
     Services.prefs.addObserver("painz.tor.enabled", () => this.startTorFeature());
     this.startTorFeature();
