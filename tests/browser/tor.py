@@ -129,7 +129,9 @@ try:
     rec(b.d.current_url.startswith(ONION[:30]) and not page.startswith("ERR"), "an onion site opens", f"{b.d.title[:60]!r} {page[:80] if page.startswith('ERR') else ''}")
 
     # What stays on this computer.
-    cookie = "return Services.cookies.cookies.filter(c => c.originAttributes.userContextId === arguments[0]).length"
+    # Private cookies are not in Services.cookies.cookies, so both places are asked for by pattern.
+    jar = "const jar = [0, 1].flatMap(p => Services.cookies.getCookiesWithOriginAttributes(JSON.stringify({userContextId: arguments[0], privateBrowsingId: p})));"
+    cookie = jar + "return jar.length"
     cid = b.js(TOR + "return PainzTor.containerId")
     seen = "const {PlacesUtils} = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs'); const out = []; for (const u of a[0]) if (await PlacesUtils.history.fetch(u)) out.push(u); return out;"
     visit("https://www.eff.org/")
@@ -143,12 +145,15 @@ try:
     now, left = ip(), b.js(cookie, cid)
     rec(r.get("ok") and now.get("IsTor") is True and had > 0, "New identity works and stays on Tor", json.dumps({"before": had, "IsTor": now.get("IsTor"), "err": now.get("err"), "r": r})[:220])
     b.d.execute_script("document.cookie = 'pzid2=1; max-age=9999'")
-    names = b.js("return Services.cookies.cookies.filter(c => c.originAttributes.userContextId === arguments[0]).map(c => c.name)", cid)
+    names = b.js(jar + "return jar.map(c => c.name)", cid)
     rec("pzid" not in names, "New identity forgets the cookies of the old one", json.dumps(names))
 
     # Pages on this computer are not reachable from a Tor window, so a site can not look for programs on it.
-    here = visit(f"http://127.0.0.1:{port}/")
-    rec("painz" not in here and not b.d.title.startswith("painz"), "a Tor window can not reach this computer", here[:80])
+    visit(f"http://127.0.0.1:{port}/")
+    direct_visit = b.d.title.startswith("painz")
+    visit("https://www.eff.org/robots.txt")
+    fetched = b.d.execute_async_script("""const done = arguments[1]; fetch(arguments[0], {mode: 'no-cors'}).then(() => done('reached'), () => done('refused')); setTimeout(() => done('no answer'), 8000)""", f"http://127.0.0.1:{port}/")
+    rec(not direct_visit and fetched != "reached", "a site in a Tor window can not reach this computer", f"opened: {direct_visit}, from a page: {fetched}")
 
     # Tor dies: nothing may go out directly, and it comes back by itself.
     old = tor_pids()
@@ -175,6 +180,7 @@ try:
     # Closing the last Tor window ends tor and forgets what the Tor sites stored.
     visit("https://www.eff.org/")
     b.d.execute_script("document.cookie = 'pzid3=1; max-age=9999'")
+    stored = b.js(cookie, cid)
     for h in [h for h in b.d.window_handles if h != plain]:
         b.d.switch_to.window(h)
         b.js("win.close()")
@@ -183,7 +189,7 @@ try:
     time.sleep(4)
     rec(not tor_pids(), "closing the last Tor window ends tor", f"{len(tor_pids())} left")
     left = b.js(cookie, cid)
-    rec(left == 0, "closing the last Tor window forgets its cookies", f"{left} left")
+    rec(stored > 0 and left == 0, "closing the last Tor window forgets its cookies", f"{stored} before, {left} left")
     closed = b.js("return win.SessionStore ? JSON.stringify(win.SessionStore.getClosedWindowData()) + win.SessionStore.getBrowserState() : ''") or ""
     rec("eff.org" not in closed, "a closed Tor window can not be opened again from the list of closed windows", f"{len(closed)} characters read")
     b.quit()

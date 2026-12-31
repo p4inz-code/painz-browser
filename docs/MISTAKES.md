@@ -151,3 +151,11 @@ What happened: the page a person sees when a site cannot be reached showed Mozil
 Why: the brand scan reads text, not pictures, and no test looked at an error page.
 
 Check now: `scripts/brand-art.py` runs before every build and in the quick check on every push to a pull request. It stops when a listed picture is gone or when Firefox has a fox picture that is not listed. It goes by file name, so a fox in a file with another name still needs a person's eyes.
+
+## A Tor tab that went out without Tor (2026-12-31)
+
+What happened: after a restart, a tab in the Tor container connected directly until the first Tor window was opened. Pages from Tor windows were in the history, although `PRIVACY.md` says they leave nothing behind. Sites in a Tor window could reach programs on the same computer.
+
+Why: the filter that sends the container through Tor was set up by the button and not by the start of the browser. The browser tests opened a Tor window and looked only at that window.
+
+Check now: `tests/browser/tor.py` restarts Painz with the Tor container in place, looks in the history, the closed windows and the cookies, asks for a page on this computer, and reads a network capture for names that were used only in a Tor window.

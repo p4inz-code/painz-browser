@@ -6,7 +6,7 @@ import { validName, listFrom, COLORS } from "../ui/painz/PainzWorkspaces.sys.mjs
 import { ONION_ENGINES, isOnionUrl } from "../ui/painz/PainzSearch.sys.mjs";
 import { onionTarget, pageKey } from "../ui/painz/PainzOnion.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
-import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
+import { readTorLog, makeTorrc, socksAuth, isLocalHost } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
 import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, builtinPagesSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
@@ -152,6 +152,8 @@ t("tor circuits: a site gets its newest built circuit, never another site's", ()
   const c = circuitFor(parseCircuitStatus(STATUS), "example.org");
   assert.equal(c.id, "8");
   assert.equal(circuitFor(parseCircuitStatus(STATUS), "nobody.example"), null);
+  for (const h of ["localhost", "a.localhost", "127.0.0.1", "127.9.9.9", "[::1]", "10.0.0.5", "192.168.1.1", "172.16.0.1", "172.31.9.9", "169.254.1.1", "0.0.0.0", "nas.local", "[fd00::1]", "[::ffff:7f00:1]"]) assert.ok(isLocalHost(h), h);
+  for (const h of ["example.org", "10.example.org", "172.32.0.1", "8.8.8.8", "localhost.example.org", "fd.org", "[2606:4700::1]", ""]) assert.ok(!isLocalHost(h), h);
   const two = ["1:1", "1:0"].map((p, i) => ({ id: String(i), status: "BUILT", purpose: "GENERAL", username: "a.org", password: p, path: [{}] }));
   assert.equal(circuitFor(two, "a.org", "1:1").id, "0"); // the old circuit comes last in tor's list
 });

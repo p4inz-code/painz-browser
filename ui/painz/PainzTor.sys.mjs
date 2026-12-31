@@ -50,6 +50,14 @@ export function socksAuth(site, identity, siteRound) {
   return { user: site || "painz-other", pass: `${identity || "0"}:${siteRound || 0}` };
 }
 
+// Addresses on this computer or its own network. Tor never carries them, and Firefox reaches this computer without asking a
+// proxy, so a site in a Tor window could look for programs that run here.
+export function isLocalHost(host) {
+  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  return /^(localhost|.+\.localhost|.+\.local)$/.test(h) || /^(0|10|127)(\.\d{1,3}){3}$/.test(h) || /^(169\.254|192\.168|172\.(1[6-9]|2\d|3[01]))(\.\d{1,3}){2}$/.test(h)
+    || h === "::" || h === "::1" || /^(::ffff:|f[cd][0-9a-f]{2}:|fe[89ab][0-9a-f]:)/.test(h);
+}
+
 const STARTING_TEXT = "Starting Tor. This can take a minute or two.";
 const START_ERRORS = {
   "PZ-TOR-01": "Tor is not part of this copy of Painz.",
@@ -385,6 +393,18 @@ export const PainzTor = {
       },
     };
     pps.registerChannelFilter(this.filter, 0);
+    Services.obs.addObserver(this, "http-on-modify-request");
+  },
+
+  // Requests from the Tor container to this computer or its network are stopped before they are sent.
+  observe(subject) {
+    try {
+      const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+      const uc = channel.loadInfo.originAttributes.userContextId;
+      if (uc && uc === this.containerId && isLocalHost(channel.URI.host)) {
+        channel.cancel(Cr.NS_ERROR_CONNECTION_REFUSED);
+      }
+    } catch (e) {}
   },
 
   // New identity (milestone 3.9): forget everything the Tor container stored, close its tabs, restart tor so it builds
