@@ -95,7 +95,7 @@ try:
             b.js("Services.prefs.setBoolPref('sidebar.revamp', true); Services.prefs.setBoolPref('sidebar.verticalTabs', true)")
             time.sleep(3)
         bars = b.js(order)
-        ids = {tuple(i for i in w["ids"] if i != "painz-onion-button") for w in bars}
+        ids = {tuple(i for i in w["ids"] if i not in ("painz-onion-button", "firefox-view-button")) for w in bars}  # private windows have no recent browsing button
         rec(len(ids) == 1 and len(bars) == 2 and len({w["accent"] for w in bars}) == 2, f"a Tor window has the ordinary toolbar and its own accent, tabs at the {how}", "same order" if len(ids) == 1 else json.dumps(bars)[:900])
     b.js("Services.prefs.setBoolPref('sidebar.verticalTabs', false)")
 
@@ -212,18 +212,19 @@ try:
     for n, q in enumerate(("hi", "again"), 1):
         b.js("const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor'));"
              "w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", ONION + "?q=" + q)
-        for _ in range(40):
+        t0 = time.time()
+        while time.time() - t0 < 170:  # building the way to an onion site can be slow
             time.sleep(2)
-            at = b.js("""const out = {tor: [], plain: [], windows: 0};
+            at = b.js("""const out = {tor: [], plain: [], windows: 0, loading: 0};
               for (const w of Services.wm.getEnumerator('navigator:browser')) { const t = w.document.documentElement.hasAttribute('painz-tor'); out.windows += t;
-                for (const x of w.gBrowser.tabs) if (!x.linkedBrowser.webProgress.isLoadingDocument) out[t ? 'tor' : 'plain'].push([x.linkedBrowser.currentURI.spec, x.linkedBrowser.documentURI?.spec.slice(0, 14) || '']); }
+                for (const x of w.gBrowser.tabs) if (x.linkedBrowser.webProgress.isLoadingDocument) out.loading++; else if (!x.linkedBrowser.webProgress.isLoadingDocument) out[t ? 'tor' : 'plain'].push([x.linkedBrowser.currentURI.spec, x.linkedBrowser.documentURI?.spec.slice(0, 14) || '']); }
               return out;""")
             good = any("q=" + q in u and ".onion" in u and not d.startswith("about:") for u, d in at["tor"])
             if good:
                 break
         rec(good and at["windows"] == 1 and not any(".onion" in u for u, d in at["plain"]),
             "an onion search in an ordinary window opens in a Tor window" if n == 1 else "the next onion address uses the same Tor window",
-            json.dumps({"tor windows": at["windows"], "tor tabs": len(at["tor"]), "left in the ordinary window": sum(".onion" in u for u, d in at["plain"])}))
+            json.dumps({"seconds": round(time.time() - t0), "still loading": at["loading"], "tor windows": at["windows"], "tor tabs": len(at["tor"]), "left in the ordinary window": sum(".onion" in u for u, d in at["plain"])}))
     # A site must not open Tor windows by itself: it could make an onion address for each visitor. The same with Tor off.
     bar = """const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor'));
       const n = w.gBrowser.getNotificationBox(w.gBrowser.selectedBrowser).getNotificationWithValue('painz-onion');
