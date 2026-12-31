@@ -38,7 +38,7 @@ const site = () => {
   } catch (e) { return ''; }
 };
 let msg = '';
-async function draw() {
+async function draw(tries = 0) {
   const p = document.getElementById('p');
   const s = site();
   const inTor = PainzTor.containerId !== null && tab().userContextId === PainzTor.containerId;
@@ -53,6 +53,7 @@ async function draw() {
   p.innerHTML = `<h1>Tor circuit for this site</h1><p class="host">${esc(s)}</p><p class="note">Reading the circuit from tor.</p>`;
   const r = await PainzTorControl.circuitFor(s);
   const hops = r.ok ? r.hops : [];
+  if (!hops.length && r.ok && tries > 0) setTimeout(() => draw(tries - 1), 2000); // the new circuit is still being built
   const list = hops.length
     ? `<ol class="hops" aria-label="Relays, from you to the site"><li><span class="role">You</span><span class="you">This computer</span></li>${hops.map(h => `<li><span class="role">${esc(h.role)}</span><span>${esc(countryName(h.country))}${h.nick ? ` <span class="note">${esc(h.nick)}</span>` : ''}</span></li>`).join('')}<li><span class="role">Site</span><span class="site">${esc(s)}</span></li></ol>`
     : `<p class="note">${esc(r.ok ? (r.note || 'No circuit yet.') : r.message)}</p>`;
@@ -69,8 +70,7 @@ document.addEventListener('click', e => {
     PainzTor.newCircuitForSite(site());
     msg = 'New circuit asked for. Reloading the page through it.';
     top_.gBrowser.reload();
-    setTimeout(draw, 2500);
-    draw();
+    draw(8);
   } else {
     top_.document.getElementById('painz-tor-circuit-panel')?.hidePopup();
     PainzTor.newIdentity(top_);

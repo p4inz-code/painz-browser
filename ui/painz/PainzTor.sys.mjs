@@ -54,6 +54,7 @@ const STARTING_TEXT = "Starting Tor. This can take a minute or two.";
 const START_ERRORS = {
   "PZ-TOR-01": "Tor is not part of this copy of Painz.",
   "PZ-TOR-02": "Tor stopped while it was starting. Press Tor window to try again.",
+  "PZ-TOR-04": "Tor stopped. Nothing was sent without it. Press Tor window to start it again.",
   "PZ-TOR-03": "Tor could not connect in two minutes. Check your connection, then press Tor window to try again.",
 };
 
@@ -67,6 +68,7 @@ export const PainzTor = {
   socksPort: null,
   filter: null,
   containerId: null,
+  restarts: [], // when tor was started again after it ended by itself
 
   get running() {
     return !!this.proc?.isRunning && !!this.socksPort; // tor can also end on its own
@@ -223,7 +225,7 @@ export const PainzTor = {
       Services.env.set("LD_LIBRARY_PATH", exe.parent.path + (oldLibPath ? ":" + oldLibPath : ""));
     }
     try {
-      proc.runwAsync(["-f", torrc], 2);
+      proc.runwAsync(["-f", torrc], 2, { observe: () => this.ended(proc) });
     } finally {
       if (linux) {
         Services.env.set("LD_LIBRARY_PATH", oldLibPath);
@@ -297,6 +299,58 @@ export const PainzTor = {
     return this.containerId;
   },
 
+  // At the start of Painz: if the Tor container exists, its tabs are held from the first request on. Without this a Tor tab
+  // that came back with the last session, or was opened from a container menu, went out directly until tor was started.
+  // Whatever a crash left behind in the container is removed too.
+  guard() {
+    const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
+    const id = ContextualIdentityService.getPublicIdentities().find(i => i.name === TOR_CONTAINER_NAME);
+    if (id) {
+      this.containerId = id.userContextId;
+      this.installFilter();
+      this.forget();
+    }
+  },
+
+  // Removes everything the Tor container stored: cookies, storage, cache, permissions. Ordinary and private data are kept
+  // in two places, so both are asked for.
+  async forget() {
+    const id = this.containerId;
+    if (id === null) {
+      return;
+    }
+    for (const pattern of [{ userContextId: id }, { userContextId: id, privateBrowsingId: 1 }]) {
+      await new Promise(resolve => Services.clearData.deleteDataFromOriginAttributesPattern(pattern, { onDataDeleted: resolve }));
+    }
+  },
+
+  // The open Tor windows.
+  windows() {
+    return [...Services.wm.getEnumerator("navigator:browser")].filter(w => !w.closed && w.document.documentElement.hasAttribute("painz-tor"));
+  },
+
+  // tor ended without being asked to. Its tabs are held by the filter meanwhile. It is started again, at most three times in
+  // ten minutes, and the Tor windows say what happened.
+  async ended(proc) {
+    if (this.proc !== proc || this.starting) {
+      return; // stop() was called, or start() reports it
+    }
+    this.stop();
+    const open = this.windows();
+    if (!open.length) {
+      return;
+    }
+    const now = Date.now();
+    this.restarts = this.restarts.filter(t => now - t < 600000);
+    let result = { ok: false, error: "PZ-TOR-04" };
+    if (this.restarts.length < 3) {
+      this.restarts.push(now);
+      open.forEach(w => this.say(w, "Tor stopped. Starting it again. Nothing is sent meanwhile.", 0));
+      result = await this.start();
+    }
+    this.windows().forEach(w => this.sayResult(w, result));
+  },
+
   // Fail closed: a request from the Tor container is either sent through Tor or sent to a closed port.
   installFilter() {
     if (this.filter) {
@@ -366,7 +420,7 @@ export const PainzTor = {
         w.gBrowser.removeTab(tab);
       }
     }
-    await new Promise(resolve => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: id }, { onDataDeleted: resolve }));
+    await this.forget();
     this.identity = String(Math.floor(Math.random() * 1e12));
     this.siteRounds.clear();
     this.stop();
@@ -407,7 +461,9 @@ export const PainzTor = {
       return started;
     }
     const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
-    const win = BrowserWindowTracker.openWindow({ openerWindow: parentWindow, args: null });
+    // A private window: its tabs are never written to the history, the list of closed windows, the session file or the disk
+    // cache, and cookies stay in memory. The container on top of it is what sends it through tor.
+    const win = BrowserWindowTracker.openWindow({ openerWindow: parentWindow, args: null, private: true });
     await new Promise(r => win.addEventListener("load", r, { once: true }));
     // Its own accent colour (PainzTheme torAccent), so a Tor window is never mistaken for an ordinary one.
     win.document.documentElement.setAttribute("painz-tor", "true");
@@ -428,6 +484,7 @@ export const PainzTor = {
       const left = BrowserWindowTracker.orderedWindows.some(w => w !== win && w.gBrowser.tabs.some(t => t.userContextId === id));
       if (!left && !this.opening.size) {
         this.stop();
+        this.forget();
       }
     });
     return { ok: true, socksPort: started.socksPort };

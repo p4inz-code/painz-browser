@@ -5,7 +5,7 @@ that was only used in a Tor window must not be in it in the clear, and a name us
 import json, os, pathlib, re, signal, subprocess, sys, tempfile, time, uuid
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from kit import Painz, finish, rec
+from kit import Painz, finish, rec, serve
 
 pcap = pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else None
 CHECK = "https://check.torproject.org/api/ip"
@@ -40,6 +40,9 @@ def ip():
 
 
 def tor_pids():
+    if sys.platform == "win32":  # every tor.exe, so close other Tor windows first
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq tor.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
+        return [int(l.split('","')[1]) for l in out.splitlines() if l.startswith('"tor.exe"')]
     out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True).stdout
     return [int(l.split(None, 1)[0]) for l in out.splitlines() if "torrc" in l and profile in l]
 
@@ -61,6 +64,7 @@ def circuit(site):
     return []
 
 
+port = serve()
 b = Painz(profile, {"painz.tor.enabled": True})
 try:
     plain = b.d.current_window_handle
@@ -132,23 +136,37 @@ try:
     time.sleep(3)
     kept = b.wait(seen, ["https://www.eff.org/", CHECK + "?again", ONION])
     rec(kept == [], "pages opened in a Tor window are not in the history", json.dumps(kept))
-    b.d.add_cookie({"name": "pzid", "value": "1", "expiry": int(time.time()) + 9999})
+    b.d.execute_script("document.cookie = 'pzid=1; max-age=9999'")
     had = b.js(cookie, cid)
     r = b.wait(TOR + "return await PainzTor.newIdentity(win)") or {}
     b.d.switch_to.window(b.d.window_handles[-1])
     now, left = ip(), b.js(cookie, cid)
     rec(r.get("ok") and now.get("IsTor") is True and had > 0, "New identity works and stays on Tor", json.dumps({"before": had, "IsTor": now.get("IsTor"), "err": now.get("err"), "r": r})[:220])
-    b.d.add_cookie({"name": "pzid2", "value": "1", "expiry": int(time.time()) + 9999})
+    b.d.execute_script("document.cookie = 'pzid2=1; max-age=9999'")
     names = b.js("return Services.cookies.cookies.filter(c => c.originAttributes.userContextId === arguments[0]).map(c => c.name)", cid)
     rec("pzid" not in names, "New identity forgets the cookies of the old one", json.dumps(names))
 
-    # Tor dies: nothing may go out directly.
-    for p in tor_pids():
-        os.kill(p, signal.SIGKILL)
-    time.sleep(2)
+    # Pages on this computer are not reachable from a Tor window, so a site can not look for programs on it.
+    here = visit(f"http://127.0.0.1:{port}/")
+    rec("painz" not in here and not b.d.title.startswith("painz"), "a Tor window can not reach this computer", here[:80])
+
+    # Tor dies: nothing may go out directly, and it comes back by itself.
+    old = tor_pids()
+    for p in old:
+        os.kill(p, getattr(signal, "SIGKILL", signal.SIGTERM))
     dead = visit(f"https://{name('dead')}/")
     after = ip()
-    rec("IP" not in after, "when Tor dies the Tor window goes nowhere", json.dumps(after)[:160] if "IP" in after else "refused")
+    rec("IP" not in after or after.get("IsTor") is True, "when Tor dies nothing goes out directly", json.dumps({"IsTor": after.get("IsTor")}) if "IP" in after else "refused")
+    back = {}
+    for _ in range(12):
+        if b.js(TOR + "return PainzTor.running"):
+            back = ip()
+            break
+        time.sleep(5)
+    rec(back.get("IsTor") is True and tor_pids() and not set(old) & set(tor_pids()), "Tor starts again by itself", json.dumps({"IsTor": back.get("IsTor"), "err": back.get("err")}))
+    b.js(TOR + "PainzTor.stop()")
+    off = ip()
+    rec("IP" not in off, "with Tor stopped the Tor window goes nowhere", json.dumps({"IsTor": off.get("IsTor")}) if "IP" in off else "refused")
     b.d.switch_to.window(plain)
     r = open_tor()
     back = ip() if r.get("ok") else {"err": json.dumps(r)}
@@ -156,7 +174,7 @@ try:
 
     # Closing the last Tor window ends tor and forgets what the Tor sites stored.
     visit("https://www.eff.org/")
-    b.d.add_cookie({"name": "pzid3", "value": "1", "expiry": int(time.time()) + 9999})
+    b.d.execute_script("document.cookie = 'pzid3=1; max-age=9999'")
     for h in [h for h in b.d.window_handles if h != plain]:
         b.d.switch_to.window(h)
         b.js("win.close()")

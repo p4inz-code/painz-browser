@@ -69,25 +69,28 @@ try:
 
     # Workspaces keep cookies apart.
     wid = b.js(mod("PainzWorkspaces") + "return PainzWorkspaces.create('Work test', 'green').userContextId")
-    b.d.add_cookie({"name": "side", "value": "home", "expiry": int(time.time()) + 9999})
+    b.d.execute_script("document.cookie = 'side=home; max-age=9999'")  # the driver's own add_cookie always writes to the default jar
     tab(mod("PainzWorkspaces") + f"PainzWorkspaces.openTab(win, {wid}, '{U}')")
     b.d.get(U)
     inside = b.d.execute_script("return document.cookie")
     rec("side=home" not in inside and "painz_test" in inside, "a workspace does not see the cookies of the default one", inside)
-    b.d.add_cookie({"name": "side", "value": "work", "expiry": int(time.time()) + 9999})
+    b.d.execute_script("document.cookie = 'side=work; max-age=9999'")
     b.d.switch_to.window(start)
     b.d.get(U)
     rec("side=home" in b.d.execute_script("return document.cookie"), "the default workspace keeps its own cookie", b.d.execute_script("return document.cookie"))
 
     # A protection level changes what a site can read, for that site only.
-    read = "return {zone: Intl.DateTimeFormat().resolvedOptions().timeZone, offset: new Date().getTimezoneOffset(), cores: navigator.hardwareConcurrency}"
+    # Read by a script of the page itself: the driver's scripts run in a world of their own, with an unprotected clock.
+    read = """const s = document.createElement('script'); s.textContent = 'document.title = JSON.stringify((() => { ' + arguments[0] + ' })())';
+      document.head.append(s); return JSON.parse(document.title);"""
+    ask = "return {zone: Intl.DateTimeFormat().resolvedOptions().timeZone, offset: new Date().getTimezoneOffset(), cores: navigator.hardwareConcurrency}"
     seen = {}
     b.js("Services.prefs.setBoolPref('dom.security.https_only_mode', false)")
     for level in ("standard", "strict", "torlevel"):
         b.js(mod("PainzShield") + "PainzShield.setLevel('one.test', arguments[0])", level)
         for host in ("one.test", "two.test"):
             b.d.get(f"http://{host}:{port}/?{level}")
-            seen[f"{host} {level}"] = b.d.execute_script(read)
+            seen[f"{host} {level}"] = b.d.execute_script(read, ask)
     utc = lambda s: s["offset"] == 0
     rec(not utc(seen["one.test standard"]) and utc(seen["one.test strict"]) and utc(seen["one.test torlevel"]) and not utc(seen["two.test strict"]) and not utc(seen["two.test torlevel"]),
         "Strict and Tor-level hide the time zone from that site only", json.dumps(seen))
@@ -102,6 +105,8 @@ try:
     b.d.get(U + "secret")
     time.sleep(1)
     left = b.wait(PLACES + "return await PlacesUtils.history.fetch(a[0]) ? 1 : 0", U + "secret")
+    ub = b.js("return WebExtensionPolicy.getByID('uBlock0@raymondhill.net')?.privateBrowsingAllowed")
+    rec(ub is True, "uBlock Origin also works in private windows", str(ub))
     b.d.close()
     b.d.switch_to.window(start)
     rec(left == 0, "a page in a private window is not in the history", str(left))

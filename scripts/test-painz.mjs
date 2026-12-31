@@ -152,6 +152,8 @@ t("tor circuits: a site gets its newest built circuit, never another site's", ()
   const c = circuitFor(parseCircuitStatus(STATUS), "example.org");
   assert.equal(c.id, "8");
   assert.equal(circuitFor(parseCircuitStatus(STATUS), "nobody.example"), null);
+  const two = ["1:1", "1:0"].map((p, i) => ({ id: String(i), status: "BUILT", purpose: "GENERAL", username: "a.org", password: p, path: [{}] }));
+  assert.equal(circuitFor(two, "a.org", "1:1").id, "0"); // the old circuit comes last in tor's list
 });
 t("tor circuits: a site's Conflux circuit counts (tor 0.4.8 joins two linked circuits for one connection)", () => {
   const conflux = [

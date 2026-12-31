@@ -138,6 +138,11 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not follow the Tor setting for search:", ex);
     }
+    try {
+      ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.guard();
+    } catch (ex) {
+      console.error("Painz could not hold the Tor tabs:", ex);
+    }
     // The Tor buttons come as soon as the feature is switched on. They go away at the next start after it is switched off.
     Services.prefs.addObserver("painz.tor.enabled", () => this.startTorFeature());
     this.startTorFeature();

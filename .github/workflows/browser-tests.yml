@@ -78,14 +78,15 @@ jobs:
           cat setup-cli.log || echo "the handler wrote nothing"
           grep -q "handler reached" setup-cli.log
 
-      # The tor suite reads a capture of everything the machine sends, to find names that went around Tor.
+      # The tor suite reads a capture of everything the machine sends, to find names that went around Tor. Loopback is left
+      # out except for DNS: Painz hands each name to tor there, and that is as it should be.
       - name: Run the ${{ matrix.suite }} tests
         run: |
           set -uo pipefail
           APP="$(ls -d app/*/ | head -1)"
           case "${{ matrix.suite }}" in
             tor)
-              sudo tcpdump -Z root -i any -U -s 0 -w "$PWD/net.pcap" >/dev/null 2>&1 & sleep 2
+              sudo tcpdump -Z root -i any -U -s 0 -w "$PWD/net.pcap" 'not net 127.0.0.0/8 or port 53' >/dev/null 2>&1 & sleep 2
               xvfb-run -a python3 tests/browser/tor.py "$APP" "$PWD/geckodriver" report.md "$PWD/net.pcap" || true
               sudo pkill tcpdump; sudo rm -f net.pcap ;;
             features)
