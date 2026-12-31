@@ -583,9 +583,9 @@ try:
             # Fail closed: with tor stopped, the Tor container must not reach the internet directly.
             chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
             try:
-                drv.get("https://example.com/")
-                landed = drv.current_url
-                rec("fail" if landed.startswith("https://example.com") else "pass", "Tor window fails closed when tor is stopped", landed[:80])
+                drv.get("https://check.torproject.org/api/ip")
+                said = drv.find_element("tag name", "body").text
+                rec("fail" if '"IsTor":false' in said.replace(" ", "") else "pass", "Tor window fails closed when tor is stopped", said[:20])
             except Exception as e:
                 rec("pass", "Tor window fails closed when tor is stopped", "the load was refused")
             drv.switch_to.window(first)

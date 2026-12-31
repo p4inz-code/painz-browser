@@ -274,9 +274,9 @@ export function windowSheet(state) {
   --tab-min-height:var(--painz-tab-h) !important;--tab-min-width:var(--painz-tab-w) !important;
   color-scheme:var(--painz-scheme) !important;
 }
-:root[painz-tor]{--painz-accent:var(--painz-tor-accent) !important;--painz-ink:var(--painz-tor-ink) !important}
-:root[painz-tor] :is(#userContext-label,#userContext-indicator,#userContext-icons){color:var(--painz-accent) !important;fill:var(--painz-accent) !important}
-:root[painz-tor] .tab-context-line{background-color:var(--painz-accent) !important}
+:root:is([painz-tor],[painz-tor-tab]){--painz-accent:var(--painz-tor-accent) !important;--painz-ink:var(--painz-tor-ink) !important}
+:root:is([painz-tor],[painz-tor-tab]) :is(#userContext-label,#userContext-indicator,#userContext-icons){color:var(--painz-accent) !important;fill:var(--painz-accent) !important}
+:root[painz-tor] .tab-context-line,:root[painz-tor-tab] .tabbrowser-tab[selected] .tab-context-line{background-color:var(--painz-accent) !important}
 notification-message{background-color:var(--painz-surface2) !important;color:var(--painz-text) !important;border:1px solid var(--painz-bstrong) !important;border-radius:0 !important;box-shadow:none !important;font-family:var(--painz-font) !important;font-size:var(--painz-fs) !important;
   --message-bar-icon-color:var(--painz-accent) !important;--info-icon-color:var(--painz-accent) !important;--message-bar-text-color:var(--painz-text) !important}
 notification-message::before{background:var(--painz-accent) !important;border-radius:0 !important}

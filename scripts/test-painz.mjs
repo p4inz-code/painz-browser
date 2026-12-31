@@ -47,10 +47,10 @@ t("broken JSON reads as an empty list", () => assert.deepEqual(parseList("{nope"
 t("strict keeps the accessibility settings", () => {
   for (const k of ["CSSPrefersColorScheme", "CSSPrefersReducedMotion", "CSSPrefersContrast"]) assert.ok(LEVELS.strict.includes("-" + k));
 });
-t("tor log: not ready yet", () => assert.deepEqual(readTorLog("Bootstrapped 10% (conn)"), { ready: false, socksPort: null }));
+t("tor log: not ready yet", () => assert.deepEqual(readTorLog("Bootstrapped 10% (conn)"), { ready: false, socksPort: null, percent: 10 }));
 t("tor log: ready with a port", () => {
   const r = readTorLog("Opened Socks listener connection (ready) on 127.0.0.1:41253\nBootstrapped 100% (done): Done");
-  assert.deepEqual(r, { ready: true, socksPort: 41253 });
+  assert.deepEqual(r, { ready: true, socksPort: 41253, percent: 100 });
 });
 t("torrc is client-only and logs to the file", () => {
   const rc = makeTorrc({ dataDir: "/d", logFile: "/d/tor.log" });
@@ -95,7 +95,7 @@ t("palette: ids are unique and every command has words", () => {
   const l = commandList({ tor: true });
   assert.equal(new Set(l.map(c => c.id)).size, l.length);
   assert.ok(l.every(c => c.label && c.words));
-  assert.ok(l.some(c => c.id === "tor.window") && !commandList().some(c => c.id === "tor.window"));
+  assert.ok(l.some(c => c.id === "tor.newid") && !commandList().some(c => c.id === "tor.newid") && commandList().some(c => c.id === "tor.tab"));
 });
 t("palette: every typed word must match, in any order", () => {
   const l = commandList();

@@ -39,6 +39,16 @@ def ip():
         return {"err": text[:160]}
 
 
+def settled():
+    """What the check page says once the page that waited for Tor has loaded by itself."""
+    for _ in range(60):
+        try:
+            return json.loads(b.d.find_element("tag name", "body").text)
+        except Exception:
+            time.sleep(2)
+    return {"err": "never loaded"}
+
+
 def tor_pids():
     if sys.platform == "win32":
         ask = "Get-CimInstance Win32_Process -Filter \"Name='tor.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }"
@@ -185,7 +195,9 @@ try:
     rec(back.get("IsTor") is True and tor_pids() and not set(old) & set(tor_pids()), "Tor starts again by itself", json.dumps({"IsTor": back.get("IsTor"), "err": back.get("err")}))
     b.js(TOR + "PainzTor.stop()")
     off = ip()
-    rec("IP" not in off, "with Tor stopped the Tor window goes nowhere", json.dumps({"IsTor": off.get("IsTor")}) if "IP" in off else "refused")
+    rec("IP" not in off or off.get("IsTor") is True, "with Tor stopped nothing goes out directly", json.dumps({"IsTor": off.get("IsTor")}) if "IP" in off else "held")
+    late = settled()
+    rec(late.get("IsTor") is True, "a page asked for while Tor is stopped starts Tor and loads by itself", json.dumps(late)[:120])
     b.d.switch_to.window(plain)
     r = open_tor()
     back = ip() if r.get("ok") else {"err": json.dumps(r)}
@@ -207,48 +219,6 @@ try:
     closed = b.js("return win.SessionStore ? JSON.stringify(win.SessionStore.getClosedWindowData()) + win.SessionStore.getBrowserState() : ''") or ""
     rec("eff.org" not in closed, "a closed Tor window can not be opened again from the list of closed windows", f"{len(closed)} characters read")
 
-    # An onion address in an ordinary window moves to a Tor window by itself, also when tor is not running yet. A second one
-    # goes to the same window.
-    for n, q in enumerate(("hi", "again"), 1):
-        b.js("const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor'));"
-             "w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", ONION + "?q=" + q)
-        t0 = time.time()
-        while time.time() - t0 < 170:  # building the way to an onion site can be slow
-            time.sleep(2)
-            at = b.js("""const out = {tor: [], plain: [], windows: 0, loading: 0};
-              for (const w of Services.wm.getEnumerator('navigator:browser')) { const t = w.document.documentElement.hasAttribute('painz-tor'); out.windows += t;
-                for (const x of w.gBrowser.tabs) if (x.linkedBrowser.webProgress.isLoadingDocument) out.loading++; else if (!x.linkedBrowser.webProgress.isLoadingDocument) out[t ? 'tor' : 'plain'].push([x.linkedBrowser.currentURI.spec, x.linkedBrowser.documentURI?.spec.slice(0, 14) || '']); }
-              return out;""")
-            good = any("q=" + q in u and ".onion" in u and not d.startswith("about:") for u, d in at["tor"])
-            if good:
-                break
-        rec(good and at["windows"] == 1 and not any(".onion" in u for u, d in at["plain"]),
-            "an onion search in an ordinary window opens in a Tor window" if n == 1 else "the next onion address uses the same Tor window",
-            json.dumps({"seconds": round(time.time() - t0), "still loading": at["loading"], "tor windows": at["windows"], "tor tabs": len(at["tor"]), "left in the ordinary window": sum(".onion" in u for u, d in at["plain"])}))
-    # A site must not open Tor windows by itself: it could make an onion address for each visitor. The same with Tor off.
-    bar = """const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor'));
-      const n = w.gBrowser.getNotificationBox(w.gBrowser.selectedBrowser).getNotificationWithValue('painz-onion');
-      const tabs = [...Services.wm.getEnumerator('navigator:browser')].filter(x => x.document.documentElement.hasAttribute('painz-tor')).flatMap(x => x.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec));"""
-    b.d.switch_to.window(plain)
-    b.d.get(f"http://127.0.0.1:{port}/")
-    b.d.execute_script("location.href = arguments[0]", ONION + "?q=site")
-    time.sleep(5)
-    r = b.js(bar + "return {asked: !!n, button: n?.buttonContainer?.querySelector('button')?.textContent || n?.querySelector('button')?.getAttribute('label') || '', opened: tabs.some(u => u.includes('q=site'))}")
-    look = b.js(bar + "const c = n && w.getComputedStyle(n), root = w.getComputedStyle(w.document.documentElement); const d = w.document.createElement('i'); d.style.color = 'var(--painz-surface2)'; w.document.documentElement.append(d); const want = w.getComputedStyle(d).color; d.remove(); return n && {is: c.backgroundColor, want, font: c.fontFamily}")
-    rec(look and look["is"] == look["want"] and "Plex" in look["font"], "the bar wears the palette and the Painz font", json.dumps(look))
-    rec(r["asked"] and not r["opened"], "a site that sends you to an onion address gets a question first, not a Tor window", json.dumps(r))
-    b.js("Services.prefs.setBoolPref('painz.tor.enabled', false)")
-    b.js("const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor')); w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", ONION + "?q=off")
-    time.sleep(4)
-    r = b.js(bar + "const o = {asked: !!n, before: tabs.some(u => u.includes('q=off'))}; (n?.buttonContainer?.querySelector('button') || n?.querySelector('button'))?.click(); return o")
-    for _ in range(30):
-        time.sleep(2)
-        if b.js(bar + "return tabs.some(u => u.includes('q=off'))"):
-            r["after the button"] = True
-            break
-    rec(r["asked"] and not r["before"] and r.get("after the button"), "with Tor off an onion address offers one button that switches it on and opens it", json.dumps(r))
-    kept = b.wait(seen, [ONION + "?q=" + q for q in ("hi", "again", "site", "off")])
-    rec(kept == [], "onion addresses from an ordinary window are not in the history", json.dumps(kept))
     b.quit()
 
     # The next start: the Tor container exists, but tor was not started. A tab in it (restored, or opened from a menu) must not
@@ -260,9 +230,10 @@ try:
          "win.gBrowser.selectedTab = win.gBrowser.addTab('about:blank', {userContextId: id, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})")
     time.sleep(1)
     b.d.switch_to.window([h for h in b.d.window_handles if h not in before][-1])
-    early = ip()
     visit(f"https://{name('early')}/")
-    rec("IP" not in early, "after a restart a tab in the Tor container goes nowhere until Tor runs", json.dumps({"IsTor": early.get("IsTor")}) if "IP" in early else "refused")
+    early = ip()
+    late = settled()
+    rec(early.get("IsTor") is not False and late.get("IsTor") is True, "after a restart a tab in the Tor container waits for Tor and then loads", json.dumps({"at first": early.get("IsTor"), "then": late.get("IsTor")}))
 
     if pcap and pcap.exists():
         time.sleep(3)

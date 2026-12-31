@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [run, tor, features]
+        suite: [run, tor, tortabs, features]
     name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -85,9 +85,9 @@ jobs:
           set -uo pipefail
           APP="$(ls -d app/*/ | head -1)"
           case "${{ matrix.suite }}" in
-            tor)
+            tor | tortabs)
               sudo tcpdump -Z root -i any -U -s 0 -w "$PWD/net.pcap" 'not net 127.0.0.0/8 or port 53' >/dev/null 2>&1 & sleep 2
-              xvfb-run -a python3 tests/browser/tor.py "$APP" "$PWD/geckodriver" report.md "$PWD/net.pcap" || true
+              xvfb-run -a python3 tests/browser/${{ matrix.suite }}.py "$APP" "$PWD/geckodriver" report.md "$PWD/net.pcap" || true
               sudo pkill tcpdump; sudo rm -f net.pcap ;;
             features)
               mkdir home; PYTHONUSERBASE="$HOME/.local" TZ=Asia/Tokyo HOME="$PWD/home" xvfb-run -a python3 tests/browser/features.py "$APP" "$PWD/geckodriver" report.md || true ;;

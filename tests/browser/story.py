@@ -29,7 +29,7 @@ PEOPLE = {
 }
 FEATURES = ["first run", "start page search", "vertical tabs", "palettes", "accent colour", "tab layout switch",
             "settings privacy level", "protection per site", "workspaces", "Burn (pointer)", "Burn (keyboard)",
-            "command palette", "Tor window", "Tor circuit panel", "onion address", "update check", "uBlock Origin"]
+            "command palette", "Tor tab", "Tor circuit panel", "onion address", "update check", "uBlock Origin"]
 used = set()
 rows = []
 
@@ -427,18 +427,19 @@ try:
     # ---------------- Ravi: checks a booking site over Tor, fast ----------------
     def ravi_tor():
         drv.switch_to.window(main_handle())
-        n0 = len(drv.window_handles)
+        n0 = set(drv.window_handles)
         click_toolbar("painz-tor-button")
-        h = wait(lambda: [x for x in drv.window_handles if x not in drv.window_handles[:n0]] or (len(drv.window_handles) > n0), 240, 2)
-        drv.switch_to.window(drv.window_handles[-1])
+        wait(lambda: set(drv.window_handles) - n0, 30, 1)
+        drv.switch_to.window((set(drv.window_handles) - n0).pop())
+        wait(lambda: chrome("return ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs').PainzTor.running"), 240, 2)
         drv.get("https://check.torproject.org/api/ip")
         body = drv.find_element(By.TAG_NAME, "body").text
         tor = json.loads(body).get("IsTor") is True
         accent = prefs("getComputedStyle(Services.wm.getMostRecentWindow('navigator:browser').document.documentElement).getPropertyValue('--painz-accent').trim()")
-        torwin = chrome("return [...Services.wm.getEnumerator('navigator:browser')].some(w => w.document.documentElement.hasAttribute('painz-tor'))")
+        torwin = chrome("return Services.wm.getMostRecentWindow('navigator:browser').document.documentElement.hasAttribute('painz-tor-tab')")
         got = chrome(f"return {BROWSER}.document.getElementById('painz-tor-button')?.__pz || null")
-        return tor, f"IsTor={tor}; a Tor window exists: {torwin}; the Tor button received {json.dumps(got)}"
-    step("Ravi", "Tor window", "opens a Tor window and checks it goes through Tor", ravi_tor)
+        return tor, f"IsTor={tor}; the window shows it: {torwin}; the Tor button received {json.dumps(got)}"
+    step("Ravi", "Tor tab", "sends his tab through Tor and checks it goes through Tor", ravi_tor)
 
     def ravi_circuit():
         drv.get("https://www.torproject.org/")

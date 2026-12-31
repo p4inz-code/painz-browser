@@ -43,11 +43,12 @@ async function draw(tries = 0) {
   const s = site();
   const inTor = PainzTor.containerId !== null && tab().userContextId === PainzTor.containerId;
   if (!inTor) {
-    p.innerHTML = `<h1>Tor circuit</h1><p class="note">This tab does not go through Tor. Open a Tor window to use Tor.</p>`;
+    p.innerHTML = `<h1>Tor circuit</h1><p class="note">This tab does not go through Tor.</p>
+      <div class="acts"><button type="button" class="btn" data-a="use">Use Tor in this tab</button><button type="button" class="btn" data-a="window">New Tor window</button></div>`;
     return;
   }
   if (!s) {
-    p.innerHTML = `<h1>Tor circuit</h1><p class="note">This page is part of the browser, so it has no circuit.</p>`;
+    p.innerHTML = `<h1>Tor circuit</h1><p class="note">This page is part of the browser, so it has no circuit.</p><div class="acts">${top_.document.documentElement.hasAttribute('painz-tor') ? '' : '<button type="button" class="btn" data-a="leave">Stop using Tor in this tab</button>'}</div>`;
     return;
   }
   p.innerHTML = `<h1>Tor circuit for this site</h1><p class="host">${esc(s)}</p><p class="note">Reading the circuit from tor.</p>`;
@@ -61,7 +62,7 @@ async function draw(tries = 0) {
     <p class="note">The site sees the exit relay, not your address. Each site has its own circuit.</p>
     ${msg ? `<p class="msg" role="status">${esc(msg)}</p>` : ''}
     <div class="acts"><button type="button" class="btn" data-a="circuit">New circuit for this site</button>
-    <button type="button" class="btn" data-a="identity">New identity</button></div>
+    <button type="button" class="btn" data-a="identity">New identity</button>${top_.document.documentElement.hasAttribute('painz-tor') ? '' : '<button type="button" class="btn" data-a="leave">Stop using Tor in this tab</button>'}</div>
     <p class="note">New identity closes every Tor tab and forgets what they stored.</p>`;
 }
 document.addEventListener('click', e => {
@@ -73,7 +74,7 @@ document.addEventListener('click', e => {
     draw(8);
   } else {
     top_.document.getElementById('painz-tor-circuit-panel')?.hidePopup();
-    PainzTor.newIdentity(top_);
+    ({ use: () => PainzTor.useTor(top_), window: () => PainzTor.openWindow(top_), leave: () => PainzTor.leaveTor(top_), identity: () => PainzTor.newIdentity(top_) })[b.dataset.a]();
   }
 });
 draw();

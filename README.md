@@ -79,7 +79,7 @@ You can also [try the interface in your browser](https://p4inz-code.github.io/pa
 | Quiet by default | Telemetry, studies, sponsored tiles and Mozilla background services are off and locked | A ten minute capture of an idle copy showed no Mozilla service. The only hosts were uBlock Origin's own filter lists |
 | uBlock Origin | Blocks ads and trackers from the first launch | The browser tests show known ad requests blocked |
 | Protection per site | Standard, Strict or Maximum, set for one site when it needs it | A test sets a level for one site and reads the difference |
-| Tor window | A separate window through the Tor network, with a circuit for each site and onion addresses | Tested on Linux. It refuses to load when tor is stopped |
+| Tor | Any tab or a separate window through the Tor network, with a circuit for each site and onion addresses | Tested on Linux. It refuses to load when tor is stopped |
 | Burn | Erases tabs, history, cookies and cache in one step | Cookies and history proven gone |
 | Workspaces | Work, home and shopping apart, each with its own logins | Used end to end by the [story test](docs/STORY_TEST.md) |
 | Updates | Looks at Painz's own releases once a day, checks each download and installs when you say so | New. It has not yet moved one real release to the next |

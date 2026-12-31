@@ -21,11 +21,11 @@
 
 ## Network modes
 - Normal windows connect directly. Your IP address is visible to the sites you visit.
-- Tor windows route through the Tor network. Sites see a Tor exit address, not yours. See "What it is not" in the [README](README.md) before relying on this for anonymity.
+- Tor tabs and Tor windows route through the Tor network. Sites see a Tor exit address, not yours. See "What it is not" in the [README](README.md) before relying on this for anonymity.
 - Custom profiles use a proxy or VPN you supply.
 
 ## What stays on your machine
-History, bookmarks, passwords (encrypted, with an optional master password), cookies and settings are stored in your profile folder only. Private and Tor windows leave nothing behind. The **Burn** button wipes everything at once.
+History, bookmarks, passwords (encrypted, with an optional master password), cookies and settings are stored in your profile folder only. Private windows, Tor windows and Tor tabs leave nothing in the history. What sites store in Tor tabs is deleted when the last one closes. The **Burn** button wipes everything at once.
 
 ## Known gaps
 - Safe Browsing is off and locked, so no company is asked about the sites you visit. It also means that Painz does not warn you about a known phishing site.

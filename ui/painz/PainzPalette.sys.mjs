@@ -27,8 +27,9 @@ export function commandList({ tor = false } = {}) {
   for (const [key, p] of Object.entries(PRESETS)) {
     list.push([`theme.${key}`, `Palette: ${p.name}`, "colour color theme look"]);
   }
+  list.push(["tor.tab", "Use Tor in this tab", "onion private"]);
+  list.push(["tor.window", "New Tor window", "onion private"]);
   if (tor) {
-    list.push(["tor.window", "New Tor window", "onion private"]);
     list.push(["tor.newid", "New Tor identity", "onion circuits"]);
   }
   return list.map(([id, label, words]) => ({ id, label, words }));
@@ -92,6 +93,8 @@ export const PainzPalette = {
       T.PainzTheme.set({ reduceMotion: !T.PainzTheme.get().reduceMotion });
     } else if (id.startsWith("theme.")) {
       T.PainzTheme.set({ preset: id.slice(6), accent: null, cut: null, pal: {} });
+    } else if (id === "tor.tab") {
+      ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.useTor(win);
     } else if (id === "tor.window") {
       ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.openWindow(win);
     } else if (id === "tor.newid") {

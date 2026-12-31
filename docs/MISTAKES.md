@@ -159,3 +159,11 @@ What happened: after a restart, a tab in the Tor container connected directly un
 Why: the filter that sends the container through Tor was set up by the button and not by the start of the browser. The browser tests opened a Tor window and looked only at that window.
 
 Check now: `tests/browser/tor.py` restarts Painz with the Tor container in place, looks in the history, the closed windows and the cookies, asks for a page on this computer, and reads a network capture for names that were used only in a Tor window.
+
+## Onion addresses that did not open where people type them (2026-12-31)
+
+What happened: the owner searched with the onion engine in an ordinary tab and got "Server Not Found". The first fix moved the address to a separate Tor window, needed the Tor switch in Settings and failed when tor was not ready yet. The owner was still stuck.
+
+Why: Tor was built and tested as a window you open first. Nobody listed the ways a person reaches an onion address.
+
+Check now: `tests/browser/tortabs.py` starts every case in an ordinary window: typed, searched, bookmarked, from a site, from a menu, in a private window, with Tor off, killed or unable to start, and looks at what stays on the computer.

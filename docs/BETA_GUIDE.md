@@ -33,7 +33,7 @@ There is also a `.tar.xz` archive. Unpack it and start the program in the unpack
 - Ordinary browsing with vertical tabs, a few of your usual sites, and the palettes in Settings.
 - Burn: choose what to erase and check that it did.
 - The protection button on a site: Standard, Strict and Maximum, and what breaks.
-- The Tor window, if you turned the Tor features on: open one, visit a site, open the circuit panel, try New identity.
+- Tor in a tab: type an onion address, or press the Tor button on a page. Open the circuit panel, try New identity. "New Tor window" is in the command palette (`Ctrl+K`).
 - Settings, About: Check for updates.
 - On Windows, Painz Setup's Doctor: run the checks.
 - Only a keyboard: can you reach and use everything? With a screen reader, does everything have a name?

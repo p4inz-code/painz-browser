@@ -4,7 +4,7 @@
 
 // Onion-Location (milestone 3.9). A site can say it also has an onion address by sending an "Onion-Location" header.
 // When the Tor feature is on (painz.tor.enabled), Painz shows an "Onion" button in the toolbar for that page, and the
-// button opens the onion address in the Tor window. Nothing is sent anywhere: the header is read from a response the
+// button opens the onion address through Tor in the same tab. Nothing is sent anywhere: the header is read from a response the
 // browser already received, and nothing happens until the person presses the button.
 //
 // The rules follow the Tor Project's description of Onion-Location: only an HTTPS page may advertise, and the address
@@ -54,7 +54,7 @@ export const PainzOnion = {
       type: "button",
       defaultArea: CustomizableUI.AREA_NAVBAR,
       label: "Onion",
-      tooltiptext: "This site has an onion address. Open it in the Tor window",
+      tooltiptext: "This site has an onion address. Open it through Tor",
       localized: false,
       onCreated(node) {
         node.hidden = true;
@@ -63,7 +63,7 @@ export const PainzOnion = {
         const win = event.target.documentGlobal;
         const entry = self.targets.get(win.gBrowser.selectedBrowser);
         if (entry) {
-          ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.openTab(win, entry.target);
+          ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.useTor(win, { url: entry.target });
         }
       },
     });
@@ -89,7 +89,7 @@ export const PainzOnion = {
     refresh();
   },
 
-  // Show the button only for the page that sent the header, and never inside the Tor window's own container.
+  // Show the button only for the page that sent the header, and never in a Tor tab.
   refresh(win) {
     const node = win.document.getElementById(BUTTON_ID);
     if (!node) {

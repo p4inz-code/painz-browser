@@ -293,19 +293,46 @@ export class PainzStartup {
     win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/setup.html?flow=first");
   }
 
-  // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
+  // The Tor button turns the tab in front into a Tor tab. In a Tor tab it shows the circuit. Only when the person has turned the Tor feature on (milestone 3.8).
   addTor() {
     const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     const { PainzTor } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
+    const showCircuit = event => {
+      const win = event.target.documentGlobal;
+      const doc = win.document;
+      let panel = doc.getElementById("painz-tor-circuit-panel");
+      if (!panel) {
+        panel = doc.createXULElement("panel");
+        panel.id = "painz-tor-circuit-panel";
+        panel.setAttribute("type", "arrow");
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-label", "Tor circuit for this site");
+        doc.getElementById("mainPopupSet").appendChild(panel);
+      }
+      panel.replaceChildren();
+      const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
+      frame.setAttribute("src", "chrome://browser/content/painz/circuit.html");
+      fitPanel(frame);
+      frame.style.width = "340px";
+      frame.style.height = "420px";
+      frame.style.border = "0";
+      panel.appendChild(frame);
+      panel.openPopup(event.target, "bottomright topright");
+    };
     CustomizableUI.createWidget({
       id: "painz-tor-button",
       type: "button",
       defaultArea: CustomizableUI.AREA_NAVBAR,
-      label: "Tor window",
-      tooltiptext: "Open a Tor window",
+      label: "Tor",
+      tooltiptext: "Use Tor in this tab",
       localized: false,
       onCommand(event) {
-        PainzTor.openWindow(event.target.documentGlobal);
+        const win = event.target.documentGlobal;
+        if (PainzTor.isTorTab(win.gBrowser.selectedTab)) {
+          showCircuit(event);
+        } else {
+          PainzTor.useTor(win);
+        }
       },
     });
     // The circuit panel (milestone 3.9): which relays this site's Tor circuit uses, and a new circuit for it.
@@ -316,28 +343,7 @@ export class PainzStartup {
       label: "Tor circuit",
       tooltiptext: "Tor circuit for this site",
       localized: false,
-      onCommand(event) {
-        const win = event.target.documentGlobal;
-        const doc = win.document;
-        let panel = doc.getElementById("painz-tor-circuit-panel");
-        if (!panel) {
-          panel = doc.createXULElement("panel");
-          panel.id = "painz-tor-circuit-panel";
-          panel.setAttribute("type", "arrow");
-          panel.setAttribute("role", "dialog");
-          panel.setAttribute("aria-label", "Tor circuit for this site");
-          doc.getElementById("mainPopupSet").appendChild(panel);
-        }
-        panel.replaceChildren();
-        const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
-        frame.setAttribute("src", "chrome://browser/content/painz/circuit.html");
-        fitPanel(frame);
-        frame.style.width = "340px";
-        frame.style.height = "420px";
-        frame.style.border = "0";
-        panel.appendChild(frame);
-        panel.openPopup(event.target, "bottomright topright");
-      },
+      onCommand: showCircuit,
     });
     CustomizableUI.createWidget({
       id: "painz-tor-newid-button",

@@ -2,16 +2,20 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Tor daemon manager and the Tor window (milestones 3.7 to 3.9).
+// Tor daemon manager, Tor tabs and the Tor window (milestones 3.7 to 3.9).
 //
 // The tor program is the Tor Project's own, pinned by version and SHA-256 (upstream/TOR) and placed in "tor/" beside
-// the browser. Painz starts it only when the person asks for a Tor window, keeps its data in the profile, and stops
-// it when the last Tor window closes.
+// the browser. Painz starts it when a Tor tab needs it, keeps its data in the profile, and stops it when the last Tor
+// tab closes.
 //
-// A Tor window is a window whose tabs all belong to one container. A proxy filter sends every request from that
-// container through Tor's SOCKS port and lets the proxy resolve host names, so DNS does not leave through the normal
-// network. If Tor is not running, the filter points at a closed port, so the container cannot connect directly: it
-// fails closed, never open.
+// A Tor tab is a tab in one container. It can sit in any window, next to ordinary tabs. A Tor window is a private window
+// that holds only Tor tabs. A proxy filter sends every request from that container through Tor's SOCKS port and lets the
+// proxy resolve host names, so DNS does not leave through the normal network. If Tor is not running, the filter points at
+// a closed port, so the container cannot connect directly: it fails closed, never open. A page asked for meanwhile waits
+// until Tor is ready.
+//
+// Tor tabs in an ordinary window: their pages are kept out of the history, the session file, the list of closed tabs, the
+// disk cache and the form history. Their cookies and site data are deleted when the last Tor tab closes.
 //
 // What this does not do: it does not make Painz as anonymous as Tor Browser (design/WORDING.md).
 
@@ -22,7 +26,8 @@ const SOCKS_LINE = /Socks listener listening on port (\d+)|Opened Socks listener
 // Pure: reads Tor's own log and says what it shows. Tested outside the browser.
 export function readTorLog(text) {
   const port = (text.match(SOCKS_LINE) || []).slice(1).find(Boolean);
-  return { ready: READY_LINE.test(text), socksPort: port ? Number(port) : null };
+  const steps = [...text.matchAll(/Bootstrapped (\d+)%/g)];
+  return { ready: READY_LINE.test(text), socksPort: port ? Number(port) : null, percent: steps.length ? Number(steps.at(-1)[1]) : 0 };
 }
 
 export function makeTorrc({ dataDir, logFile, geoip, geoip6, controlPortFile, cookieFile, ownerPid }) {
@@ -61,9 +66,9 @@ export function isLocalHost(host) {
 const STARTING_TEXT = "Starting Tor. This can take a minute or two.";
 const START_ERRORS = {
   "PZ-TOR-01": "Tor is not part of this copy of Painz.",
-  "PZ-TOR-02": "Tor stopped while it was starting. Press Tor window to try again.",
-  "PZ-TOR-04": "Tor stopped. Nothing was sent without it. Press Tor window to start it again.",
-  "PZ-TOR-03": "Tor could not connect in two minutes. Check your connection, then press Tor window to try again.",
+  "PZ-TOR-02": "Tor stopped while it was starting. Try again.",
+  "PZ-TOR-04": "Tor stopped. Nothing was sent without it. Reload the page to start it again.",
+  "PZ-TOR-03": "Tor could not connect in two minutes. Check your connection, then try again.",
 };
 
 export const PainzTor = {
@@ -76,6 +81,7 @@ export const PainzTor = {
   socksPort: null,
   filter: null,
   containerId: null,
+  waiting: new Set(), // windows that are told how far the start is
   restarts: [], // when tor was started again after it ended by itself
 
   get running() {
@@ -264,6 +270,9 @@ export const PainzTor = {
       if (st.socksPort) {
         this.socksPort = st.socksPort;
       }
+      if (st.percent && !st.ready) {
+        this.waiting.forEach(w => this.say(w, `Starting Tor: ${st.percent}%. Your page opens by itself.`, 0));
+      }
       if (st.ready && this.socksPort) {
         this.installFilter();
         return { ok: true, socksPort: this.socksPort };
@@ -312,11 +321,91 @@ export const PainzTor = {
   // Whatever a crash left behind in the container is removed too.
   guard() {
     Services.obs.addObserver(this, "http-on-modify-request");
+    this.keepOffDisk();
+    Services.obs.addObserver({ observe: win => this.watchWindow(win) }, "browser-delayed-startup-finished");
     const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
     const id = ContextualIdentityService.getPublicIdentities().find(i => i.name === TOR_CONTAINER_NAME);
     if (id) {
       this.containerId = id.userContextId;
       this.installFilter();
+      this.forget();
+    }
+  },
+
+  isTorTab(tab) {
+    return this.containerId !== null && tab?.userContextId === this.containerId;
+  },
+
+  // Firefox keeps this much from an ordinary window: visited pages, open and closed tabs, what was typed into forms and the
+  // address bar. Tor tabs are left out of each. The disk cache is handled in observe().
+  keepOffDisk() {
+    Services.obs.addObserver({ observe: browser => {
+      if (this.containerId !== null && Number(browser.getAttribute("usercontextid")) === this.containerId) {
+        browser.setAttribute("disableglobalhistory", "true");
+      }
+    } }, "tabbrowser-browser-element-will-be-inserted");
+    const { TabState } = ChromeUtils.importESModule("resource:///modules/sessionstore/TabState.sys.mjs");
+    const collect = TabState.collect;
+    TabState.collect = (tab, extData) => {
+      const data = collect.call(TabState, tab, extData);
+      return this.isTorTab(tab) ? { entries: [], lastAccessed: data.lastAccessed, hidden: data.hidden, userContextId: data.userContextId, attributes: {}, isPrivate: true } : data;
+    };
+    const { FormHistoryParent } = ChromeUtils.importESModule("resource://gre/actors/FormHistoryParent.sys.mjs");
+    const receive = FormHistoryParent.prototype.receiveMessage;
+    const self = this;
+    FormHistoryParent.prototype.receiveMessage = function (msg) {
+      if (msg.name === "FormHistory:FormSubmitEntries" && self.containerId !== null && this.browsingContext?.originAttributes.userContextId === self.containerId) {
+        return undefined;
+      }
+      return receive.call(this, msg);
+    };
+    const { UrlbarUtils } = ChromeUtils.importESModule("moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs");
+    const { ONION_ENGINES } = ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs");
+    const add = UrlbarUtils.addToFormHistory;
+    UrlbarUtils.addToFormHistory = (input, value, source) => {
+      if (this.isTorTab(input.window?.gBrowser?.selectedTab) || ONION_ENGINES.some(e => e.name === source)) {
+        return Promise.resolve();
+      }
+      return add.call(UrlbarUtils, input, value, source);
+    };
+  },
+
+  // In every window: when the last Tor tab anywhere closes, tor ends and what the Tor sites stored is deleted.
+  watchWindow(win) {
+    const check = () => {
+      const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+      setTimeout(() => this.endIfUnused(), 500);
+    };
+    win.gBrowser.tabContainer.addEventListener("TabClose", e => {
+      if (this.isTorTab(e.target)) {
+        check();
+      }
+    });
+    win.addEventListener("unload", check);
+    const menu = win.document.getElementById("contentAreaContextMenu");
+    const after = win.document.getElementById("context-openlinkintab");
+    if (!menu || !after) {
+      return;
+    }
+    const item = win.document.createXULElement("menuitem");
+    item.id = "painz-open-through-tor";
+    item.setAttribute("label", "Open Link Through Tor");
+    const link = () => (win.gContextMenu?.onLink && /^https?:/.test(win.gContextMenu.linkURL) ? win.gContextMenu.linkURL : "");
+    menu.addEventListener("popupshowing", e => {
+      if (e.target === menu) {
+        item.hidden = !link() || this.isTorTab(win.gBrowser.selectedTab);
+      }
+    });
+    item.addEventListener("command", () => this.useTor(win, { url: link(), keep: true, select: false }));
+    after.after(item);
+  },
+  endIfUnused() {
+    if (this.containerId === null || this.renewing || this.opening.size || this.windows().length) {
+      return;
+    }
+    if (this.proc || this.starting || this.used) {
+      this.used = false;
+      this.stop();
       this.forget();
     }
   },
@@ -333,13 +422,13 @@ export const PainzTor = {
     }
   },
 
-  // The open Tor windows.
+  // The windows that have a Tor tab.
   windows() {
-    return [...Services.wm.getEnumerator("navigator:browser")].filter(w => !w.closed && w.document.documentElement.hasAttribute("painz-tor"));
+    return [...Services.wm.getEnumerator("navigator:browser")].filter(w => !w.closed && w.gBrowser?.tabs.some(t => !t.closing && this.isTorTab(t)));
   },
 
   // tor ended without being asked to. Its tabs are held by the filter meanwhile. It is started again, at most three times in
-  // ten minutes, and the Tor windows say what happened.
+  // ten minutes, and the windows with Tor tabs say what happened.
   async ended(proc) {
     if (this.proc !== proc || this.starting) {
       return; // stop() was called, or start() reports it
@@ -397,7 +486,8 @@ export const PainzTor = {
   },
 
   // Every request passes here before it is sent. From the Tor container, requests to this computer or its network stop here.
-  // From an ordinary tab, a page with an onion address moves to a Tor window: it can not open anywhere else.
+  // A page asked for while tor is not running waits for it. From an ordinary tab, a page with an onion address turns that tab
+  // into a Tor tab: it can not open anywhere else.
   observe(subject) {
     try {
       const channel = subject.QueryInterface(Ci.nsIHttpChannel);
@@ -406,6 +496,12 @@ export const PainzTor = {
       if (uc && uc === this.containerId) {
         if (isLocalHost(host)) {
           channel.cancel(Cr.NS_ERROR_CONNECTION_REFUSED);
+          return;
+        }
+        this.used = true;
+        channel.loadFlags |= Ci.nsIRequest.INHIBIT_PERSISTENT_CACHING;
+        if (!this.running) {
+          this.hold(channel);
         }
       } else if (host.endsWith(".onion")) {
         this.moveOnion(channel);
@@ -413,75 +509,176 @@ export const PainzTor = {
     } catch (e) {}
   },
 
-  moveOnion(channel) {
+  // The tab a page load belongs to, or null when the request is not a page in a tab.
+  tabFor(channel) {
     const li = channel.loadInfo;
     const browser = li.browsingContext?.top?.embedderElement;
     const win = browser?.documentGlobal;
-    if (li.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_DOCUMENT || channel.requestMethod !== "GET" || !win?.gBrowser) {
+    const page = li.externalContentPolicyType === Ci.nsIContentPolicy.TYPE_DOCUMENT && channel.requestMethod === "GET";
+    const tab = page && win?.gBrowser ? win.gBrowser.getTabForBrowser(browser) : null;
+    return tab ? { win, browser, tab } : null;
+  },
+
+  // A Tor tab asked for a page and tor is not running: the page waits, tor starts, and the page loads by itself.
+  hold(channel) {
+    const at = this.tabFor(channel);
+    if (!at) {
       return;
     }
-    // Painz moves the address by itself only when the person typed it, searched or used a bookmark. A site that sends its
+    const url = channel.URI.spec;
+    channel.cancel(Cr.NS_BINDING_ABORTED);
+    this.loadWhenReady(at.win, at.browser, url).catch(e => console.error("Painz Tor tab:", e));
+  },
+
+  async loadWhenReady(win, browser, url) {
+    const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+    await new Promise(r => setTimeout(r, 0)); // the cancelled load ends first
+    browser.painzWaits = url; // only the last address asked for is loaded
+    if (win.closed || !browser.isConnected) {
+      return;
+    }
+    const show = () => {
+      browser.userTypedValue = url;
+      if (win.gBrowser.selectedBrowser === browser) {
+        win.gURLBar.setURI();
+      }
+    };
+    show();
+    const box = win.gBrowser.getNotificationBox(browser);
+    const old = box.getNotificationWithValue("painz-tor-failed");
+    if (old) {
+      box.removeNotification(old);
+    }
+    const wait = !this.running;
+    if (wait) {
+      this.waiting.add(win);
+      this.say(win, STARTING_TEXT, 0);
+    }
+    const started = await this.start();
+    if (wait && this.waiting.delete(win)) {
+      if (browser.isConnected) {
+        this.sayResult(win, started);
+      } else {
+        this.say(win, "", 1); // its tab was closed meanwhile
+      }
+    }
+    if (win.closed || !browser.isConnected || browser.painzWaits !== url) {
+      return;
+    }
+    browser.painzWaits = null;
+    if (started.ok) {
+      browser.loadURI(Services.io.newURI(url), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      return;
+    }
+    show();
+    await box.appendNotification("painz-tor-failed", {
+      label: `${START_ERRORS[started.error] || START_ERRORS["PZ-TOR-02"]} (${started.error})`,
+      priority: box.PRIORITY_WARNING_HIGH,
+    }, [{ label: "Try again", accessKey: "T", callback: () => { this.loadWhenReady(win, browser, url); } }]);
+  },
+
+  // Turns a tab into a Tor tab, in the same place, with the address it shows or another one. The page before it is not kept:
+  // a container can not be changed on an open tab, so a new tab takes the place of the old one.
+  useTor(win, { tab = win.gBrowser.selectedTab, url, keep = false, select = tab.selected } = {}) {
+    Services.prefs.setBoolPref("painz.tor.enabled", true);
+    const id = this.ensureContainer();
+    this.installFilter(); // before anything loads, so nothing can connect directly
+    this.used = true;
+    const g = win.gBrowser;
+    const shown = tab.linkedBrowser.currentURI?.spec || "";
+    const target = url || (/^https?:/.test(shown) ? shown : "");
+    if (!url && tab.userContextId === id) {
+      return tab;
+    }
+    const tor = g.addTab("about:blank", {
+      userContextId: id,
+      tabIndex: tab._tPos + 1,
+      tabGroup: tab.group,
+      pinned: tab.pinned && !keep,
+      skipAnimation: true,
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    });
+    if (select) {
+      g.selectedTab = tor;
+    }
+    if (!keep) {
+      tab.linkedBrowser.userTypedValue = null; // else the list of closed tabs keeps the address
+      g.removeTab(tab, { animate: false, skipPermitUnload: true });
+    }
+    if (target) {
+      this.loadWhenReady(win, tor.linkedBrowser, target).catch(e => console.error("Painz Tor tab:", e));
+    } else {
+      if (select) {
+        win.gURLBar.select();
+      }
+      const wait = !this.running;
+      if (wait) {
+        this.waiting.add(win);
+        this.say(win, "Starting Tor for this tab.", 0);
+      }
+      this.start().then(r => { if (wait && this.waiting.delete(win)) { this.sayResult(win, r); } });
+    }
+    return tor;
+  },
+
+  // Turns a Tor tab back into an ordinary one. It opens empty: loading the same address would tell the network what was read.
+  leaveTor(win, tab = win.gBrowser.selectedTab) {
+    if (!this.isTorTab(tab) || win.document.documentElement.hasAttribute("painz-tor")) {
+      return;
+    }
+    const plain = win.gBrowser.addTrustedTab(win.BROWSER_NEW_TAB_URL, { tabIndex: tab._tPos + 1, tabGroup: tab.group, skipAnimation: true });
+    win.gBrowser.selectedTab = plain;
+    win.gBrowser.removeTab(tab, { animate: false });
+    this.say(win, "This tab does not use Tor now.");
+  },
+
+  moveOnion(channel) {
+    const li = channel.loadInfo;
+    const at = this.tabFor(channel);
+    if (!at) {
+      return;
+    }
+    const { win, browser, tab } = at;
+    // Painz does it by itself only when the person typed the address, searched or used a bookmark. A site that sends its
     // visitors to an onion address made for each of them could tell who they are, so then Painz asks first.
     const own = li.triggeringPrincipal?.isSystemPrincipal && !li.redirectChain.some(r => !r.principal?.isSystemPrincipal);
-    const on = Services.prefs.getBoolPref("painz.tor.enabled", false);
     const url = channel.URI.spec;
     channel.cancel(Cr.NS_BINDING_ABORTED); // it can not load here, and nothing was sent yet
     const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
     setTimeout(() => {
-      const tab = win.closed ? null : win.gBrowser.getTabForBrowser(browser);
-      if (!tab) {
+      if (win.closed || !tab.isConnected || tab.closing) {
         return;
       }
-      if (!own || !on) {
-        this.askOnion(win, browser, url, on).catch(e => console.error("Painz onion question:", e));
-        return;
+      if (own) {
+        this.useTor(win, { tab, url });
+      } else {
+        this.askOnion(win, browser, url).catch(e => console.error("Painz onion question:", e));
       }
-      if (tab.selected) {
-        win.gURLBar.handleRevert();
-      }
-      // A tab that was opened only for this address has nothing left to show.
-      if (win.gBrowser.tabs.length > 1 && browser.currentURI?.spec === "about:blank") {
-        win.gBrowser.removeTab(tab);
-      }
-      this.openTab(win, url);
     }, 0);
   },
 
   // A bar above the page with one button, so nothing opens before the person says so.
-  async askOnion(win, browser, url, on) {
+  async askOnion(win, browser, url) {
     const box = win.gBrowser.getNotificationBox(browser);
     const old = box.getNotificationWithValue("painz-onion");
     if (old) {
       box.removeNotification(old);
     }
     const bar = await box.appendNotification("painz-onion", {
-      label: on ? "This page wants to open an onion address. It opens only through Tor." : "This is an onion address. It opens only through Tor, and Tor is switched off.",
+      label: "This page wants to open an onion address. It opens only through Tor.",
       priority: box.PRIORITY_INFO_HIGH,
     }, [{
-      label: on ? "Open in Tor window" : "Switch Tor on and open",
+      label: "Open through Tor",
       accessKey: "O",
       callback: () => {
-        Services.prefs.setBoolPref("painz.tor.enabled", true);
-        this.openTab(win, url);
+        const tab = win.gBrowser.getTabForBrowser(browser);
+        // The page that asked stays open. A tab opened only for this address has nothing to keep.
+        this.useTor(win, { tab, url, keep: !/^about:blank/.test(browser.currentURI?.spec || "about:blank"), select: true });
       },
     }]);
     if (bar) {
       bar.persistence = 1;
     }
-  },
-
-  // Opens an address through Tor: in the Tor window that is open, or in a new one.
-  async openTab(parentWindow, url) {
-    const win = this.running ? this.windows().pop() : null;
-    if (!win) {
-      return this.openWindow(parentWindow, url);
-    }
-    win.gBrowser.selectedTab = win.gBrowser.addTab(url, {
-      userContextId: this.ensureContainer(),
-      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
-    });
-    win.focus();
-    return { ok: true, socksPort: this.socksPort };
   },
 
   // New identity (milestone 3.9): forget everything the Tor container stored, close its tabs, restart tor so it builds
@@ -508,7 +705,7 @@ export const PainzTor = {
         continue;
       }
       let fresh = null;
-      if (tor.length === w.gBrowser.tabs.length) {
+      if (tor.length === w.gBrowser.tabs.length || (w === parentWindow && !kept)) {
         fresh = w.gBrowser.addTab("about:blank", { userContextId: id, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
         w.gBrowser.selectedTab = fresh;
         kept = kept || fresh;
@@ -558,6 +755,7 @@ export const PainzTor = {
       return started;
     }
     const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
+    Services.prefs.setBoolPref("painz.tor.enabled", true);
     // A private window: its tabs are never written to the history, the list of closed windows, the session file or the disk
     // cache, and cookies stay in memory. The container on top of it is what sends it through tor.
     const win = BrowserWindowTracker.openWindow({ openerWindow: parentWindow, args: null, private: true });
@@ -577,13 +775,6 @@ export const PainzTor = {
       }
     }
     this.guardWindow(win, id);
-    win.addEventListener("unload", () => {
-      const left = BrowserWindowTracker.orderedWindows.some(w => w !== win && w.gBrowser.tabs.some(t => t.userContextId === id));
-      if (!left && !this.opening.size) {
-        this.stop();
-        this.forget();
-      }
-    });
     return { ok: true, socksPort: started.socksPort };
   },
 };
