@@ -5,6 +5,7 @@
     "DisableFirefoxStudies": true,
     "DisableFeedbackCommands": true,
     "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
     "HttpsOnlyMode": "enabled",
@@ -68,6 +69,11 @@
     },
     "DisableSystemAddonUpdate": true,
     "ExtensionUpdate": false,
+    "ExtensionSettings": {
+      "uBlock0@raymondhill.net": {
+        "private_browsing": true
+      }
+    },
     "DisableFirefoxAccounts": true,
     "NetworkPrediction": false,
     "CaptivePortal": false,

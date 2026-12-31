@@ -27,7 +27,7 @@ export function parseCircuitStatus(text) {
     for (const p of m[4].matchAll(/([A-Z_]+)=("(?:[^"\\]|\\.)*"|[^ ]+)/g)) {
       kv[p[1]] = p[2].startsWith('"') ? p[2].slice(1, -1).replace(/\\(.)/g, "$1") : p[2];
     }
-    out.push({ id: m[1], status: m[2], path, purpose: kv.PURPOSE || "", username: kv.SOCKS_USERNAME || "" });
+    out.push({ id: m[1], status: m[2], path, purpose: kv.PURPOSE || "", username: kv.SOCKS_USERNAME || "", password: kv.SOCKS_PASSWORD || "" });
   }
   return out;
 }
@@ -35,8 +35,10 @@ export function parseCircuitStatus(text) {
 // The circuit a site uses now: the newest built circuit with that site's user name that carries its traffic. Since tor
 // 0.4.8 that is often a Conflux circuit (two linked circuits for one connection, purpose CONFLUX_LINKED), not GENERAL.
 const SITE_PURPOSES = new Set(["GENERAL", "CONFLUX_LINKED"]);
-export function circuitFor(circuits, site) {
-  const mine = circuits.filter(c => c.status === "BUILT" && SITE_PURPOSES.has(c.purpose) && c.username === site && c.path.length);
+// With `pass` (the SOCKS password Painz uses for the site now) the circuit it had before "New circuit" does not count: tor's
+// list is not in order of use, so that one could come last.
+export function circuitFor(circuits, site, pass = null) {
+  const mine = circuits.filter(c => c.status === "BUILT" && SITE_PURPOSES.has(c.purpose) && c.username === site && (pass === null || c.password === pass) && c.path.length);
   return mine.length ? mine[mine.length - 1] : null;
 }
 
@@ -166,7 +168,7 @@ class Control {
 export const PainzTorControl = {
   // Reads the circuit the given site uses now. Returns { ok: true, hops: [{ role, nick, country }] } or { ok: false, error }.
   async circuitFor(site) {
-    const { PainzTor } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
+    const { PainzTor, socksAuth } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
     if (!PainzTor.running) {
       return { ok: false, error: "PZ-TOR-05", message: "Tor is not running. Open a Tor window to start it." };
     }
@@ -184,7 +186,7 @@ export const PainzTorControl = {
         throw new Error("authentication refused");
       }
       const status = await ctl.send("GETINFO circuit-status");
-      const c = circuitFor(parseCircuitStatus(status.lines.join("\n").replace(/^250[+-]circuit-status=/m, "")), site);
+      const c = circuitFor(parseCircuitStatus(status.lines.join("\n").replace(/^250[+-]circuit-status=/m, "")), site, socksAuth(site, PainzTor.identity, PainzTor.siteRounds.get(site)).pass);
       if (!c) {
         return { ok: true, hops: [], note: "This site has no circuit yet. It gets one when it next loads." };
       }

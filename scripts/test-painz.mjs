@@ -6,10 +6,15 @@ import { validName, listFrom, COLORS } from "../ui/painz/PainzWorkspaces.sys.mjs
 import { ONION_ENGINES, isOnionUrl } from "../ui/painz/PainzSearch.sys.mjs";
 import { onionTarget, pageKey } from "../ui/painz/PainzOnion.sys.mjs";
 import { statusFor } from "../ui/painz/PainzStatus.sys.mjs";
-import { readTorLog, makeTorrc, socksAuth } from "../ui/painz/PainzTor.sys.mjs";
+import { readTorLog, makeTorrc, socksAuth, isLocalHost } from "../ui/painz/PainzTor.sys.mjs";
 import { parseCircuitStatus, circuitFor, relayAddress, countryCode, controlPortFrom, splitReplies } from "../ui/painz/PainzTorControl.sys.mjs";
 import { parseVersion, compareVersions, pickUpdate, assetFor, parseSha256, checkDue, DAY_MS } from "../ui/painz/PainzUpdate.sys.mjs";
-import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
+import { sanitize, resolve, checks, buildCss, pageVars, exportTheme, importTheme, contrast, inkFor, torAccent, levelColors, effectStops, windowVars, windowSheet, builtinPagesSheet, linkColor, EFFECTS, PRESETS, DEFAULTS } from "../ui/painz/PainzTheme.sys.mjs";
+
+// PainzSetup imports by its address inside the browser, so its one pure function is read out of the file.
+import { readFileSync } from "node:fs";
+const setupSource = readFileSync(new URL("../ui/painz/PainzSetup.sys.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const removeLaterScript = new Function(setupSource.match(/export (function removeLaterScript[\s\S]*?\n})\n/)[1] + "; return removeLaterScript;")();
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -42,10 +47,10 @@ t("broken JSON reads as an empty list", () => assert.deepEqual(parseList("{nope"
 t("strict keeps the accessibility settings", () => {
   for (const k of ["CSSPrefersColorScheme", "CSSPrefersReducedMotion", "CSSPrefersContrast"]) assert.ok(LEVELS.strict.includes("-" + k));
 });
-t("tor log: not ready yet", () => assert.deepEqual(readTorLog("Bootstrapped 10% (conn)"), { ready: false, socksPort: null }));
+t("tor log: not ready yet", () => assert.deepEqual(readTorLog("Bootstrapped 10% (conn)"), { ready: false, socksPort: null, percent: 10 }));
 t("tor log: ready with a port", () => {
   const r = readTorLog("Opened Socks listener connection (ready) on 127.0.0.1:41253\nBootstrapped 100% (done): Done");
-  assert.deepEqual(r, { ready: true, socksPort: 41253 });
+  assert.deepEqual(r, { ready: true, socksPort: 41253, percent: 100 });
 });
 t("torrc is client-only and logs to the file", () => {
   const rc = makeTorrc({ dataDir: "/d", logFile: "/d/tor.log" });
@@ -90,7 +95,7 @@ t("palette: ids are unique and every command has words", () => {
   const l = commandList({ tor: true });
   assert.equal(new Set(l.map(c => c.id)).size, l.length);
   assert.ok(l.every(c => c.label && c.words));
-  assert.ok(l.some(c => c.id === "tor.window") && !commandList().some(c => c.id === "tor.window"));
+  assert.ok(l.some(c => c.id === "tor.newid") && !commandList().some(c => c.id === "tor.newid") && commandList().some(c => c.id === "tor.tab"));
 });
 t("palette: every typed word must match, in any order", () => {
   const l = commandList();
@@ -147,6 +152,10 @@ t("tor circuits: a site gets its newest built circuit, never another site's", ()
   const c = circuitFor(parseCircuitStatus(STATUS), "example.org");
   assert.equal(c.id, "8");
   assert.equal(circuitFor(parseCircuitStatus(STATUS), "nobody.example"), null);
+  for (const h of ["localhost", "a.localhost", "127.0.0.1", "127.9.9.9", "[::1]", "10.0.0.5", "192.168.1.1", "172.16.0.1", "172.31.9.9", "169.254.1.1", "0.0.0.0", "nas.local", "[fd00::1]", "[::ffff:7f00:1]"]) assert.ok(isLocalHost(h), h);
+  for (const h of ["example.org", "10.example.org", "172.32.0.1", "8.8.8.8", "localhost.example.org", "fd.org", "[2606:4700::1]", ""]) assert.ok(!isLocalHost(h), h);
+  const two = ["1:1", "1:0"].map((p, i) => ({ id: String(i), status: "BUILT", purpose: "GENERAL", username: "a.org", password: p, path: [{}] }));
+  assert.equal(circuitFor(two, "a.org", "1:1").id, "0"); // the old circuit comes last in tor's list
 });
 t("tor circuits: a site's Conflux circuit counts (tor 0.4.8 joins two linked circuits for one connection)", () => {
   const conflux = [
@@ -302,5 +311,25 @@ t("torrc: the control port is local, needs the cookie, and is off without its fi
   const on = makeTorrc({ dataDir: "/d", logFile: "/d/l", controlPortFile: "/d/cp", cookieFile: "/d/ck" });
   assert.ok(on.includes("ControlPort auto") && on.includes("CookieAuthentication 1") && on.includes("CookieAuthFile /d/ck") && on.includes("ControlPortWriteToFile /d/cp"));
   assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("ControlPort 0"));
+});
+t("theme: Firefox's own pages get the palette, and a site's own about:blank does not", () => {
+  for (const k of Object.keys(PRESETS)) {
+    const css = builtinPagesSheet({ preset: k });
+    assert.ok(css.includes(`--background-color-canvas:${resolve({ preset: k }).pal.bg} !important`), k);
+    assert.ok(!/undefined|NaN/.test(css), k);
+  }
+  const re = new RegExp("^" + builtinPagesSheet({}).match(/regexp\("([^"]+)"\)/)[1] + "$");
+  assert.ok(re.test("about:preferences") && re.test("about:neterror?e=x") && !re.test("about:blank") && !re.test("about:srcdoc") && !re.test("https://a.test/"));
+});
+t("torrc: tor stops when the Painz that started it is gone", () => {
+  assert.ok(makeTorrc({ dataDir: "/d", logFile: "/d/l", ownerPid: 4242 }).includes("__OwningControllerProcess 4242\n"));
+  assert.ok(!makeTorrc({ dataDir: "/d", logFile: "/d/l" }).includes("OwningController"));
+});
+t("setup: the remove-later helper waits for one process and names only its own folders", () => {
+  const s = removeLaterScript(4242, ["C:\\Users\\A B\\Programs\\Painz", "C:\\100%\\Painz"]);
+  assert.ok(s.includes('"PID eq 4242"') && s.includes('rmdir /s /q "C:\\Users\\A B\\Programs\\Painz"'));
+  assert.ok(s.includes('rmdir /s /q "C:\\100%%\\Painz"'), "a percent sign in a folder name is doubled");
+  assert.equal(s.match(/rmdir/g).length, 4);
+  assert.ok(s.split("\n").every(l => l === "" || l.endsWith("\r")), "cmd needs Windows line ends");
 });
 console.log(`${n} tests passed`);

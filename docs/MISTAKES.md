@@ -135,3 +135,35 @@ Check now: a unit test covers the text, address and action colours of the dropdo
 What happened: `preview-chrome-pages.py` had stopped working after page scripts moved to their own files, so design changes to Settings and first run could not be looked at without a build. That is part of why their faults reached the owner.
 
 Check now: `make-next-preview.py` builds on it and shows the same pages, so a broken preview is seen the next time a design is shown.
+
+## Setup said it worked when it had not, and uninstall forgot the profile (2026-12-30)
+
+What happened: on the owner's PC an update with Painz open changed nothing and ended with exit code 0. "Remove everything" would have left the whole Painz profile on the computer. Every run of the setup also left its unpacked files in the temp folder.
+
+Why: the install test ran one clean install and one uninstall, on a machine without a Painz profile and with Painz closed. A note in that test said the launcher may not pass the exit code on. That was the bug itself, written down as a fact of life and worked around.
+
+Check now: `installer-test.yml` updates with Painz open, updates while Painz closes, uninstalls from the installed copy, and uninstalls with a Painz profile and a Firefox profile in place. It fails when the program's exit code differs from the result it reported. `package-windows.yml` runs the finished setup and fails if anything stays in the temp folder.
+
+## Mozilla's fox on Painz's own error page (2026-12-30)
+
+What happened: the page a person sees when a site cannot be reached showed Mozilla's fox next to "Painz can't connect". So did the site information panel and several empty lists. Painz replaced three fox pictures and nobody looked for the rest.
+
+Why: the brand scan reads text, not pictures, and no test looked at an error page.
+
+Check now: `scripts/brand-art.py` runs before every build and in the quick check on every push to a pull request. It stops when a listed picture is gone or when Firefox has a fox picture that is not listed. It goes by file name, so a fox in a file with another name still needs a person's eyes.
+
+## A Tor tab that went out without Tor (2026-12-31)
+
+What happened: after a restart, a tab in the Tor container connected directly until the first Tor window was opened. Pages from Tor windows were in the history, although `PRIVACY.md` says they leave nothing behind. Sites in a Tor window could reach programs on the same computer.
+
+Why: the filter that sends the container through Tor was set up by the button and not by the start of the browser. The browser tests opened a Tor window and looked only at that window.
+
+Check now: `tests/browser/tor.py` restarts Painz with the Tor container in place, looks in the history, the closed windows and the cookies, asks for a page on this computer, and reads a network capture for names that were used only in a Tor window.
+
+## Onion addresses that did not open where people type them (2026-12-31)
+
+What happened: the owner searched with the onion engine in an ordinary tab and got "Server Not Found". The first fix moved the address to a separate Tor window, needed the Tor switch in Settings and failed when tor was not ready yet. The owner was still stuck.
+
+Why: Tor was built and tested as a window you open first. Nobody listed the ways a person reaches an onion address.
+
+Check now: `tests/browser/tortabs.py` starts every case in an ordinary window: typed, searched, bookmarked, from a site, from a menu, in a private window, with Tor off, killed or unable to start, and looks at what stays on the computer.

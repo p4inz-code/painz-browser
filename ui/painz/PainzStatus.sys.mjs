@@ -9,7 +9,7 @@
 import { levelOf, parseList, LEVELS } from "./PainzShield.sys.mjs";
 
 const NS = "http://www.w3.org/1999/xhtml";
-const LABELS = { standard: "Standard protection", strict: "Strict protection", torlevel: "Tor-level protection", tor: "Tor window" };
+const LABELS = { standard: "Standard protection", strict: "Strict protection", torlevel: "Maximum protection", tor: "Tor tab" };
 
 // Pure: the words for the bar, from the site, the saved overrides and the container. Tested outside the browser.
 export function statusFor({ host, list, globalOverrides, torContainer }) {
@@ -61,9 +61,12 @@ export const PainzStatus = {
         // Each mode has its own badge (shield button and status bar), so anyone can tell at a glance which one is on.
         const mode = s.net === "tor" ? "tor" : s.fp;
         fp.textContent = LABELS[mode] || "Custom protection";
-        net.textContent = s.net === "tor" ? "Through Tor" : "Direct";
+        net.textContent = s.net === "tor" ? "Through Tor" : "Not through Tor";
         bar.dataset.net = s.net;
         doc.documentElement.setAttribute("painz-level", mode);
+        // The whole window takes Tor's accent while a Tor tab is in front, so it is never mistaken for an ordinary one.
+        doc.documentElement.toggleAttribute("painz-tor-tab", s.net === "tor");
+        doc.getElementById("painz-tor-button")?.setAttribute("tooltiptext", s.net === "tor" ? "This tab uses Tor. Show its circuit" : "Use Tor in this tab");
       } catch (e) {}
     };
     const tick = () => {

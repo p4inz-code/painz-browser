@@ -25,7 +25,7 @@ const { PainzShield } = ChromeUtils.importESModule("resource:///modules/painz/Pa
 const TIERS = [
   ['standard', 'Standard', 'The default. Resists the most common fingerprinting methods. Few sites break.'],
   ['strict', 'Strict', 'Resists more. Some sites may look or behave differently. Your dark mode, contrast and reduced motion settings still work.'],
-  ['torlevel', 'Tor-level', 'Resists everything Painz can. Many sites will break. It also hides your colour scheme and motion settings from the site.'],
+  ['torlevel', 'Maximum', 'Resists everything Painz can. Many sites will break. It does not use Tor. It also hides your colour scheme and motion settings from the site.'],
 ];
 const top_ = window.top;
 const host = () => { try { const u = top_.gBrowser.currentURI; return /^https?$/.test(u.scheme) ? u.host : ''; } catch (e) { return ''; } };

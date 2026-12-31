@@ -538,7 +538,7 @@ code,kbd,.mono,.code,.fetch dl,.trk,.logbox,.gb,.db,.pwv{font-family:var(--mono)
 
 /* A choice tile (radio-like). Used by setup, first run, the settings page and the protection panel. */
 .pick{--cut:12px;--fill:var(--surface2);--edge:var(--line);padding:15px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%}
-.pick:hover:not(:disabled){--edge:var(--bstrong);--fill:var(--surface3)}
+.pick:hover:not(:disabled){--edge:var(--bstrong)}
 .pick[aria-checked=true]{--edge:var(--accent-text);--fill:var(--surface3)}
 .pick b{font:600 14px/1.3 var(--ui);display:block}.pick span{color:var(--dim);font-size:13px;line-height:1.5}
 

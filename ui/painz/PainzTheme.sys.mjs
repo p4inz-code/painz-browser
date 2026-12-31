@@ -116,7 +116,7 @@ export function linkColor(r) {
   return on.every(c => contrast(r.accent, c) >= 4.5) ? r.accent : r.pal.text;
 }
 
-// The colour of each protection level's badge, per palette: Standard uses the text colour, Strict the accent, Tor-level a
+// The colour of each protection level's badge, per palette: Standard uses the text colour, Strict the accent, Maximum a
 // warning colour, a Tor window its own Tor accent. Each is at least 3:1 on the toolbar, as a control must be.
 export function levelColors(r) {
   const light = r.scheme === "light";
@@ -263,6 +263,9 @@ export function windowSheet(state) {
   --panel-background-color:var(--painz-surface) !important;--panel-text-color:var(--painz-text) !important;--panel-border-color:var(--painz-bstrong) !important;
   --sidebar-background-color:var(--painz-surface) !important;--sidebar-text-color:var(--painz-text) !important;
   --toolbarbutton-icon-fill:var(--painz-text) !important;
+  --urlbar-box-background-color:var(--painz-surface3) !important;--urlbar-box-text-color:var(--painz-text) !important;
+  --urlbar-box-background-color-focus:var(--painz-surface3) !important;--urlbar-box-background-color-hover:var(--painz-surface3) !important;
+  --urlbar-box-background-color-active:var(--painz-surface3) !important;--urlbar-box-text-color-hover:var(--painz-text) !important;
   --toolbarbutton-background-color-hover:var(--painz-surface3) !important;--toolbarbutton-background-color-active:var(--painz-surface3) !important;
   --urlbarview-background-color-hover:var(--painz-surface3) !important;--urlbarview-background-color-selected:var(--painz-surface3) !important;
   --urlbarview-text-color-selected:var(--painz-text) !important;--urlbarview-text-color-action:var(--painz-link) !important;
@@ -271,7 +274,14 @@ export function windowSheet(state) {
   --tab-min-height:var(--painz-tab-h) !important;--tab-min-width:var(--painz-tab-w) !important;
   color-scheme:var(--painz-scheme) !important;
 }
-:root[painz-tor]{--painz-accent:var(--painz-tor-accent) !important;--painz-ink:var(--painz-tor-ink) !important}
+:root:is([painz-tor],[painz-tor-tab]){--painz-accent:var(--painz-tor-accent) !important;--painz-ink:var(--painz-tor-ink) !important}
+:root:is([painz-tor],[painz-tor-tab]) :is(#userContext-label,#userContext-indicator,#userContext-icons){color:var(--painz-accent) !important;fill:var(--painz-accent) !important}
+:root[painz-tor] .tab-context-line,:root[painz-tor-tab] .tabbrowser-tab[selected] .tab-context-line{background-color:var(--painz-accent) !important}
+notification-message{background-color:var(--painz-surface2) !important;color:var(--painz-text) !important;border:1px solid var(--painz-bstrong) !important;border-radius:0 !important;box-shadow:none !important;font-family:var(--painz-font) !important;font-size:var(--painz-fs) !important;
+  --message-bar-icon-color:var(--painz-accent) !important;--info-icon-color:var(--painz-accent) !important;--message-bar-text-color:var(--painz-text) !important}
+notification-message::before{background:var(--painz-accent) !important;border-radius:0 !important}
+notification-message button.notification-button{appearance:none !important;background-color:var(--painz-accent) !important;color:var(--painz-ink) !important;border:0 !important;border-radius:0 !important;padding:5px 14px !important;font:600 var(--painz-fs) var(--painz-font) !important}
+notification-message button.notification-button:is(:hover,:focus-visible){outline:2px solid var(--painz-text) !important;outline-offset:2px !important}
 #navigator-toolbox,#TabsToolbar{background-color:var(--painz-bg) !important}
 #sidebar-main,sidebar-main,#sidebar-box,#vertical-tabs{background-color:var(--painz-surface) !important;color:var(--painz-text) !important}
 #nav-bar,#PersonalToolbar,toolbar{background-color:var(--painz-surface) !important;color:var(--painz-text) !important}
@@ -291,6 +301,7 @@ ${r.tabs.closeAlways ? ".tabbrowser-tab:not([pinned]) .tab-close-button{display:
 #urlbar-background,.urlbar-background{background-color:var(--painz-surface2) !important;border:1px solid var(--painz-bstrong) !important}
 #urlbar[focused] > .urlbar-background{border-color:var(--painz-accent) !important}
 #urlbar-input,.urlbar-input,.urlbarView,.urlbarView-title,.urlbarView-tags{color:var(--painz-text) !important}
+#urlbar-input::placeholder,.urlbar-input::placeholder,.searchbar-textbox::placeholder{color:var(--painz-dim) !important;opacity:1 !important}
 .urlbarView-url,.urlbarView-action{color:var(--painz-link) !important}
 panel,menupopup,.panel-arrowcontent{background-color:var(--painz-surface) !important;color:var(--painz-text) !important;border-color:var(--painz-bstrong) !important}
 menuitem:hover,menu:hover,.subviewbutton:hover{background-color:var(--painz-surface3) !important}
@@ -300,6 +311,55 @@ ${r.reduceMotion ? "*,*::before,*::after{animation:none !important;transition:no
 }
 
 // The whole look as one style sheet, for the screenshot tools and the tests.
+// The colours of Firefox's own pages (Settings, Add-ons, Passwords, error pages, the history window). Without this they are
+// white with blue buttons in the middle of a dark palette. It sets the names of Firefox's design system, so every page
+// follows. about:blank is left out: sites use it for their own empty frames.
+export function builtinPagesSheet(state) {
+  const r = resolve(state);
+  const p = r.pal;
+  const rule = names => names.map(([k, v]) => `--${k}:${v} !important;`).join("");
+  return `@-moz-document regexp("about:(?!blank|srcdoc).+"), url-prefix("chrome://browser/content/places/") {
+  :root{color-scheme:${r.scheme} !important;${rule([
+    ["background-color-canvas", p.bg], ["background-color-box", p.surface], ["background-color-list-item-hover", p.surface3],
+    ["text-color", p.text], ["text-color-deemphasized", p.dim], ["icon-color", p.text],
+    ["border-color", p.bstrong], ["border-color-deemphasized", p.line], ["border-color-interactive", p.bstrong],
+    ["card-border-color", p.line], ["sidebar-border-color", p.line],
+    ["color-accent-primary", r.accent], ["color-accent-primary-hover", mixHex(r.accent, p.text, 0.18)],
+    ["color-accent-primary-active", mixHex(r.accent, p.text, 0.3)], ["color-accent-primary-selected", r.accent],
+    ["button-text-color-primary", r.ink], ["button-text-color", p.text], ["button-background-color", p.surface3],
+    ["button-background-color-hover", mixHex(p.surface3, p.text, 0.1)], ["button-background-color-active", mixHex(p.surface3, p.text, 0.18)],
+    ["input-text-background-color", p.surface2], ["input-text-color", p.text],
+    ["link-color", linkColor(r)], ["link-color-hover", linkColor(r)], ["link-color-active", linkColor(r)],
+    ["focus-outline-color", r.accent], ["table-header-background-color", p.surface3], ["table-header-text-color", p.text],
+    ["table-row-background-color", p.surface], ["table-row-background-color-alternate", p.surface2],
+    ["toolbar-background-color", p.surface], ["toolbar-text-color", p.text],
+    ["toolbar-field-background-color", p.surface2], ["toolbar-field-text-color", p.text],
+    ["sidebar-background-color", p.surface], ["sidebar-text-color", p.text],
+  ])}}
+  :root, body{background-color:${p.bg} !important;color:${p.text} !important;}
+}
+@-moz-document url-prefix("about:firefoxview") {
+  :root{${rule([
+    ["fxview-background-color", p.bg], ["fxview-background-color-secondary", p.surface], ["fxview-text-primary-color", p.text],
+    ["fxview-text-secondary-color", p.dim], ["fxview-text-color-hover", p.text], ["fxview-primary-action-background", linkColor(r)],
+    ["fxview-element-background-hover", p.surface3], ["fxview-element-background-active", p.surface3],
+    ["fxview-indicator-stroke-color-hover", p.bstrong],
+  ])}}
+}
+@-moz-document url-prefix("chrome://browser/content/places/") {
+  #placesToolbox, #placesToolbar, #placesView, #placesList, #placeContent, #detailsPane, #infoPane, #contentView, tree, treechildren, treecols, treecol{
+    background-color:${p.surface} !important;color:${p.text} !important;border-color:${p.line} !important;}
+}
+@-moz-document url-prefix("about:privatebrowsing") {
+  html.private, html.private body{background:${p.bg} !important;}
+  content-search-handoff-ui{${rule([
+    ["content-search-handoff-ui-background-color", p.surface2], ["content-search-handoff-ui-color", p.text],
+    ["content-search-handoff-ui-unfocused-border-color", p.bstrong], ["content-search-handoff-ui-fakefocus-border-color", r.accent],
+  ])}}
+  .info-border{background:none !important;box-shadow:none !important;padding:0 !important;}
+  .promo, .info{background-color:${p.surface} !important;border-color:${p.bstrong} !important;box-shadow:none !important;}
+}`;
+}
 export function buildCss(state) {
   return `:root{${Object.entries(windowVars(state)).map(([k, v]) => `${k}:${v}`).join(";")}}\n${windowSheet(state)}`;
 }
@@ -361,7 +421,25 @@ export const PainzTheme = {
       console.error("Painz theme could not be applied:", ex);
     }
   },
+  // Registered for the whole program, so it reaches pages in every process and every window.
+  applyToBuiltinPages() {
+    try {
+      const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+      const uri = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(builtinPagesSheet(this.get())));
+      if (this.pagesSheet?.spec === uri.spec) {
+        return;
+      }
+      sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
+      if (this.pagesSheet) {
+        sss.unregisterSheet(this.pagesSheet, sss.USER_SHEET);
+      }
+      this.pagesSheet = uri;
+    } catch (ex) {
+      console.error("Painz colours could not be applied to the built-in pages:", ex);
+    }
+  },
   applyAll() {
+    this.applyToBuiltinPages();
     for (const win of Services.wm.getEnumerator("navigator:browser")) {
       this.applyToWindow(win);
     }

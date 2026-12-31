@@ -86,6 +86,8 @@ try:
     time.sleep(2)
     firstrun = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); return w.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec).filter(u => u.includes('flow=first'))")
     rec("pass" if firstrun else "fail", "the first-run page opens on a new profile", json.dumps(firstrun))
+    bar = chrome("const w = Services.wm.getMostRecentWindow('navigator:browser'); return {title: w.gBrowser.selectedTab.label, address: w.gURLBar.value}")
+    rec("pass" if bar["title"] == "Welcome to Painz" and not bar["address"] else "fail", "the first-run page has its own title and shows no internal address", json.dumps(bar))
 
     # 2. The Painz module is present.
     try:
@@ -156,6 +158,25 @@ try:
         ok = len(verdict) == len(AD_HOSTS)
         rec("pass" if ok else "fail", "known ad requests are blocked", f"page saw {probe[1]}; uBlock Origin's logger: {json.dumps(verdict)}")
 
+    # 3b. The protection panel on a web page. It is checked this early on purpose: late in this long driven session every panel
+    # closes at once on a web page. The same steps in fresh sessions keep it open, so the cause looks like the driver, not proven.
+    here = drv.current_window_handle
+    drv.switch_to.new_window("tab")
+    drv.get(f"http://127.0.0.1:{port}/")
+    # The driver stays in the window's own context meanwhile: going back to the page's context closes an open panel.
+    drv.set_context("chrome")
+    drv.find_element("css selector", "#painz-shield-button").click()
+    time.sleep(1.5)
+    fit = drv.execute_script("""
+      const w = Services.wm.getMostRecentWindow('navigator:browser'), p = w.document.getElementById('painz-shield-panel'), f = p.querySelector('iframe');
+      const r = {state: p.state, frame: f.clientHeight, page: Math.ceil(f.contentDocument.body.firstElementChild.getBoundingClientRect().height), room: w.innerHeight - 140};
+      p.hidePopup();
+      return r;""")
+    drv.set_context("content")
+    drv.close()
+    drv.switch_to.window(here)
+    rec("pass" if fit and fit["page"] > 300 and fit["frame"] >= min(fit["page"], fit["room"]) else "fail", "the protection panel shows all three levels", json.dumps(fit))
+
     # 4. Burn erases what was chosen, and leaves passwords, bookmarks and settings.
     drv.get(f"http://127.0.0.1:{port}/")
     hosts = "return Services.cookies.cookies.map(c => c.host + ' ' + c.name)"
@@ -199,7 +220,7 @@ try:
     rec("pass" if navbg == "rgb(23, 15, 43)" else "fail", "the toolbar wears the Fracture palette", str(navbg))
     status = win_js("const s = win.document.getElementById('painz-statusbar'); return s ? s.textContent : null")
     level = win_js("return win.document.documentElement.getAttribute('painz-level')")
-    rec("pass" if status and "protection" in status and "Direct" in status and level == "standard" else "fail", "the status bar shows the protection level and the network, and the window carries the level", f"{status} / level={level}")
+    rec("pass" if status and "protection" in status and "Not through Tor" in status and level == "standard" else "fail", "the status bar shows the protection level and the network, and the window carries the level", f"{status} / level={level}")
     for wid in ("painz-burn-button", "painz-shield-button", "painz-settings-button", "painz-workspaces-button"):
         found = win_js("return !!win.document.getElementById('%s')" % wid)
         rec("pass" if found else "fail", "toolbar button %s is present" % wid, str(found))
@@ -356,10 +377,77 @@ try:
         good = tor_level["screen"] and tor_level["frame"] == 0 and plain["frame"] > 0 and back == plain and other_after == other
         rec("pass" if good else "fail", f"a protection level set for {host} changes that site only, and can be taken back", json.dumps({"plain": plain, "torlevel": tor_level, "back": back, "other": other_after}))
     chrome("Services.prefs.clearUserPref('dom.security.https_only_mode')")
+    # 9b. A private window: its tab has a name, and no two toolbar buttons have the same icon (Burn and Firefox's own button did).
+    private = chrome_async("""const cb = arguments[arguments.length-1]; const w = Services.wm.getMostRecentWindow('navigator:browser').OpenBrowserWindow({private: true});
+      w.addEventListener('load', () => w.setTimeout(() => { const icons = [...w.document.querySelectorAll('#nav-bar toolbarbutton')].filter(b => b.getBoundingClientRect().width)
+        .map(b => w.getComputedStyle(b.querySelector('.toolbarbutton-icon') || b).listStyleImage).filter(i => i.includes('flame'));
+        const r = {name: w.gBrowser.selectedTab.label, flames: icons.length}; w.close(); cb(r); }, 4000), {once: true})""") or {}
+    rec("pass" if private.get("name") == "Private window" and private.get("flames") == 1 else "fail", "a private window has a named tab and one flame button", json.dumps(private))
     # 10. Branding: no Firefox or Nightly product name in the brand files.
     brand = chrome_async("const cb = arguments[arguments.length-1]; Promise.all(['chrome://branding/locale/brand.properties','chrome://branding/locale/brand.ftl'].map(u => fetch(u).then(r => r.text()).catch(() => ''))).then(cb)")
     joined = " ".join(brand or [])
     rec("pass" if "Painz" in joined and "Nightly" not in joined and "Firefox Developer" not in joined else "fail", "the brand files name Painz and no Nightly or Developer edition", joined[:100].replace(chr(10), " "))
+    # 6a. Firefox's own pages follow the palette, the fox is gone, the panels show all they hold, one Burn button in private.
+    bg = {}
+    for u in ("about:preferences", "about:addons", "about:logins", "about:downloads", "about:support"):
+        try:
+            drv.get(u); time.sleep(1)
+            bg[u] = drv.execute_script("return getComputedStyle(document.body || document.documentElement).backgroundColor")
+        except Exception as e:
+            bg[u] = "ERR " + str(e)[:60]
+    want = chrome("const T = ChromeUtils.importESModule('resource:///modules/painz/PainzTheme.sys.mjs'); return T.resolve(T.PainzTheme.get()).pal.bg")
+    want = "rgb(%d, %d, %d)" % tuple(int(want[i:i + 2], 16) for i in (1, 3, 5))
+    rec("pass" if set(bg.values()) == {want} else "fail", "Firefox's own pages use the chosen palette", f"want {want}, got {json.dumps(bg)}")
+    foxes = chrome_async("""
+      const cb = arguments[arguments.length - 1];
+      Promise.all(["chrome://global/skin/illustrations/kit-concerned.svg", "chrome://global/skin/illustrations/no-connection.svg",
+        "chrome://browser/skin/trustpanel-graphic-enabled.svg"].map(u => fetch(u).then(r => r.text()).then(t => t.includes("data:image/png") ? "" : u))).then(r => cb(r.filter(Boolean)), e => cb([String(e)]));
+    """)
+    rec("pass" if not foxes else "fail", "the disc stands where Firefox shows its fox", json.dumps(foxes))
+    rec("pass" if chrome("return !Services.prefs.getBoolPref('browser.privatebrowsing.resetPBM.enabled')") else "fail", "a private window has one Burn button")
+
+    # 6b. Pressing the Tor button several times starts one hidden tor and says so (the owner's PC opened a console window per
+    # press). Needs the tor program but no network: tor is stopped again while it is still connecting.
+    if not chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()"):
+        rec("skip", "three presses of the Tor button start one hidden tor", "the tor program is not in this build")
+    else:
+        def tor_pids():
+            if sys.platform == "win32":
+                out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq tor.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
+                return [int(l.split('","')[1]) for l in out.splitlines() if l.startswith('"tor.exe"')]
+            out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True).stdout
+            return [int(l.split(None, 1)[0]) for l in out.splitlines() if "painz-tor" in l and "torrc" in l]
+        before = set(tor_pids())
+        chrome("""
+          const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');
+          const w = Services.wm.getMostRecentWindow('navigator:browser');
+          w.__painzTorPress = [];
+          for (let i = 0; i < 3; i++) PainzTor.openWindow(w).then(r => w.__painzTorPress.push(r), e => w.__painzTorPress.push({err: String(e)}));
+        """)
+        note_js = "const n = Services.wm.getMostRecentWindow('navigator:browser').document.getElementById('painz-note'); return n && !n.hidden ? n.textContent : ''"
+        note, most = chrome(note_js), set()
+        for _ in range(8):
+            most |= set(tor_pids()) - before
+            time.sleep(0.5)
+        hidden = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return !!PainzTor.proc?.startHidden")
+        shown = "not looked at on this system"
+        if sys.platform == "win32" and most:
+            # Attach to tor's own console from a helper and ask Windows whether its window is visible.
+            look = ("import ctypes,sys; k=ctypes.windll.kernel32; u=ctypes.windll.user32; k.GetConsoleWindow.restype=ctypes.c_void_p; "
+                    "u.IsWindowVisible.argtypes=[ctypes.c_void_p]; k.FreeConsole(); ok=k.AttachConsole(int(sys.argv[1])); "
+                    "w=k.GetConsoleWindow(); v=bool(w and u.IsWindowVisible(w)); k.FreeConsole(); sys.exit(3 if not ok else 1 if v else 0)")
+            shown = {0: "hidden", 1: "visible", 3: "no console"}.get(subprocess.run([sys.executable, "-c", look, str(min(most))]).returncode, "could not look")
+        chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
+        time.sleep(2)
+        after, answers = chrome(note_js), chrome("return Services.wm.getEnumerator('navigator:browser').getNext().__painzTorPress")
+        left = set(tor_pids()) - before
+        rec("pass" if len(most) == 1 and hidden and shown != "visible" else "fail", "three presses of the Tor button start one hidden tor", f"started {len(most)}, console window: {shown}")
+        rec("pass" if note.startswith("Starting Tor") else "fail", "the window says that Tor is starting", note)
+        rec("pass" if not left and len(answers or []) == 3 else "fail", "stopping Tor while it starts ends the program and answers every press", f"left {len(left)}, answers {json.dumps(answers)[:160]}, note {after!r}")
+        for w in list(drv.window_handles)[1:]:  # only there if tor connected within the few seconds above
+            drv.switch_to.window(w); drv.close()
+        drv.switch_to.window(drv.window_handles[0])
+
     # 7. Tor window: goes through Tor, and fails closed when tor is stopped. Skipped without the bundled tor program or network.
     has_tor = chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); return PainzTor.torPath().exists()")
     if not has_tor:
@@ -495,9 +583,9 @@ try:
             # Fail closed: with tor stopped, the Tor container must not reach the internet directly.
             chrome("const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs'); PainzTor.stop()")
             try:
-                drv.get("https://example.com/")
-                landed = drv.current_url
-                rec("fail" if landed.startswith("https://example.com") else "pass", "Tor window fails closed when tor is stopped", landed[:80])
+                drv.get("https://check.torproject.org/api/ip")
+                said = drv.find_element("tag name", "body").text
+                rec("fail" if '"IsTor":false' in said.replace(" ", "") else "pass", "Tor window fails closed when tor is stopped", said[:20])
             except Exception as e:
                 rec("pass", "Tor window fails closed when tor is stopped", "the load was refused")
             drv.switch_to.window(first)

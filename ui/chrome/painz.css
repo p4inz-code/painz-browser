@@ -194,7 +194,7 @@ tooltip {
 }
 
 /* One badge per protection mode (decision 55): the shield button's shape and colour, and a chip in the status bar.
-   Standard is an outline shield, Strict a filled one, Tor-level a striped one, a Tor window the onion. Colours come from
+   Standard is an outline shield, Strict a filled one, Maximum a striped one, a Tor window the onion. Colours come from
    the theme engine (--painz-level-*), checked for 3:1 on the toolbar in every palette. */
 #painz-shield-button > .toolbarbutton-icon {
   list-style-image: none !important;
@@ -231,3 +231,20 @@ tooltip {
   font: 13px var(--painz-font, sans-serif);
 }
 #painz-note[hidden] { display: none; }
+
+/* The address of a link under the pointer. Firefox draws it in the colours of the website, a grey box in a dark window. */
+#statuspanel-label {
+  color-scheme: inherit !important;
+  background-color: var(--painz-surface3) !important;
+  color: var(--painz-text) !important;
+  border-color: var(--painz-bstrong) !important;
+}
+
+/* The banner in the site panel: Painz's own colours, so its text can be read on every palette. */
+#trustpanel-popup {
+  --trustpanel-highlight-bg: var(--painz-surface3) !important;
+  --trustpanel-graphic-bg: var(--painz-surface2) !important;
+  --trustpanel-warning-bg: var(--painz-surface2) !important;
+  --trustpanel-inner-border: 1px solid var(--painz-line) !important;
+  --trustpanel-inner-warning-border: 1px solid var(--painz-bstrong) !important;
+}

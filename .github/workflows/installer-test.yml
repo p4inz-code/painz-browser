@@ -44,20 +44,37 @@ jobs:
           $dest = Join-Path $env:LOCALAPPDATA 'Programs\Painz'
           $prof = Join-Path $env:RUNNER_TEMP 'pz-profile'
           $report = New-Object System.Collections.Generic.List[string]
-          function Run($action, $extra) {
+          $wrongCodes = New-Object System.Collections.Generic.List[string]
+          function Run($action, $extra, $with = $exe) {
             $rp = Join-Path $env:RUNNER_TEMP ('pz-' + $action + '.log')
+            Remove-Item $rp -ErrorAction SilentlyContinue
             $a = @('-wait-for-browser','--no-remote','-profile',$prof,'--painz-setup',$action,'--dest',$dest,'--silent','--report',$rp) + $extra
-            $p = Start-Process -FilePath $exe -ArgumentList $a -Wait -PassThru
+            $p = Start-Process -FilePath $with -ArgumentList $a -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(240000)) { return 'none (still running after 4 minutes)' }
             if (-not (Test-Path $rp)) { $script:report.Add('  [' + $action + '] the command line handler wrote nothing'); return 'none (no report)' }
             $lines = Get-Content $rp
             $lines | ForEach-Object { $script:report.Add('  [' + $action + '] ' + $_) }
-            # The launcher may not pass the exit code through, so the handler's own result line is the source of truth.
+            # The result line says what the engine found. The program's own exit code has to say the same: a script or the
+            # in-app updater sees only that (a failed update used to exit with 0).
             $res = $lines | Where-Object { $_ -like 'result: *' } | Select-Object -Last 1
             if (-not $res) { return 'none (no result line)' }
             try { $j = $res.Substring(8) | ConvertFrom-Json } catch { return 'none (unreadable result line)' }
             if ($null -eq $j.exit) { return 'none (result has no exit)' }
+            if ($p.ExitCode -ne $j.exit) { $script:wrongCodes.Add("$action said $($j.exit) and exited with $($p.ExitCode)") }
             return $j.exit
           }
+          function OpenPainz {
+            Start-Process -FilePath (Join-Path $dest 'painz.exe') -ArgumentList @('--no-remote','-profile',(Join-Path $env:RUNNER_TEMP 'pz-open')) | Out-Null
+            Start-Sleep -Seconds 12
+            $n = @(Get-Process painz -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest\*" }).Count
+            $script:report.Add("  Painz processes open from the install folder: $n")
+          }
+          function ClosePainz {
+            Get-Process painz -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest\*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 3
+          }
+          function RecordTime { (Get-Content (Join-Path $dest 'painz-install.json') -Raw | ConvertFrom-Json).installedAt }
           New-Item -ItemType Directory -Force $prof | Out-Null
           $report.Add("payload files: " + (Get-ChildItem $app -Recurse -File | Measure-Object).Count)
           $report.Add("install exit: " + (Run 'install' @()))
@@ -65,8 +82,35 @@ jobs:
           $report.Add("uninstall entry present: " + (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Painz'))
           $report.Add("start menu shortcut present: " + (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Painz.lnk')))
           $report.Add("doctor exit (0 = healthy): " + (Run 'doctor' @()))
+          # An update while Painz stays open: nothing is replaced, the code is 2, and the open Painz still works.
+          OpenPainz
+          $t0 = RecordTime
+          $report.Add("update with Painz open, exit (2 = busy): " + (Run 'install' @('--wait-busy','4')))
+          $report.Add("record unchanged after busy: " + ($t0 -eq (RecordTime)))
+          $report.Add("doctor exit after busy: " + (Run 'doctor' @()))
+          # An update that starts while Painz is open and goes on once it has closed, as the in-app updater does.
+          $closer = Start-Job -ArgumentList $dest { param($d) Start-Sleep 25; Get-Process painz -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$d\*" } | Stop-Process -Force -ErrorAction SilentlyContinue }
+          $report.Add("update that waits for Painz, exit: " + (Run 'install' @('--wait-busy','90')))
+          $closer | Wait-Job | Remove-Job
+          $report.Add("record renewed after waiting: " + ($t0 -ne (RecordTime)))
+          $report.Add("old folder left after the update: " + (Test-Path "$dest.old"))
+          ClosePainz
+          # Uninstall started from the installed copy: its own folder is in use and has to go once it has closed.
+          $report.Add("own uninstall exit: " + (Run 'uninstall' @() (Join-Path $dest 'painz.exe')))
+          for ($i = 0; $i -lt 30 -and (Test-Path $dest); $i++) { Start-Sleep -Seconds 1 }
+          $report.Add("install folder exists after its own uninstall: " + (Test-Path $dest))
+          Start-Sleep -Seconds 6
+          $report.Add("remove helper left in temp: " + (Test-Path (Join-Path $env:TEMP 'painz-remove-*.cmd')))
+          # "Remove everything" takes Painz's profiles and leaves Firefox's, which are in the folder next to them.
+          $report.Add("second install exit: " + (Run 'install' @()))
+          $mine = Join-Path $env:APPDATA 'Mozilla\Painz\Profiles\test'
+          $theirs = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles\test'
+          New-Item -ItemType Directory -Force $mine, $theirs | Out-Null
+          'x' | Out-File (Join-Path $mine 'places.sqlite'); 'x' | Out-File (Join-Path $theirs 'places.sqlite')
           $report.Add("uninstall exit: " + (Run 'uninstall' @('--data','all')))
           Start-Sleep -Seconds 5
+          $report.Add("Painz profile exists: " + (Test-Path (Join-Path $env:APPDATA 'Mozilla\Painz')))
+          $report.Add("Firefox profile kept: " + (Test-Path (Join-Path $theirs 'places.sqlite')))
           $report.Add("---- scan after uninstall (places that were looked at) ----")
           $report.Add("install folder exists: " + (Test-Path $dest))
           $report.Add("uninstall entry exists: " + (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Painz'))
@@ -79,6 +123,13 @@ jobs:
           if ($report -notcontains 'install exit: 0') { $failed += 'the install did not exit with 0' }
           if ($report -notcontains 'install record present: True') { $failed += 'no install record was written' }
           if ($report -notcontains 'uninstall exit: 0') { $failed += 'the uninstall did not exit with 0' }
+          foreach ($line in @('update with Painz open, exit (2 = busy): 2', 'record unchanged after busy: True', 'doctor exit after busy: 0',
+                              'update that waits for Painz, exit: 0', 'record renewed after waiting: True', 'old folder left after the update: False',
+                              'own uninstall exit: 0', 'install folder exists after its own uninstall: False', 'remove helper left in temp: False',
+                              'second install exit: 0', 'Painz profile exists: False', 'Firefox profile kept: True', 'install folder exists: False')) {
+            if ($report -notcontains $line) { $failed += "expected '$line'" }
+          }
+          if ($wrongCodes.Count) { $failed += $wrongCodes }
           if ($failed.Count) { $report.Add('RESULT: FAILED, ' + ($failed -join '; ')) } else { $report.Add('RESULT: the install, Doctor and uninstall ran and the places listed above were looked at') }
           $report | Tee-Object -FilePath lifecycle-report.txt
           if ($failed.Count) { Write-Error ($failed -join '; '); exit 1 }

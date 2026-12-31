@@ -46,6 +46,27 @@ What was really behind some of them: the setup window could not move because Win
 ## Tor
 
 12. No Tor. `tor.exe` is in the Windows build (the build log says "bundled Tor 16.0.4 (windows_x86_64)"). Two likely causes: the Tor window is off unless "Enable Onion and Tor features" was switched on in setup, or a search went to DuckDuckGo's onion address from an ordinary window, which can never load. Tor has also never been started on Windows by a test. Waiting on an answer (was the Tor option on, and how the onion page was opened).
+12b. Beta 2 on the owner's PC, 2026-12-30: Tor does start on Windows, but in a black console window. `tor.exe` is a console program and Painz never asked Windows to hide it. Pressing the button again while Tor was starting began another Tor with another window, because a start under way was not remembered, and nothing said that Tor was starting. Fixed in code: hidden start, one shared start, a note in the window, and tor ends when Painz is gone. Waits for a Windows build.
+
+## Beta 2 on the owner's PC (30 December 2026)
+
+Found while upgrading the owner's install and in the first minute of a recorded test. All are fixed in code and wait for a Windows build.
+
+22. An update with Painz open never finished, also after Painz was closed. Cause: a failed folder move in Firefox leaves an empty target folder, and the next move goes into it.
+23. The same failed update ended with exit code 0. It happens when the failure comes after some work; a failure in the first moment did give its code. Cause: setup let go of its "stay open" hold before it quit, so Firefox quit first with code 0.
+24. "Remove everything" left the profile behind. Cause: the wrong folder, found by reading the code. No test had a profile in the real place.
+25. Three runs of the setup left about 660 MB in the temp folder. Cause: the wrapper ends in a way that skips Inno Setup's own clean-up.
+26. First run: the page was called "setup, doctor and uninstall" and showed a `chrome://` address, the disc was blown up and cut off, choices had an outline of 1.3 to 1 on Bone, the main button moved between steps, and two new tabs were left with Back leading into the welcome page.
+
+27. Mozilla's fox on the "Unable to connect" page, in the site information panel, in recent browsing and in other panels. Cause: only three of the fox pictures were replaced. `scripts/brand-art.py` replaces the ones a person can meet and stops on a new one.
+28. A private window had two flame buttons that do different things, and its tab was called `about:privatebrowsing`.
+29. The hint text in the address bar was faint on Bone.
+
+How 22, 23 and 26 to 29 were checked on 30 December 2026: a copy of the installed beta 2 with this branch's files in it, on the owner's PC, without a window and with a test profile. Beta 2 itself failed the same checks. Six quick presses of the Tor button started one Tor and no console window, and Tor connected in 10 seconds. Installing and uninstalling (22 to 25 in the real setup) still need the Windows build, because on the owner's PC they would touch the owner's own Painz.
+
+Open, seen in the same check: the add-ons page opens on Mozilla's recommendations and says "Firefox recommends", Painz Settings shows its `chrome://` address, and new tabs are "New tab" on Painz's page and "New Tab" in Firefox's own places.
+
+The recorded test with a real mouse and screen has not been done yet.
 
 ## Why the tests missed these
 

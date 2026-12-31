@@ -7,6 +7,80 @@
 
 const START_URL = "chrome://browser/content/painz/start.html";
 
+// A short note at the bottom of the window, drawn by Painz. It leaves on its own after a moment, or stays until the next
+// note when ms is 0.
+export function showNote(win, text, ms = 2200) {
+  const doc = win.document;
+  let box = doc.getElementById("painz-note");
+  if (!box) {
+    box = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
+    box.id = "painz-note";
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    (doc.getElementById("painz-statusbar") || doc.getElementById("browser")).before(box);
+  }
+  box.textContent = text;
+  box.hidden = false;
+  win.clearTimeout(box.timer);
+  if (ms) {
+    box.timer = win.setTimeout(() => { box.hidden = true; }, ms);
+  }
+}
+
+// Gives a panel the height its page needs, up to what the window has room for, so nothing is cut off half way.
+// The frame's load event does not reach this window, so the page is looked at until it has drawn something.
+function fitPanel(frame, tries = 20) {
+  const win = frame.documentGlobal;
+  win.setTimeout(() => {
+    const height = frame.contentDocument?.body?.firstElementChild?.getBoundingClientRect().height;
+    if (height) {
+      frame.style.height = `${Math.min(Math.ceil(height) + 2, Math.max(300, win.innerHeight - 140))}px`;
+    } else if (tries > 0) {
+      fitPanel(frame, tries - 1);
+    }
+  }, 50);
+}
+
+const SITE = "https://p4inz-code.github.io/painz-browser/";
+
+// The About window. Firefox's own text says there who makes the browser, how it is updated and where to give money. None
+// of that is true for Painz, so those lines go, and Painz's version and links take their place.
+export function dressAboutWindow(win) {
+  const doc = win.document;
+  const get = id => doc.getElementById(id);
+  for (const id of ["release", "distribution", "distributionId", "updateDeck", "updateIcon", "currentChannelText", "communityDesc", "contributeDesc", "submit-feedback", "aboutDialogHelpLink", "releasenotes", "trademark"]) {
+    const el = get(id);
+    if (el) {
+      el.hidden = true;
+      el.style.display = "none";
+    }
+  }
+  const line = text => {
+    const p = doc.createXULElement("description");
+    p.className = "text-blurb";
+    p.textContent = text;
+    return p;
+  };
+  const link = (text, href) => {
+    const a = doc.createXULElement("label", { is: "text-link" });
+    a.className = "bottom-link";
+    a.setAttribute("href", href);
+    a.textContent = text;
+    return a;
+  };
+  get("version").textContent = `Version ${Services.prefs.getStringPref("painz.version", "")}`;
+  get("detailsBox").append(
+    line("Made by P4inz Interactive Labs."),
+    line(`Built on Firefox ${Services.appinfo.version} by Mozilla and its community. Painz is not made or backed by Mozilla.`),
+    line("New versions: Painz settings, About.")
+  );
+  const bottom = get("bottomBox").querySelector("hbox");
+  for (const old of [...bottom.children].slice(1)) {
+    old.remove();
+  }
+  bottom.append(link("Help", SITE + "help.html"), link("Privacy", SITE + "privacy.html"), link("Source code", "https://github.com/p4inz-code/painz-browser"));
+}
+
 export class PainzStartup {
   QueryInterface = ChromeUtils.generateQI(["nsIObserver"]);
 
@@ -37,6 +111,13 @@ export class PainzStartup {
     } catch (ex) {
       console.error("Painz could not add the Burn button:", ex);
     }
+    Services.obs.addObserver({ observe: win => {
+      win.addEventListener("load", () => {
+        if (win.location.href === "chrome://browser/content/aboutDialog.xhtml") {
+          dressAboutWindow(win);
+        }
+      }, { once: true });
+    } }, "domwindowopened");
     try {
       this.addSettingsButton();
     } catch (ex) {
@@ -56,6 +137,16 @@ export class PainzStartup {
       ChromeUtils.importESModule("resource:///modules/painz/PainzSearch.sys.mjs").PainzSearch.follow();
     } catch (ex) {
       console.error("Painz could not follow the Tor setting for search:", ex);
+    }
+    try {
+      ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs").PainzTor.guard();
+    } catch (ex) {
+      console.error("Painz could not hold the Tor tabs:", ex);
+    }
+    // Profiles from before 0.1.0-beta.3 saved a sidebar with the button for tabs from other devices, which need an account.
+    const tools = Services.prefs.getStringPref("sidebar.main.tools", "");
+    if (/syncedtabs/.test(tools)) {
+      Services.prefs.setStringPref("sidebar.main.tools", tools.split(",").filter(t => t !== "syncedtabs").join(","));
     }
     // The Tor buttons come as soon as the feature is switched on. They go away at the next start after it is switched off.
     Services.prefs.addObserver("painz.tor.enabled", () => this.startTorFeature());
@@ -145,6 +236,7 @@ export class PainzStartup {
         panel.replaceChildren();
         const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
         frame.setAttribute("src", "chrome://browser/content/painz/workspaces.html");
+        fitPanel(frame);
         frame.style.width = "340px";
         frame.style.height = "420px";
         frame.style.border = "0";
@@ -180,6 +272,7 @@ export class PainzStartup {
         panel.replaceChildren();
         const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
         frame.setAttribute("src", "chrome://browser/content/painz/shield.html");
+        fitPanel(frame);
         frame.style.width = "340px";
         frame.style.height = "380px";
         frame.style.border = "0";
@@ -195,39 +288,51 @@ export class PainzStartup {
       return;
     }
     this.firstRunShown = true;
+    // The address bar stays empty on this page, as on a new tab, instead of showing an internal address.
+    win.gInitialPages?.push("chrome://browser/content/painz/setup.html");
     win.gBrowser.selectedTab = win.gBrowser.addTrustedTab("chrome://browser/content/painz/setup.html?flow=first");
   }
 
-  // A short note at the bottom of the window, drawn by Painz. It leaves on its own after a few seconds.
-  note(win, text) {
-    const doc = win.document;
-    let box = doc.getElementById("painz-note");
-    if (!box) {
-      box = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
-      box.id = "painz-note";
-      box.setAttribute("role", "status");
-      box.setAttribute("aria-live", "polite");
-      (doc.getElementById("painz-statusbar") || doc.getElementById("browser")).before(box);
-    }
-    box.textContent = text;
-    box.hidden = false;
-    win.clearTimeout(box.timer);
-    box.timer = win.setTimeout(() => { box.hidden = true; }, 2200);
-  }
-
-  // The Tor window button, only when the person has turned the Tor feature on (milestone 3.8).
+  // The Tor button turns the tab in front into a Tor tab. In a Tor tab it shows the circuit. Only when the person has turned the Tor feature on (milestone 3.8).
   addTor() {
     const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
     const { PainzTor } = ChromeUtils.importESModule("resource:///modules/painz/PainzTor.sys.mjs");
+    const showCircuit = event => {
+      const win = event.target.documentGlobal;
+      const doc = win.document;
+      let panel = doc.getElementById("painz-tor-circuit-panel");
+      if (!panel) {
+        panel = doc.createXULElement("panel");
+        panel.id = "painz-tor-circuit-panel";
+        panel.setAttribute("type", "arrow");
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-label", "Tor circuit for this site");
+        doc.getElementById("mainPopupSet").appendChild(panel);
+      }
+      panel.replaceChildren();
+      const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
+      frame.setAttribute("src", "chrome://browser/content/painz/circuit.html");
+      fitPanel(frame);
+      frame.style.width = "340px";
+      frame.style.height = "420px";
+      frame.style.border = "0";
+      panel.appendChild(frame);
+      panel.openPopup(event.target, "bottomright topright");
+    };
     CustomizableUI.createWidget({
       id: "painz-tor-button",
       type: "button",
       defaultArea: CustomizableUI.AREA_NAVBAR,
-      label: "Tor window",
-      tooltiptext: "Open a Tor window",
+      label: "Tor",
+      tooltiptext: "Use Tor in this tab",
       localized: false,
       onCommand(event) {
-        PainzTor.openWindow(event.target.documentGlobal);
+        const win = event.target.documentGlobal;
+        if (PainzTor.isTorTab(win.gBrowser.selectedTab)) {
+          showCircuit(event);
+        } else {
+          PainzTor.useTor(win);
+        }
       },
     });
     // The circuit panel (milestone 3.9): which relays this site's Tor circuit uses, and a new circuit for it.
@@ -238,27 +343,7 @@ export class PainzStartup {
       label: "Tor circuit",
       tooltiptext: "Tor circuit for this site",
       localized: false,
-      onCommand(event) {
-        const win = event.target.documentGlobal;
-        const doc = win.document;
-        let panel = doc.getElementById("painz-tor-circuit-panel");
-        if (!panel) {
-          panel = doc.createXULElement("panel");
-          panel.id = "painz-tor-circuit-panel";
-          panel.setAttribute("type", "arrow");
-          panel.setAttribute("role", "dialog");
-          panel.setAttribute("aria-label", "Tor circuit for this site");
-          doc.getElementById("mainPopupSet").appendChild(panel);
-        }
-        panel.replaceChildren();
-        const frame = doc.createElementNS("http://www.w3.org/1999/xhtml", "iframe");
-        frame.setAttribute("src", "chrome://browser/content/painz/circuit.html");
-        frame.style.width = "340px";
-        frame.style.height = "420px";
-        frame.style.border = "0";
-        panel.appendChild(frame);
-        panel.openPopup(event.target, "bottomright topright");
-      },
+      onCommand: showCircuit,
     });
     CustomizableUI.createWidget({
       id: "painz-tor-newid-button",
@@ -320,7 +405,7 @@ export class PainzStartup {
         e.preventDefault();
         e.stopPropagation();
         pinnedArmed = Date.now();
-        this.note(win, "Pinned tab. Press Ctrl+W again to close it.");
+        showNote(win, "Pinned tab. Press Ctrl+W again to close it.");
       }, true);
       // ` opens and closes the sidebar, like its own button. Never while typing: a text field that took the key marks it
       // as used, and Painz's own fields (the address bar) are skipped.
