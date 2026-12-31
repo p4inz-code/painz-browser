@@ -86,6 +86,19 @@ try:
     rec(again.get("IP") == direct.get("IP"), "an ordinary window keeps its own route while Tor is open", json.dumps({"IsTor": again.get("IsTor"), "err": again.get("err")}))
     b.d.switch_to.window(tor_win)
 
+    # The toolbar of a Tor window is in the same order as an ordinary one, with the tabs at the side too, and shows its own accent.
+    order = """return [...Services.wm.getEnumerator('navigator:browser')].map(w => ({tor: w.document.documentElement.hasAttribute('painz-tor'),
+      ids: [...w.document.querySelectorAll('#nav-bar-customization-target > *')].filter(n => n.id && !n.id.startsWith('customizableui-special') && n.getBoundingClientRect().width).sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x).map(n => n.id),
+      accent: w.getComputedStyle(w.document.documentElement).getPropertyValue('--painz-accent').trim()}))"""
+    for how in ("top", "side"):
+        if how == "side":
+            b.js("Services.prefs.setBoolPref('sidebar.revamp', true); Services.prefs.setBoolPref('sidebar.verticalTabs', true)")
+            time.sleep(3)
+        bars = b.js(order)
+        ids = {tuple(i for i in w["ids"] if i != "painz-onion-button") for w in bars}
+        rec(len(ids) == 1 and len(bars) == 2 and len({w["accent"] for w in bars}) == 2, f"a Tor window has the ordinary toolbar and its own accent, tabs at the {how}", "same order" if len(ids) == 1 else json.dumps(bars)[:900])
+    b.js("Services.prefs.setBoolPref('sidebar.verticalTabs', false)")
+
     # What a page can try from inside a Tor window. None of these names may show in the capture.
     visit(CHECK)
     b.d.execute_async_script("""
@@ -220,6 +233,8 @@ try:
     b.d.execute_script("location.href = arguments[0]", ONION + "?q=site")
     time.sleep(5)
     r = b.js(bar + "return {asked: !!n, button: n?.buttonContainer?.querySelector('button')?.textContent || n?.querySelector('button')?.getAttribute('label') || '', opened: tabs.some(u => u.includes('q=site'))}")
+    look = b.js(bar + "const c = n && w.getComputedStyle(n), root = w.getComputedStyle(w.document.documentElement); const d = w.document.createElement('i'); d.style.color = 'var(--painz-surface2)'; w.document.documentElement.append(d); const want = w.getComputedStyle(d).color; d.remove(); return n && {is: c.backgroundColor, want, font: c.fontFamily}")
+    rec(look and look["is"] == look["want"] and "Plex" in look["font"], "the bar wears the palette and the Painz font", json.dumps(look))
     rec(r["asked"] and not r["opened"], "a site that sends you to an onion address gets a question first, not a Tor window", json.dumps(r))
     b.js("Services.prefs.setBoolPref('painz.tor.enabled', false)")
     b.js("const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor')); w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", ONION + "?q=off")

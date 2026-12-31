@@ -275,6 +275,13 @@ export function windowSheet(state) {
   color-scheme:var(--painz-scheme) !important;
 }
 :root[painz-tor]{--painz-accent:var(--painz-tor-accent) !important;--painz-ink:var(--painz-tor-ink) !important}
+:root[painz-tor] :is(#userContext-label,#userContext-indicator,#userContext-icons){color:var(--painz-accent) !important;fill:var(--painz-accent) !important}
+:root[painz-tor] .tab-context-line{background-color:var(--painz-accent) !important}
+notification-message{background-color:var(--painz-surface2) !important;color:var(--painz-text) !important;border:1px solid var(--painz-bstrong) !important;border-radius:0 !important;box-shadow:none !important;font-family:var(--painz-font) !important;font-size:var(--painz-fs) !important;
+  --message-bar-icon-color:var(--painz-accent) !important;--info-icon-color:var(--painz-accent) !important;--message-bar-text-color:var(--painz-text) !important}
+notification-message::before{background:var(--painz-accent) !important;border-radius:0 !important}
+notification-message button.notification-button{appearance:none !important;background-color:var(--painz-accent) !important;color:var(--painz-ink) !important;border:0 !important;border-radius:0 !important;padding:5px 14px !important;font:600 var(--painz-fs) var(--painz-font) !important}
+notification-message button.notification-button:is(:hover,:focus-visible){outline:2px solid var(--painz-text) !important;outline-offset:2px !important}
 #navigator-toolbox,#TabsToolbar{background-color:var(--painz-bg) !important}
 #sidebar-main,sidebar-main,#sidebar-box,#vertical-tabs{background-color:var(--painz-surface) !important;color:var(--painz-text) !important}
 #nav-bar,#PersonalToolbar,toolbar{background-color:var(--painz-surface) !important;color:var(--painz-text) !important}

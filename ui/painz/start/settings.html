@@ -123,7 +123,7 @@ function draw() {
     <div class="cards" role="radiogroup" aria-label="Protection level">${[['standard', 'Standard', 'The default. Few sites break.'], ['strict', 'Strict', 'Resists more. Some sites change. Your dark mode, contrast and reduced motion still work.'], ['torlevel', 'Maximum', 'Resists everything Painz can. Many sites break. It does not use Tor.']].map(l => pick('level', l[0], cur === l[0], l[1], l[2])).join('')}</div>
     ${cur === 'custom' ? '<p class="sub">The current setting is custom. Choosing a level replaces it.</p>' : ''}`;
   html.tor = `<h2>Onion and Tor</h2><p class="sub">Adds a Tor window and a New identity button. Off by default. Painz is not as anonymous as Tor Browser. If your safety depends on it, use Tor Browser.</p>
-    <div class="row"><div><b>Enable Onion and Tor features</b><span class="d">Takes effect after you restart Painz.</span></div>${sw('tor', tor, 'Enable Onion and Tor features')}</div>`;
+    <div class="row"><div><b>Enable Onion and Tor features</b><span class="d">The Tor buttons appear at once. Switched off, they go at the next start.</span></div>${sw('tor', tor, 'Enable Onion and Tor features')}</div>`;
   const u = U.state, plat = U.platform(), auto = PREFS.getBoolPref('painz.update.autoCheck', true);
   const when = t => t ? new Date(t).toLocaleString() : '';
   let ustat = '', ucls = '', ubtn = '';
