@@ -211,6 +211,28 @@ try:
         rec(good and at["windows"] == 1 and not any(".onion" in u for u, d in at["plain"]),
             "an onion search in an ordinary window opens in a Tor window" if n == 1 else "the next onion address uses the same Tor window",
             json.dumps({"tor windows": at["windows"], "tor tabs": len(at["tor"]), "left in the ordinary window": sum(".onion" in u for u, d in at["plain"])}))
+    # A site must not open Tor windows by itself: it could make an onion address for each visitor. The same with Tor off.
+    bar = """const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor'));
+      const n = w.gBrowser.getNotificationBox(w.gBrowser.selectedBrowser).getNotificationWithValue('painz-onion');
+      const tabs = [...Services.wm.getEnumerator('navigator:browser')].filter(x => x.document.documentElement.hasAttribute('painz-tor')).flatMap(x => x.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec));"""
+    b.d.switch_to.window(plain)
+    b.d.get(f"http://127.0.0.1:{port}/")
+    b.d.execute_script("location.href = arguments[0]", ONION + "?q=site")
+    time.sleep(5)
+    r = b.js(bar + "return {asked: !!n, button: n?.buttonContainer?.querySelector('button')?.textContent || n?.querySelector('button')?.getAttribute('label') || '', opened: tabs.some(u => u.includes('q=site'))}")
+    rec(r["asked"] and not r["opened"], "a site that sends you to an onion address gets a question first, not a Tor window", json.dumps(r))
+    b.js("Services.prefs.setBoolPref('painz.tor.enabled', false)")
+    b.js("const w = [...Services.wm.getEnumerator('navigator:browser')].find(w => !w.document.documentElement.hasAttribute('painz-tor')); w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(arguments[0])", ONION + "?q=off")
+    time.sleep(4)
+    r = b.js(bar + "const o = {asked: !!n, before: tabs.some(u => u.includes('q=off'))}; (n?.buttonContainer?.querySelector('button') || n?.querySelector('button'))?.click(); return o")
+    for _ in range(30):
+        time.sleep(2)
+        if b.js(bar + "return tabs.some(u => u.includes('q=off'))"):
+            r["after the button"] = True
+            break
+    rec(r["asked"] and not r["before"] and r.get("after the button"), "with Tor off an onion address offers one button that switches it on and opens it", json.dumps(r))
+    kept = b.wait(seen, [ONION + "?q=" + q for q in ("hi", "again", "site", "off")])
+    rec(kept == [], "onion addresses from an ordinary window are not in the history", json.dumps(kept))
     b.quit()
 
     # The next start: the Tor container exists, but tor was not started. A tab in it (restored, or opened from a menu) must not

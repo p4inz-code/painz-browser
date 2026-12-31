@@ -420,24 +420,54 @@ export const PainzTor = {
     if (li.externalContentPolicyType !== Ci.nsIContentPolicy.TYPE_DOCUMENT || channel.requestMethod !== "GET" || !win?.gBrowser) {
       return;
     }
-    if (!Services.prefs.getBoolPref("painz.tor.enabled", false)) {
-      this.say(win, "This is an onion address. It opens only through Tor. Switch Tor on in Painz settings, Onion and Tor.", 12000);
-      return;
-    }
+    // Painz moves the address by itself only when the person typed it, searched or used a bookmark. A site that sends its
+    // visitors to an onion address made for each of them could tell who they are, so then Painz asks first.
+    const own = li.triggeringPrincipal?.isSystemPrincipal && !li.redirectChain.some(r => !r.principal?.isSystemPrincipal);
+    const on = Services.prefs.getBoolPref("painz.tor.enabled", false);
     const url = channel.URI.spec;
-    channel.cancel(Cr.NS_BINDING_ABORTED);
+    channel.cancel(Cr.NS_BINDING_ABORTED); // it can not load here, and nothing was sent yet
     const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
     setTimeout(() => {
       const tab = win.closed ? null : win.gBrowser.getTabForBrowser(browser);
-      if (tab?.selected) {
+      if (!tab) {
+        return;
+      }
+      if (!own || !on) {
+        this.askOnion(win, browser, url, on).catch(e => console.error("Painz onion question:", e));
+        return;
+      }
+      if (tab.selected) {
         win.gURLBar.handleRevert();
       }
       // A tab that was opened only for this address has nothing left to show.
-      if (tab && win.gBrowser.tabs.length > 1 && browser.currentURI?.spec === "about:blank") {
+      if (win.gBrowser.tabs.length > 1 && browser.currentURI?.spec === "about:blank") {
         win.gBrowser.removeTab(tab);
       }
       this.openTab(win, url);
     }, 0);
+  },
+
+  // A bar above the page with one button, so nothing opens before the person says so.
+  async askOnion(win, browser, url, on) {
+    const box = win.gBrowser.getNotificationBox(browser);
+    const old = box.getNotificationWithValue("painz-onion");
+    if (old) {
+      box.removeNotification(old);
+    }
+    const bar = await box.appendNotification("painz-onion", {
+      label: on ? "This page wants to open an onion address. It opens only through Tor." : "This is an onion address. It opens only through Tor, and Tor is switched off.",
+      priority: box.PRIORITY_INFO_HIGH,
+    }, [{
+      label: on ? "Open in Tor window" : "Switch Tor on and open",
+      accessKey: "O",
+      callback: () => {
+        Services.prefs.setBoolPref("painz.tor.enabled", true);
+        this.openTab(win, url);
+      },
+    }]);
+    if (bar) {
+      bar.persistence = 1;
+    }
   },
 
   // Opens an address through Tor: in the Tor window that is open, or in a new one.
