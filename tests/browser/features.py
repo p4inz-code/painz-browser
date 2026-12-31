@@ -118,8 +118,10 @@ try:
         rec(r == "done" and got == 1, "bookmarks come over from Chrome", f"{r}, found {got}")
 
     # The update check gives an answer.
-    r = b.wait(mod("PainzUpdate") + "const s = await PainzUpdate.check({manual: true}); return {status: s.status, code: s.code, v: s.update?.version}")
-    rec(r.get("status") in ("none", "available"), "the update check reaches the release page", json.dumps(r))
+    r = b.wait(mod("PainzUpdate") + "const s = await PainzUpdate.check({manual: true}); return {status: s.status, code: s.code, detail: s.detail, v: s.update?.version}")
+    # GitHub limits how often one address may ask, and test machines share theirs. That answer says nothing about Painz.
+    limited = str(r.get("detail")) in ("HTTP 403", "HTTP 429")
+    rec("skip" if limited else r.get("status") in ("none", "available"), "the update check reaches the release page", json.dumps(r))
 
     # Everything a person sets survives a restart.
     b.js(mod("PainzTheme") + "PainzTheme.set({preset: 'paper'})")
