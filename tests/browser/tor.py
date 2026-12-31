@@ -1,0 +1,204 @@
+"""Tor on a real connection, in a finished Painz: does the traffic go through Tor, and does anything go around it?
+Usage: tor.py <app-dir> <geckodriver> <report.md> [<capture.pcap>]
+The capture is made outside this script (tcpdump on every interface). Names made up for this run are looked for in it: a name
+that was only used in a Tor window must not be in it in the clear, and a name used in an ordinary window must be."""
+import json, os, pathlib, re, signal, subprocess, sys, tempfile, time, uuid
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from kit import Painz, finish, rec
+
+pcap = pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else None
+CHECK = "https://check.torproject.org/api/ip"
+ONION = "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/"
+TOR = "const {PainzTor} = ChromeUtils.importESModule('resource:///modules/painz/PainzTor.sys.mjs');"
+tag = uuid.uuid4().hex[:8]
+name = lambda what: f"pz{what}{tag}.torproject.org"
+profile = tempfile.mkdtemp(prefix="painz-tor-test-")
+
+
+def captured(host):
+    """Whether the capture has this name, as a DNS question or in the clear (the server name of a TLS or QUIC hello)."""
+    data = pcap.read_bytes().lower()
+    dns = b"".join(bytes([len(p)]) + p.encode() for p in host.split("."))
+    return dns in data or host.encode() in data
+
+
+def visit(url):
+    try:
+        b.d.get(url)
+        return b.d.find_element("tag name", "body").text
+    except Exception as e:
+        return "ERR " + str(e).split("\n")[0][:160]
+
+
+def ip():
+    text = visit(CHECK)
+    try:
+        return json.loads(text)
+    except ValueError:
+        return {"err": text[:160]}
+
+
+def tor_pids():
+    out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True).stdout
+    return [int(l.split(None, 1)[0]) for l in out.splitlines() if "torrc" in l and profile in l]
+
+
+def open_tor():
+    before = set(b.d.window_handles)
+    r = b.wait(TOR + "return await PainzTor.openWindow(win)") or {}
+    if r.get("ok"):
+        b.d.switch_to.window([h for h in b.d.window_handles if h not in before][-1])
+    return r
+
+
+def circuit(site):
+    for _ in range(10):
+        r = b.wait("const {PainzTorControl} = ChromeUtils.importESModule('resource:///modules/painz/PainzTorControl.sys.mjs'); return await PainzTorControl.circuitFor(a[0])", site) or {}
+        if r.get("ok"):
+            return [h.get("fp") or h.get("nick") or json.dumps(h, sort_keys=True) for h in r["hops"]]
+        time.sleep(1)
+    return []
+
+
+b = Painz(profile, {"painz.tor.enabled": True})
+try:
+    plain = b.d.current_window_handle
+    direct = ip()
+    rec(direct.get("IsTor") is False, "an ordinary window goes out directly", json.dumps({"IsTor": direct.get("IsTor"), "err": direct.get("err")}))
+    visit(f"https://{name('plain')}/")
+    t0 = time.time()
+    r = open_tor()
+    rec(bool(r.get("ok")), "the Tor window opens", f"{time.time() - t0:.0f} s, {json.dumps(r)[:200]}")
+    if not r.get("ok"):
+        raise SystemExit
+    tor_win = b.d.current_window_handle
+    via = ip()
+    rec(via.get("IsTor") is True and via.get("IP") != direct.get("IP"), "the Tor project sees the Tor window as Tor, from another address", json.dumps({"IsTor": via.get("IsTor"), "err": via.get("err")}))
+
+    b.d.switch_to.window(plain)
+    again = ip()
+    rec(again.get("IP") == direct.get("IP"), "an ordinary window keeps its own route while Tor is open", json.dumps({"IsTor": again.get("IsTor"), "err": again.get("err")}))
+    b.d.switch_to.window(tor_win)
+
+    # What a page can try from inside a Tor window. None of these names may show in the capture.
+    visit(CHECK)
+    b.d.execute_async_script("""
+      const [n, done] = arguments, go = f => { try { return Promise.resolve(f()).catch(() => 0); } catch (e) { return 0; } };
+      for (const rel of ['dns-prefetch', 'preconnect', 'prefetch', 'icon']) {
+        const l = document.createElement('link'); l.rel = rel; l.href = 'https://' + n.replace('X', rel.replace('-', '')) + '/x.png'; document.head.append(l);
+      }
+      new Image().src = 'https://' + n.replace('X', 'img') + '/x.png';
+      go(() => new WebSocket('wss://' + n.replace('X', 'ws') + '/'));
+      go(() => navigator.sendBeacon('https://' + n.replace('X', 'beacon') + '/', 'x'));
+      go(() => typeof WebTransport === 'undefined' ? 0 : new WebTransport('https://' + n.replace('X', 'wt') + ':443/').ready);
+      go(() => fetch('https://' + n.replace('X', 'fetch') + '/', {mode: 'no-cors'}));
+      setTimeout(done, 15000);""", name("X"))
+    visit(f"https://{name('nav')}/")
+    b.js("const t = win.gBrowser.addTab(arguments[0], {userContextId: win.gBrowser.selectedTab.userContextId, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()}); win.setTimeout(() => win.gBrowser.removeTab(t), 8000)", f"https://{name('tab')}/")
+    time.sleep(9)
+
+    # WebRTC with a public STUN server would show the real address if it left Tor.
+    visit(CHECK)
+    cands = b.d.execute_async_script("""
+      const done = arguments[arguments.length - 1], found = [];
+      if (typeof RTCPeerConnection === 'undefined') { done([]); return; }
+      const pc = new RTCPeerConnection({iceServers: [{urls: 'stun:stun.l.google.com:19302'}, {urls: 'stun:stun.cloudflare.com:3478'}]});
+      pc.onicecandidate = e => { if (e.candidate) found.push(e.candidate.candidate); };
+      pc.createDataChannel('x'); pc.createOffer().then(o => pc.setLocalDescription(o)); setTimeout(() => done(found), 10000);""")
+    real = direct.get("IP") or "none"
+    shown = [c for c in cands if real in c or " srflx " in c or not re.search(r"\.local ", c)]
+    rec(not shown, "WebRTC in the Tor window gives no address away, STUN included", f"{len(cands)} candidates, {len(shown)} with an address")
+
+    c1 = circuit("torproject.org")
+    visit("https://www.eff.org/robots.txt")
+    c2 = circuit("eff.org")
+    rec(len(c1) == 3 and len(c2) == 3 and c1 != c2, "two sites use two different circuits of three relays", f"{len(c1)} and {len(c2)} relays, same: {c1 == c2}")
+    b.js(TOR + "PainzTor.newCircuitForSite('torproject.org')")
+    visit(CHECK + "?again")
+    c3 = circuit("torproject.org")
+    rec(len(c3) == 3 and c3 != c1, "New circuit for this site builds another circuit", f"{len(c3)} relays, same: {c3 == c1}")
+
+    page = visit(ONION)
+    if page.startswith("ERR"):
+        page = visit(ONION)
+    rec(b.d.current_url.startswith(ONION[:30]) and not page.startswith("ERR"), "an onion site opens", f"{b.d.title[:60]!r} {page[:80] if page.startswith('ERR') else ''}")
+
+    # What stays on this computer.
+    cookie = "return Services.cookies.cookies.filter(c => c.originAttributes.userContextId === arguments[0]).length"
+    cid = b.js(TOR + "return PainzTor.containerId")
+    seen = "const {PlacesUtils} = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs'); const out = []; for (const u of a[0]) if (await PlacesUtils.history.fetch(u)) out.push(u); return out;"
+    visit("https://www.eff.org/")
+    time.sleep(3)
+    kept = b.wait(seen, ["https://www.eff.org/", CHECK + "?again", ONION])
+    rec(kept == [], "pages opened in a Tor window are not in the history", json.dumps(kept))
+    b.d.add_cookie({"name": "pzid", "value": "1", "expiry": int(time.time()) + 9999})
+    had = b.js(cookie, cid)
+    r = b.wait(TOR + "return await PainzTor.newIdentity(win)") or {}
+    b.d.switch_to.window(b.d.window_handles[-1])
+    now, left = ip(), b.js(cookie, cid)
+    rec(r.get("ok") and now.get("IsTor") is True and had > 0, "New identity works and stays on Tor", json.dumps({"before": had, "IsTor": now.get("IsTor"), "err": now.get("err"), "r": r})[:220])
+    b.d.add_cookie({"name": "pzid2", "value": "1", "expiry": int(time.time()) + 9999})
+    names = b.js("return Services.cookies.cookies.filter(c => c.originAttributes.userContextId === arguments[0]).map(c => c.name)", cid)
+    rec("pzid" not in names, "New identity forgets the cookies of the old one", json.dumps(names))
+
+    # Tor dies: nothing may go out directly.
+    for p in tor_pids():
+        os.kill(p, signal.SIGKILL)
+    time.sleep(2)
+    dead = visit(f"https://{name('dead')}/")
+    after = ip()
+    rec("IP" not in after, "when Tor dies the Tor window goes nowhere", json.dumps(after)[:160] if "IP" in after else "refused")
+    b.d.switch_to.window(plain)
+    r = open_tor()
+    back = ip() if r.get("ok") else {"err": json.dumps(r)}
+    rec(back.get("IsTor") is True, "the Tor button brings Tor back after that", json.dumps({"IsTor": back.get("IsTor"), "err": back.get("err")}))
+
+    # Closing the last Tor window ends tor and forgets what the Tor sites stored.
+    visit("https://www.eff.org/")
+    b.d.add_cookie({"name": "pzid3", "value": "1", "expiry": int(time.time()) + 9999})
+    for h in [h for h in b.d.window_handles if h != plain]:
+        b.d.switch_to.window(h)
+        b.js("win.close()")
+        time.sleep(1)
+    b.d.switch_to.window(plain)
+    time.sleep(4)
+    rec(not tor_pids(), "closing the last Tor window ends tor", f"{len(tor_pids())} left")
+    left = b.js(cookie, cid)
+    rec(left == 0, "closing the last Tor window forgets its cookies", f"{left} left")
+    closed = b.js("return win.SessionStore ? JSON.stringify(win.SessionStore.getClosedWindowData()) + win.SessionStore.getBrowserState() : ''") or ""
+    rec("eff.org" not in closed, "a closed Tor window can not be opened again from the list of closed windows", f"{len(closed)} characters read")
+    b.quit()
+
+    # The next start: the Tor container exists, but tor was not started. A tab in it (restored, or opened from a menu) must not
+    # connect directly.
+    b = Painz(profile, {"painz.tor.enabled": True})
+    before = set(b.d.window_handles)
+    b.js("const {ContextualIdentityService: S} = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs');"
+         "const id = S.getPublicIdentities().find(i => i.name === 'Painz Tor').userContextId;"
+         "win.gBrowser.selectedTab = win.gBrowser.addTab('about:blank', {userContextId: id, triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()})")
+    time.sleep(1)
+    b.d.switch_to.window([h for h in b.d.window_handles if h not in before][-1])
+    early = ip()
+    visit(f"https://{name('early')}/")
+    rec("IP" not in early, "after a restart a tab in the Tor container goes nowhere until Tor runs", json.dumps({"IsTor": early.get("IsTor")}) if "IP" in early else "refused")
+
+    if pcap and pcap.exists():
+        time.sleep(3)
+        rec(captured(name("plain")), "the capture sees a name used in an ordinary window (so it can see a leak)")
+        used = ["dnsprefetch", "preconnect", "prefetch", "icon", "img", "ws", "beacon", "wt", "fetch", "nav", "tab", "dead", "early"]
+        leaks = [u for u in used if captured(name(u))]
+        rec(not leaks, "no name used in a Tor window leaves outside Tor", f"{len(used)} ways tried, leaked: {leaks}")
+        rec(not captured("duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion"), "the onion name is never asked for outside Tor")
+    else:
+        rec("skip", "no name used in a Tor window leaves outside Tor", "no capture was given")
+except SystemExit:
+    pass
+except Exception as e:
+    rec("fail", "the test run itself stopped", (type(e).__name__ + ": " + str(e))[:400])
+finally:
+    try:
+        b.quit()
+    except Exception:
+        pass
+finish("Tor on a real connection")
